@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b25" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Firecamp — Notre petite constellation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #101b25;
+      --panel: #172733;
+      --panel2: #1d303d;
+      --line: #304653;
+      --text: #f4ead8;
+      --muted: #9db0b5;
+      --gold: #e8b86d;
+      --orange: #f18a4b;
+      --teal: #7fc7bb;
+      --red: #e78d7e;
+      --shadow: 0 18px 55px #050b10a8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% -15%, #284453 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Layout pleine page responsive (Sidebar Desktop + Topbar/Bottombar Mobile) */
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    aside {
+      border-right: 1px solid #ffffff14;
+      background: #0d1821e6;
+      backdrop-filter: blur(12px);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 6px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #f6bd70, #d86d43);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px #e58b4b55;
+      font-size: 21px;
+      flex: none;
+    }
+    .brand h1 {
+      font: 700 20px 'Space Grotesk', sans-serif;
+      letter-spacing: .02em;
+      margin: 0;
+      color: var(--text);
+    }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font: 10px 'DM Mono', monospace;
+      margin-top: 2px;
+      letter-spacing: .08em;
+      text-transform: capitalize;
+    }
+
+    .nav-label {
+      font: 10px 'DM Mono', monospace;
+      color: #708890;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: 0 12px 8px;
+    }
+    .nav { display: grid; gap: 4px; }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #aab9bc;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: .18s;
+    }
+    .nav button:hover { background: #ffffff0c; color: var(--text); }
+    .nav button.active {
+      background: #e8b86d1c;
+      color: var(--gold);
+      box-shadow: inset 3px 0 var(--gold);
+    }
+    .nav .ico { width: 20px; text-align: center; font-size: 17px; }
+
+    .side-bottom { margin-top: auto; }
+    .profile-pill {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #ffffff08;
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: .18s;
+    }
+    .profile-pill:hover { border-color: var(--gold); background: #ffffff10; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #314958;
+      font-size: 18px;
+      flex: none;
+      border: 1.5px solid #ffffff28;
+    }
+    .profile-pill small { display: block; color: var(--muted); font-size: 11px; }
+
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: 11px 'DM Mono', monospace;
+      color: var(--teal);
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #ffffff06;
+      border: 1px solid #ffffff10;
+      width: 100%;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
+    .sync-dot.ok { background: var(--teal); }
+    .sync-dot.err { background: var(--red); animation: pulse 1.5s infinite; }
+
+    main {
+      min-width: 0;
+      width: 100%;
+      padding: 26px clamp(16px, 3vw, 44px) 92px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barre supérieure Mobile */
+    .mobile-top {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0d1821eb;
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #ffffff14;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .mobile-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .icon-pill {
+      border: 1px solid var(--line);
+      background: #ffffff0a;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: .18s;
+    }
+    .icon-pill:hover, .icon-pill.active {
+      border-color: var(--gold);
+      background: #e8b86d1f;
+      color: var(--gold);
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font: 11px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--gold);
+    }
+    h2 {
+      font: 700 clamp(22px, 2.6vw, 32px) 'Space Grotesk', sans-serif;
+      margin: 5px 0 4px;
+      letter-spacing: -.02em;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #ffffff09;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .18s;
+    }
+    .btn:hover { background: #ffffff15; transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #edb86c, #e58b4b);
+      color: #18232a;
+      border: 0;
+      box-shadow: 0 7px 20px #df884733;
+    }
+    .btn.danger { color: var(--red); border-color: #e78d7e44; }
+    .btn.small { padding: 6px 10px; font-size: 12px; }
+
+    .panel {
+      background: linear-gradient(145deg, #1b2d39f0, #14242ff5);
+      border: 1px solid #ffffff14;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px #07101845;
+    }
+    .panel-pad { padding: 18px 20px; }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-title h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: 11px; color: var(--muted); }
+    .mono { font-family: 'DM Mono', monospace; }
+
+    /* Scène du Feu de Camp */
+    .camp-scene {
+      position: relative;
+      min-height: 470px;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid #ffffff18;
+      background:
+        radial-gradient(ellipse at 50% 62%, #8c542838 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 100%, #263d48 0%, #152530 58%, #101b25 100%);
+      box-shadow: var(--shadow);
+    }
+    .camp-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fffb 99%, transparent),
+        radial-gradient(1px 1px at 72% 12%, #fff8 99%, transparent),
+        radial-gradient(2px 2px at 89% 31%, #f2d59baa 99%, transparent),
+        radial-gradient(1px 1px at 31% 42%, #fff8 99%, transparent),
+        radial-gradient(1.5px 1.5px at 58% 22%, #7fc7bb99 99%, transparent),
+        radial-gradient(1px 1px at 7% 66%, #fff8 99%, transparent),
+        radial-gradient(1px 1px at 94% 69%, #fff8 99%, transparent);
+      pointer-events: none;
+    }
+    .scene-top {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 3;
+    }
+    .scene-top h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
+    .scene-top p { font-size: 12px; color: #a9bdc0; margin: 4px 0 0; }
+    .moon { font-size: 24px; filter: drop-shadow(0 0 12px #f4d9a8); }
+
+    .orbit {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(74%, 560px);
+      height: 300px;
+      transform: translate(-50%, -50%);
+      border: 1px dashed #d4c08c28;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .fire-wrap {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 170px;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+    .fire-glow {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: #e9853a2a;
+      filter: blur(20px);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .fire {
+      position: relative;
+      font-size: 82px;
+      filter: drop-shadow(0 0 18px #ff9a45);
+      animation: flicker 2.4s ease-in-out infinite;
+      transform-origin: 50% 90%;
+    }
+    .logs {
+      position: absolute;
+      bottom: 18px;
+      width: 96px;
+      height: 14px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #503526, #9a6540, #493025);
+      transform: rotate(12deg);
+      box-shadow: 0 4px 0 #251e1a;
+    }
+    .logs::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(90deg, transparent 45%, #2b211b 47%, transparent 50%);
+      transform: rotate(-24deg);
+    }
+
+    .member-orbit { position: absolute; inset: 0; z-index: 4; }
+    .member {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      min-width: 76px;
+      padding: 4px;
+    }
+    .member .avatar {
+      width: 52px;
+      height: 52px;
+      font-size: 25px;
+      border: 2.5px solid var(--member-color, #d7a66b);
+      box-shadow: 0 0 0 5px #ffffff0a, 0 0 22px color-mix(in srgb, var(--member-color), transparent 60%);
+      transition: .2s;
+    }
+    .member:hover .avatar, .member.speaking .avatar {
+      transform: scale(1.13);
+      box-shadow: 0 0 0 6px #ffffff18, 0 0 28px var(--member-color);
+    }
+    .member-name {
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    /* Bulle de parole au-dessus du membre */
+    .bubble {
+      position: absolute;
+      max-width: 245px;
+      min-width: 140px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: #f4ead8;
+      color: #1c2a30;
+      font-size: 12px;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.38;
+      box-shadow: 0 12px 28px #00000075;
+      z-index: 7;
+      animation: pop .3s ease-out;
+      pointer-events: none;
+      text-align: center;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0 8px;
+      border-style: solid;
+      border-color: #f4ead8 transparent transparent transparent;
+    }
+
+    .scene-footer {
+      position: absolute;
+      bottom: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      gap: 10px;
+    }
+    .scene-footer span {
+      font: 10px 'DM Mono', monospace;
+      color: #9eb0b4;
+      letter-spacing: .07em;
+    }
+    .scene-footer button {
+      border: 1px solid #ffffff2d;
+      background: #101b25cc;
+      color: #f4ead8;
+      border-radius: 30px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: .18s;
+    }
+    .scene-footer button:hover { border-color: var(--gold); color: var(--gold); }
+
+    @keyframes flicker { 0%, 100% { transform: scale(.98) rotate(-2deg); } 50% { transform: scale(1.04) rotate(2deg); } }
+    @keyframes pulse { 50% { transform: scale(1.15); opacity: .7; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .event-row, .feed-row, .list-row, .gift-row, .expense-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #ffffff10;
+    }
+    .event-row:last-child, .feed-row:last-child, .list-row:last-child, .gift-row:last-child, .expense-row:last-child { border: 0; }
+    .date-chip {
+      width: 46px;
+      height: 48px;
+      border-radius: 12px;
+      background: #e8b86d18;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex: none;
+      font: 10px 'DM Mono', monospace;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .date-chip b { font: 700 17px 'Space Grotesk', sans-serif; display: block; line-height: 1.1; }
+    .row-main { min-width: 0; flex: 1; }
+    .row-main strong { display: block; font-size: 13px; }
+    .row-main small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+    /* Formulaires, grilles et listes */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font: 10px 'DM Mono', monospace;
+      color: #9eb0b4;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .field input, .field select, .field textarea, .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0e1b24;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 30px;
+      background: #e8b86d1a;
+      color: var(--gold);
+      font: 11px 'DM Mono', monospace;
+    }
+    .tag.teal { background: #7fc7bb1a; color: var(--teal); }
+    .tag.red { background: #e78d7e1a; color: var(--red); }
+    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13px; }
+    .amount { font: 600 15px 'Space Grotesk', sans-serif; color: var(--gold); }
+    .progress { height: 7px; background: #ffffff12; border-radius: 20px; overflow: hidden; }
+    .progress span { height: 100%; display: block; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 20px; }
+
+    /* Calendrier infini (mois enchaînés au scroll) */
+    .cal-month-block { margin-bottom: 22px; }
+    .cal-month-title {
+      font: 700 17px 'Space Grotesk', sans-serif;
+      color: var(--gold);
+      text-transform: capitalize;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font: 10px 'DM Mono', monospace;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-cell {
+      min-height: 58px;
+      border-radius: 12px;
+      border: 1px solid #ffffff12;
+      background: #0e1b24a8;
+      color: var(--text);
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: .15s;
+    }
+    .cal-cell:hover { border-color: var(--gold); background: #182b38; }
+    .cal-cell.selected { border-color: var(--gold); background: #e8b86d22; }
+    .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--teal); }
+    .cal-cell-num { font: 600 12px 'DM Mono', monospace; }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+    .cal-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* Modale flottante (dont fenêtre "Plus") */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #050b10c9;
+      backdrop-filter: blur(7px);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #192b37;
+      border: 1px solid #ffffff24;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: pop .2s ease-out;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font: 600 18px 'Space Grotesk', sans-serif; margin: 0; color: var(--gold); }
+    .close {
+      border: 0;
+      background: #ffffff12;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .more-tile {
+      border: 1px solid #ffffff16;
+      background: #111f29;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: .18s;
+    }
+    .more-tile:hover { border-color: var(--gold); background: #182b38; transform: translateY(-1px); }
+    .more-tile-ico { font-size: 22px; line-height: 1; }
+    .more-tile strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .more-tile small { display: block; font-size: 11px; color: var(--muted); }
+
+    /* Barre inférieure Mobile : strictement Camp, Calendrier, Quêtes, Artefacts, Plus */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #0d1821f2;
+      backdrop-filter: blur(15px);
+      border-top: 1px solid #ffffff18;
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .mobile-nav button {
+      border: 0;
+      background: none;
+      color: #91a5aa;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 2px;
+    }
+    .mobile-nav button.active { color: var(--gold); }
+    .mobile-nav i { font-style: normal; font-size: 19px; line-height: 1.1; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      right: 18px;
+      background: #f4ead8;
+      color: #1c2a30;
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 60;
+      font-size: 13px;
+      font-weight: 600;
+      animation: pop .2s;
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      aside { display: none; }
+      .mobile-top { display: flex; }
+      .mobile-nav { display: grid; }
+      main { padding: 16px 14px 92px; }
+      .home-grid { grid-template-columns: 1fr; }
+      .camp-scene { min-height: 430px; }
+      .orbit { width: 88%; height: 265px; }
+    }
+
+    @media (max-width: 560px) {
+      .camp-scene { min-height: 400px; border-radius: 20px; }
+      .scene-top { top: 14px; left: 15px; right: 15px; }
+      .orbit { width: 92%; height: 245px; }
+      .fire-wrap { transform: translate(-50%, -50%) scale(.84); }
+      .member .avatar { width: 44px; height: 44px; font-size: 21px; }
+      .member-name { font-size: 11px; }
+      .bubble { max-width: 190px; font-size: 11px; padding: 8px 10px; }
+      .grid2, .grid3, .form-grid, .more-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .cal-cell { min-height: 48px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- En-tête Mobile : Firecamp (retour Camp) | Radio | Profil -->
+  <header class="mobile-top">
+    <button type="button" class="brand" onclick="go('camp')" style="padding:0">
+      <div class="brand-mark" style="width:34px;height:34px;font-size:18px;border-radius:11px">🔥</div>
+      <div>
+        <h1 style="font-size:17px">Firecamp</h1>
+        <small id="mobileHeaderDate"></small>
+      </div>
+    </button>
+
+    <div class="mobile-top-actions">
+      <button type="button" id="mobileRadioBtn" class="icon-pill" onclick="go('radio')" title="Radio de l'équipage">
+        <span>📻</span>
+        <span class="hidden sm:inline">Radio</span>
+      </button>
+
+      <button type="button" class="icon-pill" onclick="openProfilePicker()">
+        <span id="mobileAvatar">🧑‍🚀</span>
+        <span id="mobileName">Ben</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Barre latérale Desktop -->
+    <aside>
+      <button type="button" class="brand" onclick="go('camp')">
+        <div class="brand-mark">🔥</div>
+        <div>
+          <h1>Firecamp</h1>
+          <small id="sideHeaderDate"></small>
+        </div>
+      </button>
+
+      <div>
+        <div class="nav-label">Exploration</div>
+        <nav class="nav" id="sideNav"></nav>
+      </div>
+
+      <div class="side-bottom">
+        <button type="button" class="profile-pill" onclick="openProfilePicker()">
+          <span class="avatar" id="sideAvatar">🧑‍🚀</span>
+          <span>
+            <b id="sideName">Ben</b>
+            <small>Changer de voyageur</small>
+          </span>
+          <span style="margin-left:auto;color:var(--muted)">⌄</span>
+        </button>
+
+        <button type="button" class="sync-pill" onclick="openSyncModal()">
+          <span id="sideSyncDot" class="sync-dot"></span>
+          <span id="sideSyncText">SYNCHRO POCKETBASE</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal pleine page -->
+    <main id="view"></main>
+  </div>
+
+  <!-- Barre de navigation Mobile (5 icônes fixes) -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button type="button" data-nav="camp" onclick="go('camp')"><i>🔥</i><span>Camp</span></button>
+    <button type="button" data-nav="calendar" onclick="go('calendar')"><i>🪐</i><span>Calendrier</span></button>
+    <button type="button" data-nav="quests" onclick="go('quests')"><i>🧭</i><span>Quêtes</span></button>
+    <button type="button" data-nav="artifacts" onclick="go('artifacts')"><i>🔮</i><span>Artefacts</span></button>
+    <button type="button" data-nav="more" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>
+  </nav>
+
+  <!-- Fenêtre flottante universelle (menu "Plus", choix profil, édition événement, synchro...) -->
+  <div class="modal-backdrop" id="backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <div id="toastRoot"></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const DEVICE_PROFILE_KEY = 'firecamp_selected_profile_only_v1';
+
+    const AVATAR_PRESETS = ['🧑‍🚀', '🧭', '🔭', '🪐', '🔥', '🚀', '🦊', '🌲', '🛠️', '🏍️', '🎸', '☕', '🌟', '🦉'];
+    const COLOR_PRESETS = ['#e9a86c', '#78b9b1', '#f18a4b', '#b8a0d8', '#7fc7bb', '#e78d7e', '#e8b86d'];
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const plusDaysStr = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const money = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const formatShortDate = (s) => {
+      if (!s) return '';
+      const [, m, d] = s.split('-');
+      return `${d}/${m}`;
+    };
+
+    const formatFrenchLongDay = (s) => {
+      if (!s) return '';
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+
+    const formatFullDate = (s) => {
+      if (!s) return '';
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    function daysUntilBirthday(dateStr) {
+      if (!dateStr) return 999;
+      const [, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), m - 1, d);
+      if (next < base) next.setFullYear(next.getFullYear() + 1);
+      return Math.round((next - base) / 86400000);
+    }
+
+    function nextBirthdayOccurrenceDate(dateStr) {
+      const [, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), m - 1, d);
+      if (next < base) next.setFullYear(next.getFullYear() + 1);
+      return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+    }
+
+    const INITIAL_DATA = () => ({
+      members: [
+        { id: 'm1', name: 'Ben', avatar: '🧑‍🚀', color: '#e9a86c', birthday: '1990-03-18' },
+        { id: 'm2', name: 'Compagne', avatar: '🧭', color: '#78b9b1', birthday: '1991-09-22' },
+        { id: 'm3', name: 'Izia', avatar: '🦊', color: '#f18a4b', birthday: '2022-05-14' }
+      ],
+      events: [
+        { id: 'e1', title: 'Sortie vélo au parc', date: plusDaysStr(0), time: '16:30', memberIds: ['m1', 'm3'], place: 'Parc' },
+        { id: 'e2', title: 'dentiste', date: plusDaysStr(2), time: '10:00', memberIds: ['m1'], place: 'Cabinet' }
+      ],
+      birthdays: [
+        { id: 'b_chloe', name: 'Chloé', date: '1995-11-18' }
+      ],
+      groceries: [
+        { id: 'g1', text: 'Lait demi-écrémé', done: false },
+        { id: 'g2', text: 'Œufs frais', done: false }
+      ],
+      wishlist: [
+        { id: 'w1', title: 'Longue-vue d’observation', forMember: 'Ben', budget: '65 €', done: false },
+        { id: 'w2', title: 'Jeu de société coopératif', forMember: 'Izia', budget: '30 €', done: false }
+      ],
+      messages: [
+        { id: 'msg1', memberId: 'm1', text: 'On se retrouve autour du feu ce soir ?', time: '19:15' }
+      ],
+      budget: {
+        limit: 1800,
+        items: [
+          { id: 'bu1', label: 'Ravitaillement semaine', category: 'Quotidien', amount: 145, date: todayStr() },
+          { id: 'bu2', label: 'Énergie du campement', category: 'Maison', amount: 95, date: todayStr() }
+        ]
+      },
+      trips: [
+        {
+          id: 't1',
+          name: 'Week-end entre potes',
+          participants: ['Ben', 'Compagne', 'Alex', 'Camille'],
+          expenses: [
+            { id: 'x1', label: 'Gîte & bois de chauffage', payer: 'Ben', amount: 180, split: ['Ben', 'Compagne', 'Alex', 'Camille'] },
+            { id: 'x2', label: 'Courses barbecue', payer: 'Alex', amount: 72, split: ['Ben', 'Compagne', 'Alex', 'Camille'] }
+          ]
+        }
+      ]
+    });
+
+    let sharedData = INITIAL_DATA();
+    let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
+    let route = 'camp';
+    let selectedDate = todayStr();
+    let calendarMonthsLoaded = 4; // Défilement infini vers les mois suivants
+    let selectedCalendarMember = 'all';
+    let selectedEventMembers = [activeUserId];
+    let editingEventMembers = [];
+    let selectedArtifactPerson = 'all';
+    let activeTripId = 't1';
+
+    let pbBaseUrl = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:8090';
+    let pbRoomId = 'famille-atrebois';
+    let pbRecordId = null;
+    let isSyncing = false;
+    let lastServerHash = '';
+
+    let bubbleTimer = null;
+    let bubbleIndex = 0;
+
+    // =========================================================================
+    // SYNCHRONISATION DIRECTE POCKETBASE
+    // =========================================================================
+    function normalizeEventMembers(ev) {
+      if (Array.isArray(ev.memberIds) && ev.memberIds.length) return ev.memberIds;
+      if (ev.memberId) return [ev.memberId];
+      return [sharedData.members[0]?.id || 'm1'];
+    }
+
+    async function pullFromPocketBase(manual = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      const baseUrl = pbBaseUrl.replace(/\/$/, '');
+      const room = encodeURIComponent(pbRoomId || 'famille-atrebois');
+
+      try {
+        const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records?filter=(room_id='${room}')`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+
+        if (json.items && json.items.length > 0) {
+          const item = json.items[0];
+          pbRecordId = item.id;
+          if (item.payload && item.payload !== lastServerHash) {
+            lastServerHash = item.payload;
+            const parsed = JSON.parse(item.payload);
+            sharedData = { ...INITIAL_DATA(), ...parsed };
+            syncIdentityUI();
+            render(false);
+          }
+          if (manual) toast('Synchronisé avec PocketBase');
+        } else {
+          isSyncing = false;
+          await pushToPocketBase();
+          if (manual) toast('Campement initialisé sur PocketBase');
+          return;
+        }
+        setSyncStatus(true);
+      } catch (e) {
+        setSyncStatus(false);
+        if (manual) toast('Erreur PocketBase : ' + e.message);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToPocketBase() {
+      const baseUrl = pbBaseUrl.replace(/\/$/, '');
+      const serialized = JSON.stringify(sharedData);
+      lastServerHash = serialized;
+
+      try {
+        const body = JSON.stringify({ room_id: pbRoomId || 'famille-atrebois', payload: serialized });
+        if (pbRecordId) {
+          const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body
+          });
+          if (!res.ok) throw new Error('PATCH ' + res.status);
+        } else {
+          const chk = await fetch(`${baseUrl}/api/collections/firecamp_state/records?filter=(room_id='${encodeURIComponent(pbRoomId)}')`, { cache: 'no-store' });
+          const chkData = await chk.json();
+          if (chkData.items && chkData.items.length > 0) {
+            pbRecordId = chkData.items[0].id;
+            await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body
+            });
+          } else {
+            const cr = await fetch(`${baseUrl}/api/collections/firecamp_state/records`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body
+            });
+            if (cr.ok) pbRecordId = (await cr.json()).id;
+          }
+        }
+        setSyncStatus(true);
+      } catch {
+        setSyncStatus(false);
+      }
+    }
+
+    function setSyncStatus(ok) {
+      const dot = $('#sideSyncDot');
+      const txt = $('#sideSyncText');
+      if (dot) dot.className = 'sync-dot ' + (ok ? 'ok' : 'err');
+      if (txt) txt.textContent = ok ? 'SYNCHRO POCKETBASE OK' : 'POCKETBASE HORS-LIGNE';
+    }
+
+    // =========================================================================
+    // HELPERS DONNÉES & CALENDRIER UNIFIÉ
+    // =========================================================================
+    function getMember(id) {
+      return sharedData.members.find(m => m.id === id) || sharedData.members[0] || { id: 'm1', name: 'Explorateur', avatar: '🧑‍🚀', color: '#e9a86c' };
+    }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      $('#toastRoot').appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function getAllUnifiedEvents() {
+      const list = (sharedData.events || []).map(ev => ({
+        ...ev,
+        memberIds: normalizeEventMembers(ev),
+        isBirthday: false
+      }));
+
+      const nowY = new Date().getFullYear();
+      const years = [nowY, nowY + 1, nowY + 2];
+
+      // Anniversaires des membres du campement
+      (sharedData.members || []).forEach(m => {
+        if (!m.birthday) return;
+        const parts = m.birthday.split('-');
+        if (parts.length !== 3) return;
+        years.forEach(yr => {
+          list.push({
+            id: `mbday_${m.id}_${yr}`,
+            title: `Anniversaire de ${m.name}`,
+            personName: m.name,
+            date: `${yr}-${parts[1]}-${parts[2]}`,
+            time: '09:00',
+            memberIds: [m.id],
+            isBirthday: true
+          });
+        });
+      });
+
+      // Anniversaires externes (section Anniversaires)
+      (sharedData.birthdays || []).forEach(b => {
+        if (!b.date) return;
+        const parts = b.date.split('-');
+        if (parts.length !== 3) return;
+        years.forEach(yr => {
+          list.push({
+            id: `ebday_${b.id}_${yr}`,
+            title: `Anniversaire de ${b.name}`,
+            personName: b.name,
+            date: `${yr}-${parts[1]}-${parts[2]}`,
+            time: '09:00',
+            memberIds: [sharedData.members[0]?.id || 'm1'],
+            isBirthday: true
+          });
+        });
+      });
+
+      return list;
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER (RETOUR EN HAUT À CHAQUE CHANGEMENT DE PAGE)
+    // =========================================================================
+    function syncIdentityUI() {
+      if (!sharedData.members.some(m => m.id === activeUserId)) {
+        activeUserId = sharedData.members[0]?.id || 'm1';
+        localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
+      }
+      const me = getMember(activeUserId);
+      $('#sideAvatar').textContent = me.avatar;
+      $('#sideName').textContent = me.name;
+      $('#mobileAvatar').textContent = me.avatar;
+      $('#mobileName').textContent = me.name;
+    }
+
+    function renderNavigation() {
+      const desktopLinks = [
+        ['camp', '🔥', 'Le feu de camp'],
+        ['calendar', '🪐', 'Calendrier'],
+        ['quests', '🧭', 'Quêtes'],
+        ['artifacts', '🔮', 'Artefacts'],
+        ['radio', '📻', 'Radio'],
+        ['more', '✨', 'Plus']
+      ];
+
+      $('#sideNav').innerHTML = desktopLinks.map(([id, ico, label]) => `
+        <button type="button" class="${route === id ? 'active' : ''}" onclick="${id === 'more' ? 'openMoreModal()' : `go('${id}')`}">
+          <span class="ico">${ico}</span>
+          <span>${label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('#mobileNav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === route);
+      });
+
+      const radioBtn = $('#mobileRadioBtn');
+      if (radioBtn) radioBtn.classList.toggle('active', route === 'radio');
+    }
+
+    function go(nextRoute) {
+      route = nextRoute;
+      if (nextRoute === 'calendar') calendarMonthsLoaded = 4;
+      render(true);
+    }
+
+    function render(scrollToTop = false) {
+      syncIdentityUI();
+      renderNavigation();
+
+      const viewMap = {
+        camp: campView,
+        calendar: calendarView,
+        quests: questsView,
+        artifacts: artifactsView,
+        radio: radioView,
+        birthdays: birthdaysView,
+        events: eventsView,
+        profiles: profilesView,
+        budget: budgetView,
+        trips: tripsView,
+        settings: settingsView
+      };
+
+      $('#view').innerHTML = (viewMap[route] || campView)();
+
+      if (route === 'camp') {
+        startCampBubbles();
+      } else {
+        stopCampBubbles();
+      }
+
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // 1. VUE CAMPEMENT (FEU + BULLES AU-DESSUS DES MEMBRES + RDV & ANNIV EN BAS)
+    // =========================================================================
+    function buildCampfireQuotes() {
+      const quotes = [];
+      const today = todayStr();
+
+      getAllUnifiedEvents()
+        .filter(e => e.date >= today)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 5)
+        .forEach(ev => {
+          const speakerId = ev.memberIds[0] || sharedData.members[0]?.id || 'm1';
+          if (ev.isBirthday) {
+            quotes.push({
+              memberId: speakerId,
+              text: `"${formatFrenchLongDay(ev.date)} c'est l'anniversaire de ${ev.personName}"`
+            });
+          } else {
+            quotes.push({
+              memberId: speakerId,
+              text: `"le ${formatShortDate(ev.date)} j'ai ${ev.title}"`
+            });
+          }
+        });
+
+      if (sharedData.messages.length > 0) {
+        const last = sharedData.messages[sharedData.messages.length - 1];
+        quotes.push({ memberId: last.memberId, text: `"${last.text}"` });
+      }
+
+      if (!quotes.length && sharedData.members.length) {
+        quotes.push({ memberId: sharedData.members[0].id, text: `"le feu crépite sous les étoiles ce soir"` });
+      }
+      return quotes;
+    }
+
+    function showCampBubble(forcedMemberId = null) {
+      const scene = $('.camp-scene');
+      if (!scene) return;
+      document.querySelectorAll('.bubble').forEach(b => b.remove());
+      document.querySelectorAll('.member').forEach(m => m.classList.remove('speaking'));
+
+      const quotes = buildCampfireQuotes();
+      if (!quotes.length) return;
+
+      let chosen;
+      if (forcedMemberId) {
+        chosen = quotes.find(q => q.memberId === forcedMemberId) || quotes[(bubbleIndex++) % quotes.length];
+      } else {
+        chosen = quotes[(bubbleIndex++) % quotes.length];
+      }
+
+      const seat = $(`[data-member="${chosen.memberId}"]`);
+      if (!seat) return;
+      seat.classList.add('speaking');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = chosen.text;
+      scene.appendChild(bubble);
+
+      const seatRect = seat.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const bRect = bubble.getBoundingClientRect();
+
+      let left = (seatRect.left - sceneRect.left) + (seatRect.width / 2) - (bRect.width / 2);
+      let top = (seatRect.top - sceneRect.top) - bRect.height - 10;
+
+      left = Math.max(10, Math.min(sceneRect.width - bRect.width - 10, left));
+      top = Math.max(58, Math.min(sceneRect.height - bRect.height - 54, top));
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+    }
+
+    function startCampBubbles() {
+      stopCampBubbles();
+      setTimeout(() => showCampBubble(), 350);
+      bubbleTimer = setInterval(() => showCampBubble(), 4800);
+    }
+
+    function stopCampBubbles() {
+      if (bubbleTimer) clearInterval(bubbleTimer);
+      bubbleTimer = null;
+    }
+
+    function campView() {
+      const members = sharedData.members || [];
+      const count = members.length;
+      const today = todayStr();
+
+      const upcomingEvents = getAllUnifiedEvents()
+        .filter(e => !e.isBirthday && e.date >= today)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 4);
+
+      const allBirthdays = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
+      ].sort((a, b) => a.days - b.days);
+
+      const nextBirthdays = allBirthdays.slice(0, 3);
+
+      const seatedHtml = members.map((m, idx) => {
+        const angleDeg = -90 + (360 / Math.max(1, count)) * idx;
+        const rad = (angleDeg * Math.PI) / 180;
+        const leftPct = 50 + Math.cos(rad) * 35;
+        const topPct = 53 + Math.sin(rad) * 33;
+
+        return `
+          <button type="button" class="member" data-member="${m.id}" onclick="showCampBubble('${m.id}')"
+            style="left:${leftPct}%; top:${topPct}%; --member-color:${m.color}">
+            <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+            <span class="member-name" style="color:${m.color}">${esc(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="camp-scene">
+          <div class="scene-top">
+            <div>
+              <h3>Le feu de camp</h3>
+              <p>Posez-vous autour des braises.</p>
+            </div>
+            <span class="moon">☾</span>
+          </div>
+
+          <div class="orbit"></div>
+          <div class="fire-wrap">
+            <div class="fire-glow"></div>
+            <div class="fire">🔥</div>
+            <div class="logs"></div>
+          </div>
+
+          <div class="member-orbit">${seatedHtml}</div>
+
+          <div class="scene-footer">
+            <span>✦ CONVERSATIONS AU COIN DU FEU</span>
+            <button type="button" onclick="showCampBubble()">Nouvelle bulle ↗</button>
+          </div>
+        </section>
+
+        <!-- Prochains RDV et Anniversaires en bas de la page du Camp -->
+        <div class="home-grid">
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🪐 Prochains rendez-vous</h3>
+              <button type="button" class="btn small" onclick="go('calendar')">Calendrier ↗</button>
+            </div>
+            ${upcomingEvents.length ? upcomingEvents.map(ev => {
+              const names = ev.memberIds.map(id => getMember(id).name).join(' & ');
+              const [, mo, da] = ev.date.split('-');
+              const monthLabel = new Date(ev.date + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' });
+              return `
+                <div class="event-row" style="cursor:pointer" onclick="openEditEventModal('${ev.id}')">
+                  <div class="date-chip"><b>${da}</b>${monthLabel}</div>
+                  <div class="row-main">
+                    <strong>${esc(ev.title)}</strong>
+                    <small>${esc(names)} · ${esc(ev.time || '')} ${ev.place ? '· ' + esc(ev.place) : ''}</small>
+                  </div>
+                  <span class="tag">${formatShortDate(ev.date)}</span>
+                </div>
+              `;
+            }).join('') : '<div class="empty">Aucun rendez-vous à venir.</div>'}
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🎂 Prochains anniversaires</h3>
+              <button type="button" class="btn small" onclick="go('birthdays')">Carnet ↗</button>
+            </div>
+            ${nextBirthdays.length ? nextBirthdays.map(b => `
+              <div class="event-row">
+                <span style="font-size:24px">🎂</span>
+                <div class="row-main">
+                  <strong>${esc(b.name)}</strong>
+                  <small>${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}</small>
+                </div>
+                <span class="tag teal">${b.days === 0 ? "Aujourd'hui !" : `J-${b.days}`}</span>
+              </div>
+            `).join('') : '<div class="empty">Aucun anniversaire enregistré.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. CALENDRIER INFINI (SCROLL VERS LE BAS -> MOIS SUIVANTS)
+    // =========================================================================
+    function calendarView() {
+      const today = todayStr();
+      const allEvents = getAllUnifiedEvents().filter(e =>
+        selectedCalendarMember === 'all' || e.memberIds.includes(selectedCalendarMember)
+      );
+
+      const now = new Date();
+      let monthsHtml = '';
+
+      for (let offset = 0; offset < calendarMonthsLoaded; offset++) {
+        const dt = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const yr = dt.getFullYear();
+        const mo = dt.getMonth() + 1;
+        const daysInMonth = new Date(yr, mo, 0).getDate();
+        const startOffset = (dt.getDay() + 6) % 7;
+        const title = dt.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) cells += `<div></div>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dStr = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayEvs = allEvents.filter(e => e.date === dStr);
+          const isSel = selectedDate === dStr;
+          const isToday = today === dStr;
+          const colors = [...new Set(dayEvs.flatMap(e => e.memberIds.map(id => getMember(id).color)))];
+
+          cells += `
+            <button type="button" onclick="selectCalendarDay('${dStr}')"
+              class="cal-cell ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}">
+              <span class="cal-cell-num">${day}</span>
+              <div class="cal-dots">
+                ${colors.slice(0, 4).map(c => `<span class="cal-dot" style="background:${c}"></span>`).join('')}
+              </div>
+            </button>
+          `;
+        }
+
+        const monthEvents = allEvents
+          .filter(e => e.date.startsWith(`${yr}-${String(mo).padStart(2, '0')}`))
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+        monthsHtml += `
+          <div class="panel panel-pad cal-month-block">
+            <div class="cal-month-title">
+              <span>${title}</span>
+              <span class="tiny">${monthEvents.length} événement(s)</span>
+            </div>
+            <div class="cal-weekdays">
+              <div>LUN</div><div>MAR</div><div>MER</div><div>JEU</div><div>VEN</div><div>SAM</div><div>DIM</div>
+            </div>
+            <div class="cal-grid">${cells}</div>
+
+            ${monthEvents.length ? `
+              <div style="margin-top:12px;border-top:1px solid #ffffff12;padding-top:10px">
+                ${monthEvents.map(ev => {
+                  const participants = ev.memberIds.map(id => getMember(id));
+                  const namesLabel = participants.map(p => `${p.avatar} ${p.name}`).join(' · ');
+                  const clickAction = ev.isBirthday ? `go('birthdays')` : `openEditEventModal('${ev.id}')`;
+                  return `
+                    <div class="event-row" style="cursor:pointer" onclick="${clickAction}">
+                      <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+                      <div class="row-main">
+                        <strong>${ev.isBirthday ? '🎂 ' : ''}${esc(ev.title)}</strong>
+                        <small>${esc(ev.time || '')} · ${namesLabel}</small>
+                      </div>
+                      <span class="tiny">${ev.isBirthday ? 'Anniv.' : '✏️'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Journal de bord</div>
+            <h2>Calendrier continu</h2>
+            <p class="sub">Faites défiler vers le bas pour explorer les mois suivants.</p>
+          </div>
+          <div class="toolbar" style="margin:0">
+            <button type="button" class="btn small ${selectedCalendarMember === 'all' ? 'primary' : ''}" onclick="setCalendarFilter('all')">Tous</button>
+            ${sharedData.members.map(m => `
+              <button type="button" class="btn small ${selectedCalendarMember === m.id ? 'primary' : ''}" onclick="setCalendarFilter('${m.id}')">
+                ${m.avatar} ${esc(m.name)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Ajout rapide d'événement multi-participants -->
+        <section class="panel panel-pad" style="margin-bottom:18px">
+          <form onsubmit="addCalendarEvent(event)" class="form-grid">
+            <div class="field">
+              <label>Titre de l'événement</label>
+              <input id="ev-title" required placeholder="Ex: Sortie parc, dentiste..." />
+            </div>
+            <div class="field">
+              <label>Date & Heure</label>
+              <div style="display:flex;gap:8px">
+                <input id="ev-date" type="date" required value="${esc(selectedDate)}" onchange="selectedDate=this.value" />
+                <input id="ev-time" type="time" value="18:00" style="max-width:120px" />
+              </div>
+            </div>
+            <div class="field full">
+              <label>Participants (ex: Ben et Izia)</label>
+              <div style="display:flex;flex-wrap:wrap;gap:7px">
+                ${sharedData.members.map(m => {
+                  const active = selectedEventMembers.includes(m.id);
+                  return `
+                    <button type="button" onclick="toggleEventMember('${m.id}')"
+                      class="btn small ${active ? 'primary' : ''}">
+                      ${active ? '☑' : '☐'} ${m.avatar} ${esc(m.name)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="field full" style="display:flex;justify-content:flex-end">
+              <button type="submit" class="btn primary">+ Ajouter au calendrier</button>
+            </div>
+          </form>
+        </section>
+
+        <div id="infinite-calendar-container">${monthsHtml}</div>
+
+        <div style="text-align:center;padding:10px">
+          <button type="button" class="btn" onclick="loadMoreCalendarMonths()">Charger les mois suivants ↓</button>
+        </div>
+      `;
+    }
+
+    // Défilement infini automatique vers le bas pour le calendrier
+    window.addEventListener('scroll', () => {
+      if (route !== 'calendar') return;
+      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 280) {
+        calendarMonthsLoaded += 2;
+        render(false);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 3. QUÊTES (EX-COURSES, THÉMATIQUE OUTER WILDS)
+    // =========================================================================
+    function questsView() {
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Ravitaillement</div>
+            <h2>Quêtes du campement</h2>
+            <p class="sub">Provisions et missions à rapporter au vaisseau.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad">
+          <form onsubmit="addQuestItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
+            <input id="quest-input" class="search" required placeholder="Ajouter une quête (ex: Lait, café, guimauves)..." />
+            <button type="submit" class="btn primary">+ Ajouter</button>
+          </form>
+
+          ${sharedData.groceries.length ? sharedData.groceries.map(g => `
+            <div class="list-row">
+              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleQuestItem('${g.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <div class="row-main">
+                <strong style="${g.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(g.text)}</strong>
+              </div>
+              <button type="button" class="btn small danger" onclick="deleteQuestItem('${g.id}')">×</button>
+            </div>
+          `).join('') : '<div class="empty">🧭<br>Aucune quête de ravitaillement en cours.</div>'}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 4. ARTEFACTS (FILTRE PAR PERSONNE UNIQUEMENT)
+    // =========================================================================
+    function artifactsView() {
+      const peopleNames = [...new Set([
+        ...sharedData.members.map(m => m.name),
+        ...sharedData.wishlist.map(w => w.forMember).filter(Boolean)
+      ])];
+
+      const filtered = sharedData.wishlist.filter(w =>
+        selectedArtifactPerson === 'all' || (w.forMember || '').toLowerCase() === selectedArtifactPerson.toLowerCase()
+      );
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Reliques & Souhaits</div>
+            <h2>Artefacts recherchés</h2>
+            <p class="sub">Filtrez par explorateur pour préparer les prochaines surprises.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn small ${selectedArtifactPerson === 'all' ? 'primary' : ''}" onclick="setArtifactPerson('all')">Tous</button>
+          ${peopleNames.map(name => `
+            <button type="button" class="btn small ${selectedArtifactPerson === name ? 'primary' : ''}" onclick="setArtifactPerson('${esc(name)}')">
+              ${esc(name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>🔮 Nouvel artefact</h3></div>
+            <form onsubmit="addArtifact(event)" class="form-grid">
+              <div class="field full">
+                <label>Nom de l'artefact</label>
+                <input id="art-title" required placeholder="Ex: Télescope, jeu de société..." />
+              </div>
+              <div class="field">
+                <label>Pour qui ?</label>
+                <input id="art-for" list="art-people-list" required placeholder="Prénom..." />
+                <datalist id="art-people-list">
+                  ${peopleNames.map(n => `<option value="${esc(n)}"></option>`).join('')}
+                </datalist>
+              </div>
+              <div class="field">
+                <label>Estimation</label>
+                <input id="art-budget" placeholder="Ex: 45 €" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter l'artefact</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Liste des artefacts (${filtered.length})</h3></div>
+            ${filtered.length ? filtered.map(w => `
+              <div class="gift-row">
+                <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+                <div class="row-main">
+                  <strong style="${w.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(w.title)}</strong>
+                  <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
+                </div>
+                ${w.budget ? `<span class="amount">${esc(w.budget)}</span>` : ''}
+                <button type="button" class="btn small danger" onclick="deleteArtifact('${w.id}')">×</button>
+              </div>
+            `).join('') : '<div class="empty">🔮<br>Aucun artefact pour cette personne.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RADIO (BOUTON EN HAUT À DROITE SUR MOBILE)
+    // =========================================================================
+    function radioView() {
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Transmissions</div>
+            <h2>Radio du campement</h2>
+            <p class="sub">Laissez un message à l'équipage.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad">
+          <div style="max-height:55vh;overflow-y:auto;margin-bottom:14px">
+            ${sharedData.messages.length ? sharedData.messages.map(m => {
+              const sender = getMember(m.memberId);
+              return `
+                <div class="feed-row">
+                  <span class="avatar" style="border-color:${sender.color}">${sender.avatar}</span>
+                  <div class="row-main">
+                    <strong style="color:${sender.color}">${esc(sender.name)} <span class="tiny">· ${esc(m.time)}</span></strong>
+                    <small style="font-size:13px;color:var(--text)">${esc(m.text)}</small>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="empty">📻<br>Aucune transmission sur la fréquence.</div>'}
+          </div>
+
+          <form onsubmit="sendRadioMsg(event)" style="display:flex;gap:9px">
+            <input id="radio-input" class="search" required placeholder="Écrire un message..." />
+            <button type="submit" class="btn primary">Envoyer ↗</button>
+          </form>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VUES SECONDAIRES OUVERTES DEPUIS LA FENÊTRE FLOTTANTE "PLUS"
+    // =========================================================================
+    function birthdaysView() {
+      // Tri chronologique par proximité de date (J-X)
+      const combined = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ id: m.id, name: m.name, date: m.birthday, isMember: true, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ id: b.id, name: b.name, date: b.date, isMember: false, days: daysUntilBirthday(b.date) }))
+      ].sort((a, b) => a.days - b.days);
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Constellation</div>
+            <h2>Anniversaires</h2>
+            <p class="sub">Classés par ordre chronologique et synchronisés avec le calendrier.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>🎂 Ajouter un anniversaire</h3></div>
+            <form onsubmit="addBirthday(event)" class="form-grid">
+              <div class="field">
+                <label>Prénom</label>
+                <input id="bd-name" required placeholder="Ex: Chloé" />
+              </div>
+              <div class="field">
+                <label>Date de naissance</label>
+                <input id="bd-date" type="date" required />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter au calendrier</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Ordre chronologique</h3></div>
+            ${combined.length ? combined.map(b => `
+              <div class="event-row">
+                <span style="font-size:24px">🎂</span>
+                <div class="row-main">
+                  <strong>${esc(b.name)}</strong>
+                  <small>${formatFullDate(b.date)} · Prochain : ${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}</small>
+                </div>
+                <span class="tag teal">${b.days === 0 ? "Aujourd'hui !" : `J-${b.days}`}</span>
+                ${!b.isMember ? `<button type="button" class="btn small danger" onclick="deleteBirthday('${b.id}')">×</button>` : ''}
+              </div>
+            `).join('') : '<div class="empty">Aucun anniversaire enregistré.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function eventsView() {
+      // Tri chronologique strict
+      const sorted = [...sharedData.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Agenda</div>
+            <h2>Événements & Rendez-vous</h2>
+            <p class="sub">Triés par ordre chronologique et synchronisés au calendrier.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>🗓️ Nouvel événement</h3></div>
+            <form onsubmit="addEventFromDedicated(event)" class="form-grid">
+              <div class="field full">
+                <label>Titre</label>
+                <input id="ded-ev-title" required placeholder="Ex: Dentiste, contrôle technique..." />
+              </div>
+              <div class="field">
+                <label>Date</label>
+                <input id="ded-ev-date" type="date" required value="${todayStr()}" />
+              </div>
+              <div class="field">
+                <label>Heure</label>
+                <input id="ded-ev-time" type="time" value="14:00" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Enregistrer</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Chronologie (${sorted.length})</h3></div>
+            ${sorted.length ? sorted.map(ev => {
+              const names = normalizeEventMembers(ev).map(id => getMember(id).name).join(' & ');
+              return `
+                <div class="event-row" style="cursor:pointer" onclick="openEditEventModal('${ev.id}')">
+                  <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+                  <div class="row-main">
+                    <strong>${esc(ev.title)}</strong>
+                    <small>${formatFullDate(ev.date)} · ${esc(ev.time || '')} · ${esc(names)}</small>
+                  </div>
+                  <span class="tiny">✏️</span>
+                </div>
+              `;
+            }).join('') : '<div class="empty">Aucun événement planifié.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function profilesView() {
+      const me = getMember(activeUserId);
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Équipage</div>
+            <h2>Gestion des profils</h2>
+            <p class="sub">Modifiez votre profil ou ajoutez un membre au campement.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Modifier ${esc(me.name)}</h3></div>
+            <form onsubmit="saveProfile(event)" class="form-grid">
+              <div class="field">
+                <label>Prénom</label>
+                <input id="prof-name" required value="${esc(me.name)}" />
+              </div>
+              <div class="field">
+                <label>Date d'anniversaire</label>
+                <input id="prof-bday" type="date" value="${esc(me.birthday || '')}" />
+              </div>
+              <div class="field full">
+                <label>Avatar</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  <input id="prof-avatar" maxlength="4" value="${esc(me.avatar)}" style="width:54px;text-align:center;font-size:18px" />
+                  ${AVATAR_PRESETS.map(av => `<button type="button" class="btn small" onclick="$('#prof-avatar').value='${av}'">${av}</button>`).join('')}
+                </div>
+              </div>
+              <div class="field full">
+                <label>Couleur</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <input id="prof-color" type="color" value="${me.color}" style="width:48px;height:36px;padding:2px" />
+                  ${COLOR_PRESETS.map(c => `<button type="button" onclick="$('#prof-color').value='${c}'" style="width:26px;height:26px;border-radius:50%;border:2px solid #0d1821;background:${c}"></button>`).join('')}
+                </div>
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary">Enregistrer le profil</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Membres autour du feu</h3></div>
+            ${sharedData.members.map(m => `
+              <div class="event-row">
+                <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+                <div class="row-main">
+                  <strong style="color:${m.color}">${esc(m.name)}</strong>
+                  <small>${m.birthday ? '🎂 ' + formatFullDate(m.birthday) : 'Anniversaire non renseigné'}</small>
+                </div>
+                <button type="button" class="btn small ${m.id === activeUserId ? 'primary' : ''}" onclick="switchActiveUser('${m.id}')">
+                  ${m.id === activeUserId ? 'Actif' : 'Choisir'}
+                </button>
+              </div>
+            `).join('')}
+
+            <form onsubmit="addNewMember(event)" style="display:flex;gap:8px;margin-top:16px">
+              <input id="new-mem-av" class="search" value="🔭" maxlength="4" style="width:54px;text-align:center" />
+              <input id="new-mem-name" class="search" required placeholder="Nouveau membre..." />
+              <button type="submit" class="btn primary">+ Ajouter</button>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    function budgetView() {
+      const limit = Number(sharedData.budget?.limit || 1800);
+      const items = sharedData.budget?.items || [];
+      const spent = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Réserve du campement</div>
+            <h2>Budget familial</h2>
+            <p class="sub">Suivi des ressources mensuelles du foyer.</p>
+          </div>
+          <button type="button" class="btn small" onclick="editBudgetLimit()">Plafond : ${money(limit)}</button>
+        </div>
+
+        <div class="grid3" style="margin-bottom:16px">
+          <div class="panel panel-pad"><span class="tiny">Plafond prévu</span><div class="amount" style="font-size:22px;margin-top:6px">${money(limit)}</div></div>
+          <div class="panel panel-pad"><span class="tiny">Dépensé</span><div class="amount" style="font-size:22px;margin-top:6px">${money(spent)}</div></div>
+          <div class="panel panel-pad">
+            <span class="tiny">Disponible</span>
+            <div class="amount" style="font-size:22px;margin-top:6px;color:${spent > limit ? 'var(--red)' : 'var(--teal)'}">${money(limit - spent)}</div>
+            <div class="progress" style="margin-top:8px"><span style="width:${Math.min(100, spent / (limit || 1) * 100)}%"></span></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>Ajouter une dépense</h3></div>
+            <form onsubmit="addBudgetItem(event)" class="form-grid">
+              <div class="field full"><label>Libellé</label><input id="bu-label" required placeholder="Ex: Courses, carburant..." /></div>
+              <div class="field"><label>Montant (€)</label><input id="bu-amount" type="number" step="0.01" required /></div>
+              <div class="field"><label>Catégorie</label><input id="bu-cat" value="Quotidien" /></div>
+              <div class="field full"><button type="submit" class="btn primary" style="width:100%">Enregistrer</button></div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Opérations</h3></div>
+            ${items.length ? items.slice().reverse().map(x => `
+              <div class="expense-row">
+                <div class="row-main"><strong>${esc(x.label)}</strong><small>${esc(x.category)} · ${formatShortDate(x.date)}</small></div>
+                <span class="amount">${money(x.amount)}</span>
+                <button type="button" class="btn small danger" onclick="deleteBudgetItem('${x.id}')">×</button>
+              </div>
+            `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function tripsView() {
+      const trips = sharedData.trips || [];
+      const trip = trips.find(t => t.id === activeTripId) || trips[0];
+
+      if (!trip) {
+        return `
+          <div class="page-head">
+            <div><div class="eyebrow">Tricount</div><h2>Expéditions entre potes</h2></div>
+            <button type="button" class="btn primary" onclick="openNewTripModal()">+ Nouvelle expédition</button>
+          </div>
+          <div class="panel empty">Aucune expédition en cours.</div>
+        `;
+      }
+
+      const balances = {};
+      trip.participants.forEach(p => { balances[p] = 0; });
+      trip.expenses.forEach(ex => {
+        const split = ex.split?.length ? ex.split : trip.participants;
+        const share = Number(ex.amount || 0) / split.length;
+        balances[ex.payer] = (balances[ex.payer] || 0) + Number(ex.amount || 0);
+        split.forEach(p => { balances[p] = (balances[p] || 0) - share; });
+      });
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Tricount</div>
+            <h2>Expéditions entre potes</h2>
+            <p class="sub">Ajoutez librement des amis extérieurs et équilibrez les comptes.</p>
+          </div>
+          <button type="button" class="btn primary" onclick="openNewTripModal()">+ Nouvelle expédition</button>
+        </div>
+
+        <div class="toolbar">
+          ${trips.map(t => `<button type="button" class="btn small ${t.id === trip.id ? 'primary' : ''}" onclick="activeTripId='${t.id}';render(false)">${esc(t.name)}</button>`).join('')}
+        </div>
+
+        <!-- Participants (famille + amis extérieurs) -->
+        <section class="panel panel-pad" style="margin-bottom:16px">
+          <div class="panel-title">
+            <h3>👥 Voyageurs de l'expédition (${trip.participants.length})</h3>
+            <form onsubmit="addExternalTripFriend(event, '${trip.id}')" style="display:flex;gap:7px">
+              <input id="ext-friend-name" class="search" required placeholder="Prénom ami(e)..." style="padding:7px 10px;max-width:165px" />
+              <button type="submit" class="btn small primary">+ Ajouter</button>
+            </form>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            ${trip.participants.map(p => `
+              <span class="tag teal">
+                ${esc(p)}
+                ${trip.participants.length > 1 ? `<button type="button" onclick="removeTripParticipant('${trip.id}','${esc(p)}')" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px">×</button>` : ''}
+              </span>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>⚖️ Équilibre des comptes</h3></div>
+            ${Object.entries(balances).map(([person, val]) => `
+              <div class="expense-row">
+                <div class="row-main">
+                  <strong>${esc(person)}</strong>
+                  <small>${val > 0.01 ? 'Doit recevoir' : val < -0.01 ? 'Doit rembourser' : 'À jour'}</small>
+                </div>
+                <span class="amount" style="color:${val > 0.01 ? 'var(--teal)' : val < -0.01 ? 'var(--red)' : 'var(--muted)'}">
+                  ${money(Math.abs(val))}
+                </span>
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🧾 Dépenses</h3>
+              <button type="button" class="btn small primary" onclick="openTripExpenseModal('${trip.id}')">+ Dépense</button>
+            </div>
+            ${trip.expenses.length ? trip.expenses.slice().reverse().map(ex => `
+              <div class="expense-row">
+                <div class="row-main">
+                  <strong>${esc(ex.label)}</strong>
+                  <small>Payé par ${esc(ex.payer)} · Partagé (${(ex.split || trip.participants).length})</small>
+                </div>
+                <span class="amount">${money(ex.amount)}</span>
+                <button type="button" class="btn small danger" onclick="deleteTripExpense('${trip.id}','${ex.id}')">×</button>
+              </div>
+            `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function settingsView() {
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Configuration</div>
+            <h2>Paramètres</h2>
+            <p class="sub">Synchronisation PocketBase et options du campement.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad" style="max-width:560px">
+          <div class="panel-title"><h3>📡 Synchronisation PocketBase</h3></div>
+          <div class="form-grid">
+            <div class="field full">
+              <label>URL Serveur PocketBase</label>
+              <input id="set-pb-url" value="${esc(pbBaseUrl)}" />
+            </div>
+            <div class="field full">
+              <label>Code du campement</label>
+              <input id="set-pb-room" value="${esc(pbRoomId)}" />
+            </div>
+            <div class="field full" style="display:flex;gap:9px">
+              <button type="button" class="btn primary" onclick="saveSettingsSync()">Enregistrer & Synchroniser</button>
+              <button type="button" class="btn" onclick="pullFromPocketBase(true)">Forcer lecture</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // MODALES FLOTTANTES (DONT MENU "PLUS" PAR-DESSUS LE RESTE)
+    // =========================================================================
+    function openModal(title, html) {
+      $('#modal').innerHTML = `
+        <div class="modal-head">
+          <h3>${title}</h3>
+          <button type="button" class="close" onclick="closeModal()">×</button>
+        </div>
+        ${html}
+      `;
+      $('#backdrop').classList.add('show');
+    }
+
+    function closeModal() {
+      $('#backdrop').classList.remove('show');
+    }
+
+    function openMoreModal() {
+      const items = [
+        { route: 'birthdays', ico: '🎂', title: 'Anniversaires', desc: 'Ordre chronologique & calendrier' },
+        { route: 'events', ico: '🗓️', title: 'Événements', desc: 'RDV triés chronologiquement' },
+        { route: 'profiles', ico: '🧑‍🚀', title: 'Profils', desc: 'Membres, avatars & couleurs' },
+        { route: 'budget', ico: '◈', title: 'Budget familial', desc: 'Réserve et dépenses du mois' },
+        { route: 'trips', ico: '🛸', title: 'Expédition entre potes', desc: 'Tricount avec amis extérieurs' },
+        { route: 'settings', ico: '⚙️', title: 'Paramètres', desc: 'Synchro PocketBase & options' }
+      ];
+
+      openModal('✨ Explorer plus de modules', `
+        <div class="more-grid">
+          ${items.map(it => `
+            <button type="button" class="more-tile" onclick="closeModal(); go('${it.route}');">
+              <span class="more-tile-ico">${it.ico}</span>
+              <div>
+                <strong>${it.title}</strong>
+                <small>${it.desc}</small>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openProfilePicker() {
+      openModal('🧑‍🚀 Qui prend la parole ?', `
+        <div style="display:grid;gap:8px">
+          ${sharedData.members.map(m => `
+            <button type="button" class="profile-pill" onclick="switchActiveUser('${m.id}'); closeModal();">
+              <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+              <span><b style="color:${m.color}">${esc(m.name)}</b></span>
+              ${m.id === activeUserId ? '<span class="tag" style="margin-left:auto">Actif</span>' : ''}
+            </button>
+          `).join('')}
+          <button type="button" class="btn" style="margin-top:6px" onclick="closeModal(); go('profiles');">
+            ⚙️ Gérer les profils
+          </button>
+        </div>
+      `);
+    }
+
+    function openSyncModal() {
+      openModal('📡 Synchronisation PocketBase', `
+        <div class="form-grid">
+          <div class="field full"><label>URL PocketBase</label><input id="mod-pb-url" value="${esc(pbBaseUrl)}" /></div>
+          <div class="field full"><label>Code du campement</label><input id="mod-pb-room" value="${esc(pbRoomId)}" /></div>
+          <div class="field full" style="display:flex;gap:8px;margin-top:6px">
+            <button type="button" class="btn primary" onclick="pbBaseUrl=$('#mod-pb-url').value.trim();pbRoomId=$('#mod-pb-room').value.trim();pbRecordId=null;lastServerHash='';closeModal();pullFromPocketBase(true);">
+              Connecter
+            </button>
+            <button type="button" class="btn" onclick="closeModal();pullFromPocketBase(true);">Forcer lecture</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openEditEventModal(eventId) {
+      const ev = sharedData.events.find(e => e.id === eventId);
+      if (!ev) return;
+      editingEventMembers = [...normalizeEventMembers(ev)];
+
+      const renderMemberBtns = () => sharedData.members.map(m => {
+        const active = editingEventMembers.includes(m.id);
+        return `
+          <button type="button" class="btn small ${active ? 'primary' : ''}" onclick="toggleEditingEventMember('${m.id}')">
+            ${active ? '☑' : '☐'} ${m.avatar} ${esc(m.name)}
+          </button>
+        `;
+      }).join('');
+
+      openModal('✏️ Modifier l’événement', `
+        <form onsubmit="saveEditedEvent(event, '${ev.id}')" class="form-grid">
+          <div class="field full"><label>Titre</label><input id="ed-ev-title" required value="${esc(ev.title)}" /></div>
+          <div class="field"><label>Date</label><input id="ed-ev-date" type="date" required value="${esc(ev.date)}" /></div>
+          <div class="field"><label>Heure</label><input id="ed-ev-time" type="time" value="${esc(ev.time || '12:00')}" /></div>
+          <div class="field full">
+            <label>Participants</label>
+            <div id="ed-ev-members" style="display:flex;flex-wrap:wrap;gap:6px">${renderMemberBtns()}</div>
+          </div>
+          <div class="field full" style="display:flex;justify-content:space-between;margin-top:8px">
+            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}'); closeModal();">Supprimer</button>
+            <button type="submit" class="btn primary">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function toggleEditingEventMember(memberId) {
+      if (editingEventMembers.includes(memberId)) {
+        if (editingEventMembers.length > 1) editingEventMembers = editingEventMembers.filter(id => id !== memberId);
+      } else {
+        editingEventMembers.push(memberId);
+      }
+      const box = $('#ed-ev-members');
+      if (box) {
+        box.innerHTML = sharedData.members.map(m => {
+          const active = editingEventMembers.includes(m.id);
+          return `<button type="button" class="btn small ${active ? 'primary' : ''}" onclick="toggleEditingEventMember('${m.id}')">${active ? '☑' : '☐'} ${m.avatar} ${esc(m.name)}</button>`;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // ACTIONS MÉTIER & PUSH POCKETBASE
+    // =========================================================================
+    function switchActiveUser(memberId) {
+      activeUserId = memberId;
+      localStorage.setItem(DEVICE_PROFILE_KEY, memberId);
+      selectedEventMembers = [memberId];
+      render(false);
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedDate = dateStr;
+      render(false);
+    }
+
+    function setCalendarFilter(memberId) {
+      selectedCalendarMember = memberId;
+      render(false);
+    }
+
+    function loadMoreCalendarMonths() {
+      calendarMonthsLoaded += 3;
+      render(false);
+    }
+
+    function toggleEventMember(memberId) {
+      if (selectedEventMembers.includes(memberId)) {
+        if (selectedEventMembers.length > 1) selectedEventMembers = selectedEventMembers.filter(id => id !== memberId);
+      } else {
+        selectedEventMembers.push(memberId);
+      }
+      render(false);
+    }
+
+    async function addCalendarEvent(e) {
+      e.preventDefault();
+      const title = $('#ev-title').value.trim();
+      const date = $('#ev-date').value;
+      const time = $('#ev-time').value || '12:00';
+      if (!title || !date) return;
+
+      sharedData.events.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date,
+        time,
+        memberIds: selectedEventMembers.length ? [...selectedEventMembers] : [activeUserId]
+      });
+      selectedDate = date;
+      render(false);
+      toast('Événement ajouté');
+      await pushToPocketBase();
+    }
+
+    async function addEventFromDedicated(e) {
+      e.preventDefault();
+      const title = $('#ded-ev-title').value.trim();
+      const date = $('#ded-ev-date').value;
+      const time = $('#ded-ev-time').value || '12:00';
+      if (!title || !date) return;
+      sharedData.events.push({ id: 'ev_' + Date.now(), title, date, time, memberIds: [activeUserId] });
+      render(false);
+      toast('Événement enregistré');
+      await pushToPocketBase();
+    }
+
+    async function saveEditedEvent(e, id) {
+      e.preventDefault();
+      const idx = sharedData.events.findIndex(ev => ev.id === id);
+      if (idx === -1) return;
+      sharedData.events[idx] = {
+        ...sharedData.events[idx],
+        title: $('#ed-ev-title').value.trim(),
+        date: $('#ed-ev-date').value,
+        time: $('#ed-ev-time').value || '12:00',
+        memberIds: editingEventMembers.length ? [...editingEventMembers] : [activeUserId]
+      };
+      closeModal();
+      render(false);
+      toast('Événement modifié');
+      await pushToPocketBase();
+    }
+
+    async function deleteEvent(id) {
+      sharedData.events = sharedData.events.filter(ev => ev.id !== id);
+      render(false);
+      toast('Événement supprimé');
+      await pushToPocketBase();
+    }
+
+    async function addBirthday(e) {
+      e.preventDefault();
+      const name = $('#bd-name').value.trim();
+      const date = $('#bd-date').value;
+      if (!name || !date) return;
+      sharedData.birthdays.push({ id: 'b_' + Date.now(), name, date });
+      render(false);
+      toast('Anniversaire ajouté');
+      await pushToPocketBase();
+    }
+
+    async function deleteBirthday(id) {
+      sharedData.birthdays = sharedData.birthdays.filter(b => b.id !== id);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function addQuestItem(e) {
+      e.preventDefault();
+      const text = $('#quest-input').value.trim();
+      if (!text) return;
+      sharedData.groceries.unshift({ id: 'g_' + Date.now(), text, done: false });
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function toggleQuestItem(id) {
+      const it = sharedData.groceries.find(g => g.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function deleteQuestItem(id) {
+      sharedData.groceries = sharedData.groceries.filter(g => g.id !== id);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    function setArtifactPerson(person) {
+      selectedArtifactPerson = person;
+      render(false);
+    }
+
+    async function addArtifact(e) {
+      e.preventDefault();
+      const title = $('#art-title').value.trim();
+      const forMember = $('#art-for').value.trim();
+      const budget = $('#art-budget').value.trim();
+      if (!title) return;
+      sharedData.wishlist.unshift({ id: 'w_' + Date.now(), title, forMember, budget, done: false });
+      render(false);
+      toast('Artefact ajouté');
+      await pushToPocketBase();
+    }
+
+    async function toggleArtifact(id) {
+      const it = sharedData.wishlist.find(w => w.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function deleteArtifact(id) {
+      sharedData.wishlist = sharedData.wishlist.filter(w => w.id !== id);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function sendRadioMsg(e) {
+      e.preventDefault();
+      const text = $('#radio-input').value.trim();
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: activeUserId, text, time });
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const idx = sharedData.members.findIndex(m => m.id === activeUserId);
+      if (idx === -1) return;
+      sharedData.members[idx] = {
+        ...sharedData.members[idx],
+        name: $('#prof-name').value.trim() || sharedData.members[idx].name,
+        birthday: $('#prof-bday').value || '',
+        avatar: $('#prof-avatar').value.trim() || '🧑‍🚀',
+        color: $('#prof-color').value || '#e9a86c'
+      };
+      render(false);
+      toast('Profil synchronisé');
+      await pushToPocketBase();
+    }
+
+    async function addNewMember(e) {
+      e.preventDefault();
+      const avatar = $('#new-mem-av').value.trim() || '🔭';
+      const name = $('#new-mem-name').value.trim();
+      if (!name) return;
+      sharedData.members.push({
+        id: 'm_' + Date.now(),
+        name,
+        avatar,
+        color: COLOR_PRESETS[sharedData.members.length % COLOR_PRESETS.length],
+        birthday: ''
+      });
+      render(false);
+      toast('Nouveau membre ajouté');
+      await pushToPocketBase();
+    }
+
+    async function addBudgetItem(e) {
+      e.preventDefault();
+      const label = $('#bu-label').value.trim();
+      const amount = Number($('#bu-amount').value);
+      const category = $('#bu-cat').value.trim() || 'Quotidien';
+      if (!label || Number.isNaN(amount)) return;
+      sharedData.budget.items.push({ id: 'bu_' + Date.now(), label, amount, category, date: todayStr() });
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function deleteBudgetItem(id) {
+      sharedData.budget.items = sharedData.budget.items.filter(x => x.id !== id);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    function editBudgetLimit() {
+      openModal('Plafond mensuel (€)', `
+        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(); render(false); pushToPocketBase();" class="form-grid">
+          <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" value="${sharedData.budget.limit}" required /></div>
+          <div class="field full"><button type="submit" class="btn primary">Enregistrer</button></div>
+        </form>
+      `);
+    }
+
+    function openNewTripModal() {
+      const defaultNames = sharedData.members.map(m => m.name).join(', ');
+      openModal('🛸 Nouvelle expédition', `
+        <form onsubmit="createNewTrip(event)" class="form-grid">
+          <div class="field full"><label>Nom du voyage / sortie</label><input id="tr-name" required placeholder="Ex: Vacances été, ski..." /></div>
+          <div class="field full"><label>Participants (famille et amis séparés par virgules)</label><input id="tr-people" required value="${esc(defaultNames)}" /></div>
+          <div class="field full"><button type="submit" class="btn primary">Créer l'expédition</button></div>
+        </form>
+      `);
+    }
+
+    async function createNewTrip(e) {
+      e.preventDefault();
+      const name = $('#tr-name').value.trim();
+      const participants = $('#tr-people').value.split(',').map(x => x.trim()).filter(Boolean);
+      if (!name || !participants.length) return;
+      const id = 't_' + Date.now();
+      sharedData.trips.push({ id, name, participants, expenses: [] });
+      activeTripId = id;
+      closeModal();
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function addExternalTripFriend(e, tripId) {
+      e.preventDefault();
+      const name = $('#ext-friend-name').value.trim();
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!name || !trip || trip.participants.includes(name)) return;
+      trip.participants.push(name);
+      render(false);
+      toast(`${name} ajouté à l'expédition`);
+      await pushToPocketBase();
+    }
+
+    async function removeTripParticipant(tripId, name) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      trip.participants = trip.participants.filter(p => p !== name);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    function openTripExpenseModal(tripId) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      openModal('🧾 Ajouter une dépense partagée', `
+        <form onsubmit="saveTripExpense(event, '${tripId}')" class="form-grid">
+          <div class="field"><label>Intitulé</label><input id="tx-label" required placeholder="Ex: Essence, restaurant..." /></div>
+          <div class="field"><label>Montant (€)</label><input id="tx-amount" type="number" step="0.01" min="0.01" required /></div>
+          <div class="field full">
+            <label>Payé par</label>
+            <select id="tx-payer">${trip.participants.map(p => `<option>${esc(p)}</option>`).join('')}</select>
+          </div>
+          <div class="field full">
+            <label>Partager entre</label>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              ${trip.participants.map(p => `<label class="tiny"><input type="checkbox" name="tx-split" value="${esc(p)}" checked /> ${esc(p)}</label>`).join('')}
+            </div>
+          </div>
+          <div class="field full"><button type="submit" class="btn primary">Ajouter la dépense</button></div>
+        </form>
+      `);
+    }
+
+    async function saveTripExpense(e, tripId) {
+      e.preventDefault();
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      const split = [...document.querySelectorAll('[name="tx-split"]:checked')].map(el => el.value);
+      if (!trip || !split.length) return;
+      trip.expenses.push({
+        id: 'x_' + Date.now(),
+        label: $('#tx-label').value.trim(),
+        amount: Number($('#tx-amount').value),
+        payer: $('#tx-payer').value,
+        split
+      });
+      closeModal();
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function deleteTripExpense(tripId, expId) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      trip.expenses = trip.expenses.filter(x => x.id !== expId);
+      render(false);
+      await pushToPocketBase();
+    }
+
+    async function saveSettingsSync() {
+      pbBaseUrl = $('#set-pb-url').value.trim() || window.location.origin;
+      pbRoomId = $('#set-pb-room').value.trim() || 'famille-atrebois';
+      pbRecordId = null;
+      lastServerHash = '';
+      await pullFromPocketBase(true);
+    }
+
+    // =========================================================================
+    // DÉMARRAGE
+    // =========================================================================
+    const formattedHeaderDate = new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    $('#mobileHeaderDate').textContent = formattedHeaderDate;
+    $('#sideHeaderDate').textContent = formattedHeaderDate;
+
+    render(false);
+    pullFromPocketBase(false);
+    setInterval(() => pullFromPocketBase(false), 5000);
+  </script>
+</body>
+</html>
