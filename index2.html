@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B101D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Firecamp — Journal de Bord Familial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-space: #0B101D;
+      --bg-nebula: #131B2E;
+      --card-wood: #1A2336;
+      --card-border: #33415C;
+      --ember: #F97316;
+      --marshmallow: #FBBF24;
+      --nomai: #2DD4BF;
+      --hearth-cream: #F8FAFC;
+      --hearth-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg-space);
+      color: var(--hearth-cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(249, 115, 22, 0.14) 0%, rgba(11, 16, 29, 0) 55%),
+        radial-gradient(circle at 15% 15%, rgba(45, 212, 191, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(251, 191, 36, 0.06) 0%, transparent 45%);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(1px 1px at 28% 42%, rgba(255,255,255,0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 44% 11%, rgba(251,191,36,0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 67% 29%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 82% 16%, rgba(45,212,191,0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 91% 54%, rgba(255,255,255,0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 19% 78%, rgba(255,255,255,0.45) 50%, transparent 100%),
+        radial-gradient(1px 1px at 53% 84%, rgba(255,255,255,0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 76% 88%, rgba(249,115,22,0.5) 50%, transparent 100%);
+    }
+
+    @keyframes flickerMain {
+      0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); }
+      25% { transform: scaleY(1.08) scaleX(0.95) rotate(1.5deg); }
+      50% { transform: scaleY(0.94) scaleX(1.04) rotate(-1.5deg); }
+      75% { transform: scaleY(1.06) scaleX(0.97) rotate(1deg); }
+    }
+
+    @keyframes flickerInner {
+      0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.95; }
+      50% { transform: scaleY(1.12) translateY(-2px); opacity: 1; }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.08); }
+    }
+
+    @keyframes sparkFloat1 {
+      0% { transform: translate(0, 0) scale(1); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(-14px, -55px) scale(0.2); opacity: 0; }
+    }
+
+    @keyframes sparkFloat2 {
+      0% { transform: translate(0, 0) scale(1); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(16px, -65px) scale(0.2); opacity: 0; }
+    }
+
+    @keyframes sparkFloat3 {
+      0% { transform: translate(0, 0) scale(0.9); opacity: 0; }
+      30% { opacity: 0.9; }
+      100% { transform: translate(4px, -72px) scale(0.1); opacity: 0; }
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .flame-outer {
+      transform-origin: 50% 85%;
+      animation: flickerMain 2.4s infinite ease-in-out;
+    }
+
+    .flame-inner {
+      transform-origin: 50% 88%;
+      animation: flickerInner 1.6s infinite ease-in-out;
+    }
+
+    .fire-glow {
+      transform-origin: center;
+      animation: glowPulse 3s infinite ease-in-out;
+    }
+
+    .spark-1 { animation: sparkFloat1 3.2s infinite ease-out; }
+    .spark-2 { animation: sparkFloat2 3.8s infinite ease-out 1.1s; }
+    .spark-3 { animation: sparkFloat3 2.9s infinite ease-out 2s; }
+
+    .speech-bubble {
+      animation: bubblePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .hearth-card {
+      background: linear-gradient(180deg, rgba(28, 38, 59, 0.92) 0%, rgba(20, 28, 45, 0.96) 100%);
+      border: 1px solid rgba(217, 119, 36, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .hearth-card-subtle {
+      background: rgba(24, 33, 52, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .nav-pill-active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.24), rgba(217, 119, 36, 0.14));
+      border-color: rgba(249, 115, 22, 0.65);
+      color: #FBBF24;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(11, 16, 29, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 119, 36, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="starfield"></div>
+
+  <div id="app" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pb-24 pt-3 sm:pt-5">
+    <header class="hearth-card rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-xl shadow-inner">
+          🔥
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-wider uppercase text-amber-400">Firecamp</h1>
+            <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+              Âtre-Bois
+            </span>
+          </div>
+          <p id="header-date" class="text-xs text-slate-400 capitalize"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-900/80 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+          <span class="text-xs text-slate-400 hidden sm:inline">Explorateur :</span>
+          <select id="active-user-select" class="bg-transparent text-xs sm:text-sm font-semibold text-amber-300 focus:outline-none cursor-pointer"></select>
+          <button onclick="switchTab('profile')" title="Modifier mon profil"
+            class="ml-1 text-xs px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition">
+            ✏️
+          </button>
+        </div>
+
+        <button onclick="openSyncModal()" id="sync-status-btn"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-900/80 hover:border-amber-500/50 transition">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-label" class="hidden sm:inline">Local</span>
+          <span>📡</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="flex gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar" id="main-nav">
+      <button data-tab="camp" class="nav-btn nav-pill-active px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>🏕️</span> Campement
+      </button>
+      <button data-tab="profile" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>🧑‍🚀</span> Mon Profil
+      </button>
+      <button data-tab="calendar" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>🪐</span> Carte Stellaire
+      </button>
+      <button data-tab="meals" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>🍢</span> Ravitaillement
+      </button>
+      <button data-tab="lists" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>🧭</span> Inventaire
+      </button>
+      <button data-tab="birthdays" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>✨</span> Orbites (Anniv.)
+      </button>
+      <button data-tab="vault" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>📜</span> Archives & Photos
+      </button>
+      <button data-tab="radio" class="nav-btn hearth-card-subtle px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-300 whitespace-nowrap flex items-center gap-1.5 transition">
+        <span>📻</span> Radio
+      </button>
+    </nav>
+
+    <main id="tab-content"></main>
+  </div>
+
+  <!-- Modale Synchro PocketBase -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hearth-card rounded-2xl max-w-lg w-full p-5 border border-amber-500/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+          <span>📡</span> Synchro PocketBase & Sauvegarde
+        </h3>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-wider text-amber-300 font-semibold mb-1">Synchronisation des données (Docker / VPN)</h4>
+        <p class="text-xs text-slate-400 mb-3">
+          Chaque téléphone garde son propre onglet, son profil sélectionné et ses filtres en local, tout en synchronisant les données communes sur <code class="text-amber-300">firecamp_state</code>.
+        </p>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">URL du serveur PocketBase</label>
+            <input id="pb-url-input" type="url" placeholder="http://192.168.1.x:8090"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-tech focus:border-amber-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Code du campement (identique sur vos téléphones)</label>
+            <input id="pb-room-input" type="text" placeholder="famille-atrebois"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-tech focus:border-amber-400 focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="saveSyncSettings()"
+              class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 px-4 rounded-xl text-sm transition">
+              Enregistrer & Synchroniser
+            </button>
+            <button onclick="pullFromPocketBase(true)"
+              class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2 px-3 rounded-xl text-xs transition">
+              Forcer réception
+            </button>
+          </div>
+          <p id="sync-feedback" class="text-xs text-teal-300 min-h-[18px]"></p>
+        </div>
+      </div>
+
+      <hr class="border-slate-700/70 my-4" />
+
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <button onclick="exportBackupJson()" class="text-teal-300 hover:underline">Exporter sauvegarde (.json)</button>
+        <button onclick="resetDemoData()" class="text-rose-400 hover:underline">Réinitialiser les données démo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHARED_STORAGE_KEY = 'firecamp_shared_data_v1';
+    const DEVICE_UI_KEY = 'firecamp_device_ui_v1';
+    const SYNC_CFG_KEY = 'firecamp_pb_cfg_v1';
+
+    const AVATAR_PRESETS = ['🧑‍🚀', '🧭', '🔭', '🪐', '🔥', '🚀', '🦊', '🌲', '🛠️', '🏍️', '🎸', '☕', '🌟', '🦉', '🏕️', '🛸'];
+    const COLOR_PRESETS = ['#F97316', '#2DD4BF', '#FBBF24', '#38BDF8', '#A78BFA', '#FB7185', '#4ADE80', '#F472B6'];
+
+    function getRelativeDateStr(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    const DEFAULT_SHARED_DATA = {
+      members: [
+        { id: 'm1', name: 'Ben', avatar: '🧑‍🚀', color: '#F97316', role: 'Pilote & Bricoleur', status: 'Prépare la prochaine expédition autour du feu' },
+        { id: 'm2', name: 'Compagne', avatar: '🧭', color: '#2DD4BF', role: 'Navigatrice', status: 'Consulte la carte stellaire' },
+        { id: 'm3', name: 'Petite Étoile', avatar: '🦊', color: '#FBBF24', role: 'Exploratrice Junior', status: 'Fait griller une guimauve' }
+      ],
+      events: [
+        { id: 'e1', title: 'Sortie vélo cargo au parc', date: getRelativeDateStr(0), time: '16:30', memberId: 'all', category: 'Famille' },
+        { id: 'e2', title: 'Révision chaîne & pression Speed 400', date: getRelativeDateStr(1), time: '18:00', memberId: 'm1', category: 'Perso' },
+        { id: 'e3', title: 'Atelier peinture & gommettes', date: getRelativeDateStr(2), time: '10:30', memberId: 'm3', category: 'École / Loisirs' },
+        { id: 'e4', title: 'Soirée crêpes & observation étoiles', date: getRelativeDateStr(3), time: '19:30', memberId: 'all', category: 'Famille' },
+        { id: 'e5', title: 'Rendez-vous dentiste', date: getRelativeDateStr(5), time: '14:15', memberId: 'm2', category: 'Santé' }
+      ],
+      birthdays: [
+        { id: 'b1', name: 'Petite Étoile', date: '2022-05-14', ideas: 'Jeu de mosaïque, livre sur les planètes, draisienne' },
+        { id: 'b2', name: 'Compagne', date: '1991-09-22', ideas: 'Week-end nature, roman SF, plante d’intérieur' },
+        { id: 'b3', name: 'Ben', date: '1990-03-18', ideas: 'Outillage atelier, vinyle ambiance, accessoire moto' }
+      ],
+      meals: {
+        Lundi: { lunch: 'Salade piémontaise maison', dinner: 'Soupe potimarron & tartines grillées' },
+        Mardi: { lunch: 'Riz cantonais aux petits légumes', dinner: 'Omelette aux herbes & salade verte' },
+        Mercredi: { lunch: 'Pâtes au pesto & poulet rôti', dinner: 'Crêpes complètes & guimauves au dessert' },
+        Jeudi: { lunch: 'Chili con carne doux', dinner: 'Velouté de courgettes & fromage frais' },
+        Vendredi: { lunch: 'Filet de poisson & riz basmati', dinner: 'Pizza maison en famille' },
+        Samedi: { lunch: 'Galettes sarrasin', dinner: 'Rôti de porc & pommes de terre grenailles' },
+        Dimanche: { lunch: 'Poulet du dimanche & haricots verts', dinner: 'Restes & compote maison' }
+      },
+      recipes: [
+        { id: 'r1', title: 'Crêpes des Âtriens (20 crêpes)', ingredients: ['500g de farine', '6 œufs', '1L de lait', '50g de beurre fondu', '1 pincée de sel'] },
+        { id: 'r2', title: 'Riz cantonais rapide', ingredients: ['300g de riz basmati', '3 œufs', '150g de dés de jambon', '100g de petits pois', 'Sauce soja'] },
+        { id: 'r3', title: 'Chili con carne familial', ingredients: ['500g de bœuf haché', '1 boîte de haricots rouges', '1 boîte de tomates concassées', '1 oignon', 'Cumin & paprika doux'] }
+      ],
+      lists: [
+        {
+          id: 'l1',
+          title: 'Courses Ravitaillement',
+          icon: '🛒',
+          items: [
+            { id: 'i1', text: 'Lait demi-écrémé (pack de 6)', done: false },
+            { id: 'i2', text: 'Œufs plein air (x12)', done: false },
+            { id: 'i3', text: 'Pommes & bananes', done: true },
+            { id: 'i4', text: 'Café en grains', done: false }
+          ]
+        },
+        {
+          id: 'l2',
+          title: 'Travaux & Maison',
+          icon: '🛠️',
+          items: [
+            { id: 'i5', text: 'Huile de protection bois bureau acacia', done: false },
+            { id: 'i6', text: 'Joints silicone salle de bain', done: false }
+          ]
+        }
+      ],
+      documents: [
+        { id: 'd1', title: 'Carnet de santé & vaccins', category: 'Santé', note: 'Rangé dans le tiroir haut du bureau + scan PDF sur NAS', updatedAt: '2026-11-15' },
+        { id: 'd2', title: 'Attestation assurance habitation & moto', category: 'Assurance', note: 'Contrat renouvelé — numéro sociétaire #84920', updatedAt: '2026-10-02' },
+        { id: 'd3', title: 'Infos école maternelle & cantine', category: 'École', note: 'Code portail famille et horaires garderie du soir', updatedAt: '2026-09-04' }
+      ],
+      photos: [
+        {
+          id: 'p1',
+          caption: 'Observation du ciel étoilé au télescope',
+          date: getRelativeDateStr(-4),
+          authorId: 'm1',
+          url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p2',
+          caption: 'Balade en forêt en fin de journée',
+          date: getRelativeDateStr(-10),
+          authorId: 'm2',
+          url: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80'
+        }
+      ],
+      messages: [
+        { id: 'msg1', memberId: 'm1', text: 'J’ai allumé le campement ! Pensez à noter ce qu’il manque pour les courses de demain.', time: '18:42' },
+        { id: 'msg2', memberId: 'm2', text: 'Top ! J’ai ajouté le lait et les fruits, et noté le rendez-vous de la semaine prochaine.', time: '19:05' },
+        { id: 'msg3', memberId: 'm3', text: 'On fait des guimauves grillées ce week-end ? 🔥', time: '19:12' }
+      ]
+    };
+
+    const DEFAULT_DEVICE_UI = {
+      activeTab: 'camp',
+      activeUserId: 'm1',
+      selectedCalendarMember: 'all'
+    };
+
+    let sharedData = loadSharedData();
+    let deviceUI = loadDeviceUI();
+    let activeBubbleIndex = 0;
+    let bubbleTimer = null;
+    let pbRecordId = null;
+
+    function loadSharedData() {
+      try {
+        const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SHARED_DATA);
+        return { ...structuredClone(DEFAULT_SHARED_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_SHARED_DATA);
+      }
+    }
+
+    function loadDeviceUI() {
+      try {
+        const raw = localStorage.getItem(DEVICE_UI_KEY);
+        if (!raw) return structuredClone(DEFAULT_DEVICE_UI);
+        return { ...structuredClone(DEFAULT_DEVICE_UI), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DEVICE_UI);
+      }
+    }
+
+    function saveDeviceUI() {
+      localStorage.setItem(DEVICE_UI_KEY, JSON.stringify(deviceUI));
+    }
+
+    function saveSharedData(skipRemote = false) {
+      localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(sharedData));
+      if (!skipRemote) {
+        pushToPocketBase();
+      }
+    }
+
+    function getSyncCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || { url: '', room: 'famille-atrebois' };
+      } catch {
+        return { url: '', room: 'famille-atrebois' };
+      }
+    }
+
+    // =========================================================================
+    // SYNCHRONISATION DES DONNÉES PARTAGÉES (SANS ÉCRASER L'INTERFACE PERSO)
+    // =========================================================================
+    async function pushToPocketBase() {
+      const cfg = getSyncCfg();
+      if (!cfg.url) return;
+      const baseUrl = cfg.url.replace(/\/$/, '');
+      try {
+        const body = JSON.stringify({
+          room_id: cfg.room || 'famille-atrebois',
+          payload: JSON.stringify(sharedData)
+        });
+        if (pbRecordId) {
+          await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body
+          });
+        } else {
+          await pullFromPocketBase(false);
+          if (pbRecordId) {
+            await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body
+            });
+          } else {
+            const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body
+            });
+            if (res.ok) {
+              const data = await res.json();
+              pbRecordId = data.id;
+            }
+          }
+        }
+        updateSyncBadge('connected');
+      } catch {
+        updateSyncBadge('error');
+      }
+    }
+
+    async function pullFromPocketBase(manual = false) {
+      const cfg = getSyncCfg();
+      const feedback = document.getElementById('sync-feedback');
+      if (!cfg.url) {
+        updateSyncBadge('local');
+        return;
+      }
+      const baseUrl = cfg.url.replace(/\/$/, '');
+      const room = encodeURIComponent(cfg.room || 'famille-atrebois');
+      try {
+        const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records?filter=(room_id='${room}')`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.items && data.items.length > 0) {
+          const item = data.items[0];
+          pbRecordId = item.id;
+          if (item.payload) {
+            const parsed = JSON.parse(item.payload);
+            const changed = JSON.stringify(parsed) !== JSON.stringify(sharedData);
+            sharedData = { ...structuredClone(DEFAULT_SHARED_DATA), ...parsed };
+            localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(sharedData));
+            renderUserSelect();
+            if (changed || manual) {
+              renderActiveTab();
+            }
+          }
+          if (manual && feedback) feedback.textContent = 'Données synchronisées (votre interface perso est conservée).';
+        } else {
+          await pushToPocketBase();
+          if (manual && feedback) feedback.textContent = 'Campement enregistré dans PocketBase !';
+        }
+        updateSyncBadge('connected');
+      } catch {
+        updateSyncBadge('error');
+        if (manual && feedback) {
+          feedback.textContent = 'Impossible de joindre PocketBase (vérifiez URL, VPN WireGuard et collection firecamp_state).';
+        }
+      }
+    }
+
+    function updateSyncBadge(status) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
+        label.textContent = 'Synchro PB';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'Hors-ligne';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Local';
+      }
+    }
+
+    // =========================================================================
+    // BULLES DE DISCUSSION AUTOUR DU FEU
+    // =========================================================================
+    function buildCampfireChatter() {
+      const bubbles = [];
+      const todayStr = getRelativeDateStr(0);
+      const tomorrowStr = getRelativeDateStr(1);
+
+      sharedData.events.forEach(ev => {
+        if (ev.date >= todayStr) {
+          const when = ev.date === todayStr
+            ? `Aujourd'hui à ${ev.time}`
+            : ev.date === tomorrowStr
+              ? `Demain à ${ev.time}`
+              : `Le ${formatShortDate(ev.date)}`;
+
+          if (ev.memberId === 'all') {
+            const speaker = sharedData.members[bubbles.length % sharedData.members.length];
+            if (speaker) {
+              bubbles.push({
+                memberId: speaker.id,
+                tag: 'Ensemble',
+                text: `${when} : on a « ${ev.title} » tous ensemble !`
+              });
+            }
+          } else {
+            bubbles.push({
+              memberId: ev.memberId,
+              tag: 'Perso',
+              text: `${when}, j'ai prévu : ${ev.title}.`
+            });
+          }
+        }
+      });
+
+      sharedData.members.forEach(m => {
+        if (m.status && m.status.trim()) {
+          bubbles.push({
+            memberId: m.id,
+            tag: m.role || 'Statut',
+            text: m.status.trim()
+          });
+        }
+      });
+
+      const pendingItems = sharedData.lists.flatMap(l => l.items.filter(i => !i.done));
+      if (pendingItems.length > 0 && sharedData.members.length > 0) {
+        const speaker = sharedData.members[1 % sharedData.members.length];
+        const sample = pendingItems.slice(0, 2).map(i => i.text).join(', ');
+        bubbles.push({
+          memberId: speaker.id,
+          tag: 'Ravitaillement',
+          text: `Il reste ${pendingItems.length} élément(s) à récupérer, dont : ${sample}.`
+        });
+      }
+
+      const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const todayDay = dayNames[new Date().getDay()];
+      const todayMeal = sharedData.meals[todayDay];
+      if (todayMeal && sharedData.members.length > 0) {
+        bubbles.push({
+          memberId: sharedData.members[0].id,
+          tag: 'Menu du soir',
+          text: `Ce soir au campement : ${todayMeal.dinner} !`
+        });
+      }
+
+      if (sharedData.messages.length > 0) {
+        const lastMsg = sharedData.messages[sharedData.messages.length - 1];
+        bubbles.push({
+          memberId: lastMsg.memberId,
+          tag: 'Radio',
+          text: `« ${lastMsg.text} »`
+        });
+      }
+
+      if (bubbles.length === 0 && sharedData.members.length > 0) {
+        bubbles.push({
+          memberId: sharedData.members[0].id,
+          tag: 'Campement',
+          text: 'Le ciel est dégagé ce soir… Qui veut une guimauve grillée ?'
+        });
+      }
+
+      return bubbles;
+    }
+
+    function startBubbleRotation() {
+      if (bubbleTimer) clearInterval(bubbleTimer);
+      bubbleTimer = setInterval(() => {
+        if (deviceUI.activeTab !== 'camp') return;
+        const chatter = buildCampfireChatter();
+        if (chatter.length <= 1) return;
+        activeBubbleIndex = (activeBubbleIndex + 1) % chatter.length;
+        updateCampfireBubbleDOM();
+      }, 5500);
+    }
+
+    function focusMemberBubble(memberId) {
+      const chatter = buildCampfireChatter();
+      const idx = chatter.findIndex(b => b.memberId === memberId);
+      if (idx !== -1) {
+        activeBubbleIndex = idx;
+      } else {
+        activeBubbleIndex = (activeBubbleIndex + 1) % Math.max(1, chatter.length);
+      }
+      updateCampfireBubbleDOM();
+    }
+
+    function updateCampfireBubbleDOM() {
+      const container = document.getElementById('campfire-active-bubble');
+      if (!container) return;
+      const chatter = buildCampfireChatter();
+      const current = chatter[activeBubbleIndex % chatter.length];
+      if (!current) return;
+      const member = getMember(current.memberId);
+
+      document.querySelectorAll('.member-campfire-node').forEach(el => {
+        if (el.dataset.memberId === current.memberId) {
+          el.classList.add('ring-2', 'ring-amber-400', 'scale-105');
+        } else {
+          el.classList.remove('ring-2', 'ring-amber-400', 'scale-105');
+        }
+      });
+
+      container.innerHTML = `
+        <div class="speech-bubble relative bg-slate-900/95 border border-amber-400/50 rounded-2xl px-4 py-3 shadow-xl max-w-md mx-auto">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold flex items-center gap-1.5" style="color:${member.color}">
+              <span>${member.avatar}</span> ${escapeHtml(member.name)}
+            </span>
+            <span class="font-mono-tech text-[10px] uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              ${escapeHtml(current.tag)}
+            </span>
+          </div>
+          <p class="text-sm text-slate-100 leading-snug">${escapeHtml(current.text)}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // UTILITAIRES
+    // =========================================================================
+    function getMember(id) {
+      if (id === 'all') return { id: 'all', name: 'Tout l’équipage', avatar: '🔥', color: '#FBBF24' };
+      return sharedData.members.find(m => m.id === id) || { id: 'unknown', name: 'Explorateur', avatar: '🧑‍🚀', color: '#94A3B8', role: '', status: '' };
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      const [, m, d] = dateStr.split('-');
+      return `${d}/${m}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDaysUntilBirthday(birthDateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [, m, d] = birthDateStr.split('-').map(Number);
+      let next = new Date(today.getFullYear(), m - 1, d);
+      if (next < today) next.setFullYear(today.getFullYear() + 1);
+      return Math.round((next - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getTurningAge(birthDateStr) {
+      const today = new Date();
+      const [y, m, d] = birthDateStr.split('-').map(Number);
+      let nextYear = today.getFullYear();
+      const thisYearBday = new Date(nextYear, m - 1, d);
+      if (thisYearBday < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+        nextYear += 1;
+      }
+      return nextYear - y;
+    }
+
+    // =========================================================================
+    // RENDU DES ONGLETS
+    // =========================================================================
+    function renderActiveTab() {
+      const root = document.getElementById('tab-content');
+      if (!root) return;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === deviceUI.activeTab) {
+          btn.classList.add('nav-pill-active');
+          btn.classList.remove('hearth-card-subtle', 'text-slate-300');
+        } else {
+          btn.classList.remove('nav-pill-active');
+          btn.classList.add('hearth-card-subtle', 'text-slate-300');
+        }
+      });
+
+      if (deviceUI.activeTab === 'camp') renderCampTab(root);
+      else if (deviceUI.activeTab === 'profile') renderProfileTab(root);
+      else if (deviceUI.activeTab === 'calendar') renderCalendarTab(root);
+      else if (deviceUI.activeTab === 'meals') renderMealsTab(root);
+      else if (deviceUI.activeTab === 'lists') renderListsTab(root);
+      else if (deviceUI.activeTab === 'birthdays') renderBirthdaysTab(root);
+      else if (deviceUI.activeTab === 'vault') renderVaultTab(root);
+      else if (deviceUI.activeTab === 'radio') renderRadioTab(root);
+    }
+
+    function renderCampTab(root) {
+      const todayStr = getRelativeDateStr(0);
+      const upcomingEvents = sharedData.events
+        .filter(e => e.date >= todayStr)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 4);
+
+      const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const todayDay = dayNames[new Date().getDay()];
+      const todayMeal = sharedData.meals[todayDay] || { lunch: '—', dinner: '—' };
+
+      const mainList = sharedData.lists[0];
+      const uncheckedItems = mainList ? mainList.items.filter(i => !i.done).slice(0, 4) : [];
+
+      const nextBday = [...sharedData.birthdays]
+        .map(b => ({ ...b, days: getDaysUntilBirthday(b.date), age: getTurningAge(b.date) }))
+        .sort((a, b) => a.days - b.days)[0];
+
+      root.innerHTML = `
+        <section class="hearth-card rounded-3xl p-5 sm:p-7 mb-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono-tech text-xs text-teal-300 uppercase tracking-widest flex items-center gap-1.5">
+              <span>✦</span> Clairière de l'Équipage
+            </span>
+            <button onclick="cycleBubbleManual()" class="text-xs text-amber-300 hover:text-amber-200 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg transition">
+              Autre pensée ↻
+            </button>
+          </div>
+
+          <div id="campfire-active-bubble" class="min-h-[82px] flex items-center justify-center mb-2"></div>
+
+          <div class="flex flex-col items-center justify-center my-2">
+            <div onclick="switchTab('radio')" title="Ouvrir la discussion autour du feu"
+              class="cursor-pointer group relative w-44 h-40 flex items-center justify-center">
+              <svg viewBox="0 0 200 180" class="w-full h-full overflow-visible">
+                <circle cx="100" cy="115" r="68" fill="url(#fireGlowGrad)" class="fire-glow" />
+                <defs>
+                  <radialGradient id="fireGlowGrad">
+                    <stop offset="0%" stop-color="#F97316" stop-opacity="0.55" />
+                    <stop offset="65%" stop-color="#D97724" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="#0B101D" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="92" cy="82" r="2.2" fill="#FBBF24" class="spark-1" />
+                <circle cx="108" cy="78" r="2" fill="#F97316" class="spark-2" />
+                <circle cx="100" cy="72" r="1.8" fill="#FDE68A" class="spark-3" />
+                <path class="flame-outer"
+                  d="M100 34 C118 60, 134 80, 126 108 C121 124, 108 130, 100 130 C92 130, 79 124, 74 108 C66 80, 82 60, 100 34 Z"
+                  fill="#F97316" />
+                <path class="flame-inner"
+                  d="M100 54 C112 72, 121 88, 115 108 C111 120, 104 125, 100 125 C96 125, 89 120, 85 108 C79 88, 88 72, 100 54 Z"
+                  fill="#FBBF24" />
+                <path d="M100 80 C106 92, 110 102, 106 114 C104 120, 96 120, 94 114 C90 102, 94 92, 100 80 Z"
+                  fill="#FEF3C7" />
+                <rect x="52" y="124" width="96" height="14" rx="7" transform="rotate(14 100 131)" fill="#5C3A21" stroke="#3B2313" stroke-width="2" />
+                <rect x="52" y="124" width="96" height="14" rx="7" transform="rotate(-14 100 131)" fill="#6F472B" stroke="#3B2313" stroke-width="2" />
+                <ellipse cx="62" cy="142" rx="10" ry="6" fill="#475569" />
+                <ellipse cx="86" cy="147" rx="11" ry="6" fill="#334155" />
+                <ellipse cx="114" cy="147" rx="11" ry="6" fill="#475569" />
+                <ellipse cx="138" cy="142" rx="10" ry="6" fill="#334155" />
+              </svg>
+            </div>
+            <span class="text-[11px] text-slate-400 -mt-2">Touchez un explorateur pour écouter son rappel</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 max-w-3xl mx-auto">
+            ${sharedData.members.map(m => {
+              const nextEv = sharedData.events
+                .filter(e => e.date >= todayStr && (e.memberId === m.id || e.memberId === 'all'))
+                .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+              return `
+                <button onclick="focusMemberBubble('${m.id}')" data-member-id="${m.id}"
+                  class="member-campfire-node hearth-card-subtle rounded-2xl p-3 text-left transition duration-200 hover:border-amber-400/50 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 border"
+                    style="background:${m.color}22; border-color:${m.color}66">
+                    ${m.avatar}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate" style="color:${m.color}">${escapeHtml(m.name)}</div>
+                    <div class="text-[11px] text-slate-300 truncate">${escapeHtml(m.role || 'Explorateur')}</div>
+                    <div class="text-[10px] text-slate-400 truncate mt-0.5">
+                      ${nextEv ? `📅 ${formatShortDate(nextEv.date)} · ${escapeHtml(nextEv.title)}` : escapeHtml(m.status || 'Autour du feu')}
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <form onsubmit="quickSendMessage(event)" class="mt-5 max-w-xl mx-auto flex gap-2">
+            <input id="quick-fire-msg" type="text" required placeholder="Partager une pensée ou un rappel autour du feu..."
+              class="flex-1 bg-slate-950/80 border border-slate-700/90 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-400 focus:outline-none" />
+            <button type="submit"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm transition shrink-0">
+              Envoyer 🔥
+            </button>
+          </form>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="hearth-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-amber-300 flex items-center gap-2 text-sm uppercase tracking-wider">
+                <span>🪐</span> Prochains caps
+              </h2>
+              <button onclick="switchTab('calendar')" class="text-xs text-teal-300 hover:underline">Voir tout →</button>
+            </div>
+            <div class="space-y-2">
+              ${upcomingEvents.length === 0
+                ? '<p class="text-xs text-slate-400">Aucun événement prévu.</p>'
+                : upcomingEvents.map(ev => {
+                    const m = getMember(ev.memberId);
+                    return `
+                      <div class="hearth-card-subtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="text-base">${m.avatar}</span>
+                          <div class="min-w-0">
+                            <p class="text-sm font-medium text-slate-100 truncate">${escapeHtml(ev.title)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHtml(m.name)} · ${escapeHtml(ev.category)}</p>
+                          </div>
+                        </div>
+                        <span class="font-mono-tech text-xs text-amber-300 shrink-0">${formatShortDate(ev.date)} ${ev.time}</span>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+
+          <div class="hearth-card rounded-2xl p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="font-bold text-amber-300 flex items-center gap-2 text-sm uppercase tracking-wider">
+                  <span>🍢</span> Menu de ${todayDay}
+                </h2>
+                <button onclick="switchTab('meals')" class="text-xs text-teal-300 hover:underline">Semaine →</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="hearth-card-subtle rounded-xl p-2.5">
+                  <span class="text-slate-400 block mb-0.5">☀️ Midi</span>
+                  <span class="font-medium text-slate-100">${escapeHtml(todayMeal.lunch)}</span>
+                </div>
+                <div class="hearth-card-subtle rounded-xl p-2.5">
+                  <span class="text-slate-400 block mb-0.5">🌙 Soir</span>
+                  <span class="font-medium text-slate-100">${escapeHtml(todayMeal.dinner)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-teal-300 text-xs uppercase tracking-wider">🛒 Courses en attente</h3>
+                <button onclick="switchTab('lists')" class="text-xs text-amber-300 hover:underline">Listes →</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${uncheckedItems.length === 0
+                  ? '<span class="text-xs text-slate-400">Ravitaillement complet !</span>'
+                  : uncheckedItems.map(item => `
+                      <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200">
+                        • ${escapeHtml(item.text)}
+                      </span>
+                    `).join('')}
+              </div>
+            </div>
+
+            ${nextBday ? `
+              <div class="hearth-card-subtle rounded-xl px-3 py-2 flex items-center justify-between text-xs border-amber-500/30">
+                <span>✨ Prochaine orbite : <strong class="text-amber-300">${escapeHtml(nextBday.name)}</strong> (${nextBday.age} ans)</span>
+                <span class="font-mono-tech text-teal-300">${nextBday.days === 0 ? "Aujourd'hui !" : `J-${nextBday.days}`}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      updateCampfireBubbleDOM();
+    }
+
+    function renderProfileTab(root) {
+      const me = getMember(deviceUI.activeUserId);
+      const myEventsCount = sharedData.events.filter(e => e.memberId === me.id || e.memberId === 'all').length;
+      const myMsgCount = sharedData.messages.filter(m => m.memberId === me.id).length;
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <section class="hearth-card rounded-3xl p-5 flex flex-col items-center text-center h-fit">
+            <div class="w-24 h-24 rounded-3xl flex items-center justify-center text-5xl mb-3 border-2 shadow-lg transition-all"
+              id="profile-preview-avatar"
+              style="background:${me.color}22; border-color:${me.color}">
+              ${me.avatar}
+            </div>
+            <h2 id="profile-preview-name" class="text-xl font-bold" style="color:${me.color}">${escapeHtml(me.name)}</h2>
+            <p id="profile-preview-role" class="text-xs font-mono-tech uppercase tracking-wider text-teal-300 mt-1">
+              ${escapeHtml(me.role || 'Explorateur Âtrien')}
+            </p>
+            <div class="mt-3 w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-xs text-slate-200">
+              <span class="text-[10px] uppercase tracking-wider text-amber-400 block mb-1">💬 Bulle actuelle au campement</span>
+              <span id="profile-preview-status">« ${escapeHtml(me.status || 'Prêt pour l’exploration !')} »</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 w-full mt-4 text-xs">
+              <div class="hearth-card-subtle rounded-xl p-2.5">
+                <span class="text-lg font-bold text-amber-300 block">${myEventsCount}</span>
+                <span class="text-slate-400">Caps prévus</span>
+              </div>
+              <div class="hearth-card-subtle rounded-xl p-2.5">
+                <span class="text-lg font-bold text-teal-300 block">${myMsgCount}</span>
+                <span class="text-slate-400">Messages radio</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-2 hearth-card rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider flex items-center gap-2">
+                <span>🧑‍🚀</span> Personnaliser mon profil
+              </h2>
+              <span id="profile-save-toast" class="text-xs text-teal-300 font-medium"></span>
+            </div>
+
+            <form onsubmit="saveCurrentProfile(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Nom / Pseudo autour du feu</label>
+                  <input id="prof-name" type="text" required value="${escapeHtml(me.name)}"
+                    oninput="livePreviewProfile()"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Rôle / Titre d'équipage</label>
+                  <input id="prof-role" type="text" placeholder="Ex: Pilote, Bricoleur..." value="${escapeHtml(me.role || '')}"
+                    oninput="livePreviewProfile()"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-300 mb-1.5">Avatar</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="prof-avatar" type="text" maxlength="4" value="${escapeHtml(me.avatar)}"
+                    oninput="livePreviewProfile()"
+                    class="w-16 bg-slate-900/90 border border-amber-500/50 rounded-xl px-2 py-2 text-center text-xl focus:border-amber-400 focus:outline-none" />
+                  <div class="flex flex-wrap gap-1.5 flex-1">
+                    ${AVATAR_PRESETS.map(av => `
+                      <button type="button" onclick="selectAvatarPreset('${av}')"
+                        class="w-9 h-9 rounded-xl bg-slate-900/80 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400 text-lg flex items-center justify-center transition">
+                        ${av}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-300 mb-1.5">Couleur de combinaison / badge</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="prof-color" type="color" value="${me.color}"
+                    oninput="livePreviewProfile()"
+                    class="w-14 h-10 bg-slate-900/90 border border-slate-700 rounded-xl p-1 cursor-pointer" />
+                  <div class="flex flex-wrap gap-2">
+                    ${COLOR_PRESETS.map(col => `
+                      <button type="button" onclick="selectColorPreset('${col}')"
+                        class="w-8 h-8 rounded-full border-2 border-slate-950 shadow transition transform hover:scale-110"
+                        style="background:${col}"></button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Statut / Pensée affichée autour du feu</label>
+                <input id="prof-status" type="text" maxlength="120"
+                  placeholder="Ex: En train de préparer le café..."
+                  value="${escapeHtml(me.status || '')}"
+                  oninput="livePreviewProfile()"
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-400 focus:outline-none" />
+              </div>
+
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <button type="submit"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                  Enregistrer mon profil 🔥
+                </button>
+                <span class="text-xs text-slate-400">Votre onglet actif et vos filtres restent propres à ce téléphone.</span>
+              </div>
+            </form>
+
+            <hr class="border-slate-700/70 my-6" />
+
+            <div>
+              <h3 class="text-xs uppercase tracking-wider text-teal-300 font-semibold mb-3">Membres de l'équipage (touchez pour basculer sur ce téléphone)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                ${sharedData.members.map(m => `
+                  <div class="hearth-card-subtle rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 ${m.id === deviceUI.activeUserId ? 'ring-1 ring-amber-400' : ''}">
+                    <button type="button" onclick="switchActiveUser('${m.id}')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+                      <span class="text-xl">${m.avatar}</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold truncate" style="color:${m.color}">${escapeHtml(m.name)}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.role || 'Explorateur')}</div>
+                      </div>
+                    </button>
+                    ${sharedData.members.length > 1
+                      ? `<button type="button" onclick="removeMember('${m.id}')" class="text-xs text-rose-400 hover:underline shrink-0">Retirer</button>`
+                      : ''}
+                  </div>
+                `).join('')}
+              </div>
+
+              <form onsubmit="addMember(event)" class="grid grid-cols-12 gap-2">
+                <input id="new-member-avatar" type="text" maxlength="4" value="🔭"
+                  class="col-span-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm focus:border-amber-400 focus:outline-none" />
+                <input id="new-member-name" type="text" required placeholder="Ajouter un membre (prénom)..."
+                  class="col-span-6 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+                <input id="new-member-color" type="color" value="#38BDF8"
+                  class="col-span-2 h-10 w-full bg-slate-900/90 border border-slate-700 rounded-xl p-1 cursor-pointer" />
+                <button type="submit"
+                  class="col-span-2 bg-teal-500/25 hover:bg-teal-500/35 border border-teal-500/40 text-teal-200 font-bold rounded-xl text-sm transition">
+                  +
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCalendarTab(root) {
+      const filtered = sharedData.events
+        .filter(e => deviceUI.selectedCalendarMember === 'all' || e.memberId === deviceUI.selectedCalendarMember || e.memberId === 'all')
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="hearth-card rounded-2xl p-4 h-fit">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">🪐 Nouvel événement</h2>
+            <form onsubmit="addEvent(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Titre</label>
+                <input id="ev-title" type="text" required placeholder="Ex: Sortie parc, RDV pédiatre..."
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Date</label>
+                  <input id="ev-date" type="date" required value="${getRelativeDateStr(0)}"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Heure</label>
+                  <input id="ev-time" type="time" value="17:00"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Qui ?</label>
+                  <select id="ev-member"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none">
+                    <option value="all">🔥 Tout l’équipage</option>
+                    ${sharedData.members.map(m => `<option value="${m.id}">${m.avatar} ${escapeHtml(m.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Catégorie</label>
+                  <select id="ev-cat"
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none">
+                    <option>Famille</option>
+                    <option>Perso</option>
+                    <option>École / Loisirs</option>
+                    <option>Santé</option>
+                    <option>Travail</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit"
+                class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm transition">
+                Ajouter à la carte stellaire
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 hearth-card rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider">Agenda de l'équipage</h2>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setCalendarFilter('all')"
+                  class="px-2.5 py-1 rounded-lg text-xs border ${deviceUI.selectedCalendarMember === 'all' ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'border-slate-700 text-slate-400'}">
+                  Tous
+                </button>
+                ${sharedData.members.map(m => `
+                  <button onclick="setCalendarFilter('${m.id}')"
+                    class="px-2.5 py-1 rounded-lg text-xs border ${deviceUI.selectedCalendarMember === m.id ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'border-slate-700 text-slate-400'}">
+                    ${m.avatar} ${escapeHtml(m.name)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${filtered.length === 0
+                ? '<p class="text-sm text-slate-400 py-6 text-center">Aucun événement sur cette trajectoire.</p>'
+                : filtered.map(ev => {
+                    const m = getMember(ev.memberId);
+                    return `
+                      <div class="hearth-card-subtle rounded-xl p-3 flex items-center justify-between gap-3 border-l-4" style="border-left-color:${m.color}">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:${m.color}22">
+                            ${m.avatar}
+                          </div>
+                          <div class="min-w-0">
+                            <p class="font-semibold text-sm text-slate-100 truncate">${escapeHtml(ev.title)}</p>
+                            <p class="text-xs text-slate-400">${escapeHtml(m.name)} · ${escapeHtml(ev.category)}</p>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                          <div class="text-right font-mono-tech">
+                            <div class="text-xs text-amber-300 font-semibold">${ev.date}</div>
+                            <div class="text-[11px] text-slate-400">${ev.time}</div>
+                          </div>
+                          <button onclick="deleteEvent('${ev.id}')" class="text-slate-500 hover:text-rose-400 text-sm px-1">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMealsTab(root) {
+      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 hearth-card rounded-2xl p-4">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">🍢 Planning des repas de la semaine</h2>
+            <div class="space-y-2.5">
+              ${days.map(day => {
+                const m = sharedData.meals[day] || { lunch: '', dinner: '' };
+                return `
+                  <div class="hearth-card-subtle rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <div class="sm:col-span-2 font-bold text-xs uppercase tracking-wider text-teal-300">${day}</div>
+                    <div class="sm:col-span-5">
+                      <label class="text-[10px] text-slate-400 block">☀️ Midi</label>
+                      <input type="text" value="${escapeHtml(m.lunch)}"
+                        onchange="updateMeal('${day}', 'lunch', this.value)"
+                        class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <div class="sm:col-span-5">
+                      <label class="text-[10px] text-slate-400 block">🌙 Soir</label>
+                      <input type="text" value="${escapeHtml(m.dinner)}"
+                        onchange="updateMeal('${day}', 'dinner', this.value)"
+                        class="w-full bg-slate-900/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="hearth-card rounded-2xl p-4 h-fit">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">📖 Carnet de recettes</h2>
+            <div class="space-y-3 mb-4">
+              ${sharedData.recipes.map(r => `
+                <div class="hearth-card-subtle rounded-xl p-3">
+                  <div class="flex items-start justify-between gap-2 mb-1.5">
+                    <h3 class="font-semibold text-sm text-slate-100">${escapeHtml(r.title)}</h3>
+                    <button onclick="deleteRecipe('${r.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-2.5">${r.ingredients.map(escapeHtml).join(', ')}</p>
+                  <button onclick="sendRecipeToGrocery('${r.id}')"
+                    class="w-full bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-300 text-xs font-semibold py-1.5 rounded-lg transition">
+                    + Envoyer ingrédients aux courses
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="addRecipe(event)" class="space-y-2 border-t border-slate-700/70 pt-3">
+              <p class="text-xs font-semibold text-slate-300">Nouvelle recette favorite</p>
+              <input id="rec-title" type="text" required placeholder="Nom du plat"
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+              <input id="rec-ing" type="text" required placeholder="Ingrédients séparés par des virgules"
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+              <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
+                Enregistrer la recette
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListsTab(root) {
+      root.innerHTML = `
+        <div class="mb-4 hearth-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider">🧭 Listes de ravitaillement & tâches</h2>
+            <p class="text-xs text-slate-400">Cochez les éléments en direct pendant vos courses ou préparatifs.</p>
+          </div>
+          <form onsubmit="addList(event)" class="flex gap-2">
+            <input id="new-list-title" type="text" required placeholder="Nouvelle liste (ex: Valise)"
+              class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+            <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+              + Créer
+            </button>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${sharedData.lists.map(list => `
+            <div class="hearth-card rounded-2xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-base text-slate-100 flex items-center gap-2">
+                    <span>${list.icon || '📋'}</span> ${escapeHtml(list.title)}
+                  </h3>
+                  ${sharedData.lists.length > 1
+                    ? `<button onclick="deleteList('${list.id}')" class="text-xs text-slate-500 hover:text-rose-400">Supprimer</button>`
+                    : ''}
+                </div>
+
+                <div class="space-y-1.5 mb-4">
+                  ${list.items.length === 0
+                    ? '<p class="text-xs text-slate-400 py-2">Liste vide.</p>'
+                    : list.items.map(item => `
+                        <div class="hearth-card-subtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${item.done ? 'checked' : ''}
+                              onchange="toggleListItem('${list.id}', '${item.id}')"
+                              class="accent-amber-500 w-4 h-4 rounded cursor-pointer" />
+                            <span class="text-sm truncate ${item.done ? 'line-through text-slate-500' : 'text-slate-100'}">
+                              ${escapeHtml(item.text)}
+                            </span>
+                          </label>
+                          <button onclick="deleteListItem('${list.id}', '${item.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>
+                        </div>
+                      `).join('')}
+                </div>
+              </div>
+
+              <form onsubmit="addListItem(event, '${list.id}')" class="flex gap-2">
+                <input id="item-input-${list.id}" type="text" required placeholder="Ajouter un élément..."
+                  class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+                <button type="submit" class="bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-300 font-bold px-3.5 py-2 rounded-xl text-xs">
+                  +
+                </button>
+              </form>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBirthdaysTab(root) {
+      const sorted = [...sharedData.birthdays]
+        .map(b => ({ ...b, days: getDaysUntilBirthday(b.date), age: getTurningAge(b.date) }))
+        .sort((a, b) => a.days - b.days);
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="hearth-card rounded-2xl p-4 h-fit">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">✨ Ajouter une orbite</h2>
+            <form onsubmit="addBirthday(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Prénom</label>
+                <input id="bday-name" type="text" required placeholder="Ex: Mamie, Cousin..."
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Date de naissance</label>
+                <input id="bday-date" type="date" required
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Idées cadeaux</label>
+                <textarea id="bday-ideas" rows="2" placeholder="Livres, jeux, sorties..."
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-400 focus:outline-none"></textarea>
+              </div>
+              <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+                Enregistrer
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${sorted.map(b => `
+              <div class="hearth-card rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <h3 class="font-bold text-base text-slate-100">${escapeHtml(b.name)}</h3>
+                      <p class="text-xs text-slate-400">Fêtera ses <strong class="text-amber-300">${b.age} ans</strong> (${formatShortDate(b.date)})</p>
+                    </div>
+                    <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                      ${b.days === 0 ? "Aujourd'hui !" : `J-${b.days}`}
+                    </span>
+                  </div>
+                  <div class="hearth-card-subtle rounded-xl p-2.5 text-xs text-slate-300 mt-2">
+                    <span class="text-amber-300 font-semibold block mb-0.5">🎁 Idées cadeaux :</span>
+                    ${escapeHtml(b.ideas || 'Aucune idée notée pour l’instant')}
+                  </div>
+                </div>
+                <div class="mt-3 text-right">
+                  <button onclick="deleteBirthday('${b.id}')" class="text-xs text-slate-500 hover:text-rose-400">Supprimer</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVaultTab(root) {
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <section class="hearth-card rounded-2xl p-4">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">📜 Archives & Documents familiaux</h2>
+            <form onsubmit="addDocument(event)" class="space-y-2 mb-4 hearth-card-subtle rounded-xl p-3">
+              <div class="grid grid-cols-3 gap-2">
+                <input id="doc-title" type="text" required placeholder="Titre du document"
+                  class="col-span-2 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+                <select id="doc-cat" class="bg-slate-900/90 border border-slate-700 rounded-xl px-2 py-2 text-xs focus:border-amber-400 focus:outline-none">
+                  <option>Santé</option>
+                  <option>École</option>
+                  <option>Assurance</option>
+                  <option>Maison</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+              <input id="doc-note" type="text" required placeholder="Emplacement, référence, code ou lien..."
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+              <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
+                Ajouter aux archives
+              </button>
+            </form>
+
+            <div class="space-y-2">
+              ${sharedData.documents.map(doc => `
+                <div class="hearth-card-subtle rounded-xl p-3 flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-teal-500/15 text-teal-300">${escapeHtml(doc.category)}</span>
+                      <h3 class="font-semibold text-sm text-slate-100">${escapeHtml(doc.title)}</h3>
+                    </div>
+                    <p class="text-xs text-slate-300">${escapeHtml(doc.note)}</p>
+                  </div>
+                  <button onclick="deleteDocument('${doc.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="hearth-card rounded-2xl p-4">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3">📸 Souvenirs d'exploration</h2>
+            <form onsubmit="addPhoto(event)" class="space-y-2 mb-4 hearth-card-subtle rounded-xl p-3">
+              <input id="photo-caption" type="text" required placeholder="Légende du souvenir..."
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+              <div class="flex gap-2">
+                <input id="photo-url" type="url" placeholder="Lien image (https://...) ou fichier ci-contre"
+                  class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:border-amber-400 focus:outline-none" />
+                <label class="bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-xs cursor-pointer shrink-0">
+                  📁 Fichier
+                  <input id="photo-file" type="file" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event)" />
+                </label>
+              </div>
+              <button type="submit" class="w-full bg-teal-500/25 hover:bg-teal-500/35 border border-teal-500/40 text-teal-200 font-bold py-2 rounded-xl text-xs">
+                Publier la photo
+              </button>
+            </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${sharedData.photos.map(p => {
+                const author = getMember(p.authorId);
+                return `
+                  <div class="hearth-card-subtle rounded-xl overflow-hidden flex flex-col">
+                    <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-36 object-cover bg-slate-950" />
+                    <div class="p-2.5 flex items-start justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-medium text-slate-100">${escapeHtml(p.caption)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${author.avatar} ${escapeHtml(author.name)} · ${formatShortDate(p.date)}</p>
+                      </div>
+                      <button onclick="deletePhoto('${p.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderRadioTab(root) {
+      root.innerHTML = `
+        <div class="hearth-card rounded-2xl p-4 max-w-2xl mx-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-amber-300 text-sm uppercase tracking-wider flex items-center gap-2">
+              <span>📻</span> Fréquence Radio Familiale
+            </h2>
+            <span class="font-mono-tech text-xs text-teal-300">Canal sécurisé</span>
+          </div>
+
+          <div class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1 mb-4">
+            ${sharedData.messages.map(msg => {
+              const m = getMember(msg.memberId);
+              const isMe = msg.memberId === deviceUI.activeUserId;
+              return `
+                <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 border ${isMe ? 'bg-amber-500/15 border-amber-500/40' : 'hearth-card-subtle'}">
+                    <div class="flex items-center justify-between gap-3 mb-1">
+                      <span class="text-xs font-bold" style="color:${m.color}">${m.avatar} ${escapeHtml(m.name)}</span>
+                      <span class="font-mono-tech text-[10px] text-slate-400">${escapeHtml(msg.time)}</span>
+                    </div>
+                    <p class="text-sm text-slate-100">${escapeHtml(msg.text)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <form onsubmit="sendRadioMessage(event)" class="flex gap-2">
+            <input id="radio-msg-input" type="text" required placeholder="Écrire un message à l’équipage..."
+              class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-amber-400 focus:outline-none" />
+            <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm">
+              Transmettre
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTIONS UTILISATEUR
+    // =========================================================================
+    function switchTab(tab) {
+      deviceUI.activeTab = tab;
+      saveDeviceUI();
+      renderActiveTab();
+    }
+
+    function switchActiveUser(memberId) {
+      deviceUI.activeUserId = memberId;
+      saveDeviceUI();
+      renderUserSelect();
+      renderActiveTab();
+    }
+
+    function setCalendarFilter(memberId) {
+      deviceUI.selectedCalendarMember = memberId;
+      saveDeviceUI();
+      renderActiveTab();
+    }
+
+    function cycleBubbleManual() {
+      const chatter = buildCampfireChatter();
+      activeBubbleIndex = (activeBubbleIndex + 1) % Math.max(1, chatter.length);
+      updateCampfireBubbleDOM();
+    }
+
+    function quickSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-fire-msg');
+      const text = input.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: deviceUI.activeUserId, text, time });
+      saveSharedData();
+      input.value = '';
+      activeBubbleIndex = buildCampfireChatter().length - 1;
+      updateCampfireBubbleDOM();
+    }
+
+    function sendRadioMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('radio-msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: deviceUI.activeUserId, text, time });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function selectAvatarPreset(emoji) {
+      const input = document.getElementById('prof-avatar');
+      if (input) {
+        input.value = emoji;
+        livePreviewProfile();
+      }
+    }
+
+    function selectColorPreset(hex) {
+      const input = document.getElementById('prof-color');
+      if (input) {
+        input.value = hex;
+        livePreviewProfile();
+      }
+    }
+
+    function livePreviewProfile() {
+      const name = document.getElementById('prof-name')?.value.trim() || 'Explorateur';
+      const role = document.getElementById('prof-role')?.value.trim() || 'Explorateur Âtrien';
+      const avatar = document.getElementById('prof-avatar')?.value.trim() || '🧑‍🚀';
+      const color = document.getElementById('prof-color')?.value || '#F97316';
+      const status = document.getElementById('prof-status')?.value.trim() || 'Prêt pour l’exploration !';
+
+      const avEl = document.getElementById('profile-preview-avatar');
+      const nameEl = document.getElementById('profile-preview-name');
+      const roleEl = document.getElementById('profile-preview-role');
+      const stEl = document.getElementById('profile-preview-status');
+
+      if (avEl) {
+        avEl.textContent = avatar;
+        avEl.style.background = color + '22';
+        avEl.style.borderColor = color;
+      }
+      if (nameEl) {
+        nameEl.textContent = name;
+        nameEl.style.color = color;
+      }
+      if (roleEl) roleEl.textContent = role;
+      if (stEl) stEl.textContent = `« ${status} »`;
+    }
+
+    function saveCurrentProfile(e) {
+      e.preventDefault();
+      const idx = sharedData.members.findIndex(m => m.id === deviceUI.activeUserId);
+      if (idx === -1) return;
+
+      sharedData.members[idx] = {
+        ...sharedData.members[idx],
+        name: document.getElementById('prof-name').value.trim() || sharedData.members[idx].name,
+        role: document.getElementById('prof-role').value.trim(),
+        avatar: document.getElementById('prof-avatar').value.trim() || '🧑‍🚀',
+        color: document.getElementById('prof-color').value || '#F97316',
+        status: document.getElementById('prof-status').value.trim()
+      };
+
+      saveSharedData();
+      renderUserSelect();
+      const toast = document.getElementById('profile-save-toast');
+      if (toast) {
+        toast.textContent = '✓ Profil enregistré !';
+        setTimeout(() => { if (toast) toast.textContent = ''; }, 3000);
+      }
+    }
+
+    function addEvent(e) {
+      e.preventDefault();
+      sharedData.events.push({
+        id: 'ev_' + Date.now(),
+        title: document.getElementById('ev-title').value.trim(),
+        date: document.getElementById('ev-date').value,
+        time: document.getElementById('ev-time').value || '12:00',
+        memberId: document.getElementById('ev-member').value,
+        category: document.getElementById('ev-cat').value
+      });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteEvent(id) {
+      sharedData.events = sharedData.events.filter(e => e.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function updateMeal(day, slot, val) {
+      if (!sharedData.meals[day]) sharedData.meals[day] = { lunch: '', dinner: '' };
+      sharedData.meals[day][slot] = val;
+      saveSharedData();
+    }
+
+    function addRecipe(e) {
+      e.preventDefault();
+      const title = document.getElementById('rec-title').value.trim();
+      const ingredients = document.getElementById('rec-ing').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!title || ingredients.length === 0) return;
+      sharedData.recipes.push({ id: 'rec_' + Date.now(), title, ingredients });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteRecipe(id) {
+      sharedData.recipes = sharedData.recipes.filter(r => r.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function sendRecipeToGrocery(recipeId) {
+      const recipe = sharedData.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      if (!sharedData.lists[0]) sharedData.lists.push({ id: 'l1', title: 'Courses Ravitaillement', icon: '🛒', items: [] });
+      recipe.ingredients.forEach((ing, idx) => {
+        sharedData.lists[0].items.push({ id: 'item_' + Date.now() + '_' + idx, text: ing, done: false });
+      });
+      saveSharedData();
+      switchTab('lists');
+    }
+
+    function addList(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-list-title').value.trim();
+      if (!title) return;
+      sharedData.lists.push({ id: 'list_' + Date.now(), title, icon: '📋', items: [] });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteList(id) {
+      sharedData.lists = sharedData.lists.filter(l => l.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function addListItem(e, listId) {
+      e.preventDefault();
+      const input = document.getElementById('item-input-' + listId);
+      const text = input.value.trim();
+      if (!text) return;
+      const list = sharedData.lists.find(l => l.id === listId);
+      if (list) list.items.push({ id: 'it_' + Date.now(), text, done: false });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function toggleListItem(listId, itemId) {
+      const list = sharedData.lists.find(l => l.id === listId);
+      const item = list?.items.find(i => i.id === itemId);
+      if (item) item.done = !item.done;
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteListItem(listId, itemId) {
+      const list = sharedData.lists.find(l => l.id === listId);
+      if (list) list.items = list.items.filter(i => i.id !== itemId);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function addBirthday(e) {
+      e.preventDefault();
+      sharedData.birthdays.push({
+        id: 'b_' + Date.now(),
+        name: document.getElementById('bday-name').value.trim(),
+        date: document.getElementById('bday-date').value,
+        ideas: document.getElementById('bday-ideas').value.trim()
+      });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteBirthday(id) {
+      sharedData.birthdays = sharedData.birthdays.filter(b => b.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function addDocument(e) {
+      e.preventDefault();
+      sharedData.documents.unshift({
+        id: 'doc_' + Date.now(),
+        title: document.getElementById('doc-title').value.trim(),
+        category: document.getElementById('doc-cat').value,
+        note: document.getElementById('doc-note').value.trim(),
+        updatedAt: getRelativeDateStr(0)
+      });
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deleteDocument(id) {
+      sharedData.documents = sharedData.documents.filter(d => d.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    let pendingPhotoDataUrl = '';
+    function handlePhotoFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addPhoto(e) {
+      e.preventDefault();
+      const caption = document.getElementById('photo-caption').value.trim();
+      const urlInput = document.getElementById('photo-url').value.trim();
+      const finalUrl = pendingPhotoDataUrl || urlInput;
+      if (!caption || !finalUrl) return;
+      sharedData.photos.unshift({
+        id: 'ph_' + Date.now(),
+        caption,
+        date: getRelativeDateStr(0),
+        authorId: deviceUI.activeUserId,
+        url: finalUrl
+      });
+      pendingPhotoDataUrl = '';
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function deletePhoto(id) {
+      sharedData.photos = sharedData.photos.filter(p => p.id !== id);
+      saveSharedData();
+      renderActiveTab();
+    }
+
+    function addMember(e) {
+      e.preventDefault();
+      const avatar = document.getElementById('new-member-avatar').value.trim() || '🧑‍🚀';
+      const name = document.getElementById('new-member-name').value.trim();
+      const color = document.getElementById('new-member-color').value || '#38BDF8';
+      if (!name) return;
+      sharedData.members.push({
+        id: 'm_' + Date.now(),
+        name,
+        avatar,
+        color,
+        role: 'Explorateur',
+        status: 'Vient de rejoindre le campement'
+      });
+      saveSharedData();
+      document.getElementById('new-member-name').value = '';
+      renderUserSelect();
+      renderActiveTab();
+    }
+
+    function removeMember(id) {
+      sharedData.members = sharedData.members.filter(m => m.id !== id);
+      if (deviceUI.activeUserId === id) {
+        deviceUI.activeUserId = sharedData.members[0]?.id || 'm1';
+        saveDeviceUI();
+      }
+      saveSharedData();
+      renderUserSelect();
+      renderActiveTab();
+    }
+
+    // =========================================================================
+    // MODALE POCKETBASE
+    // =========================================================================
+    function openSyncModal() {
+      const cfg = getSyncCfg();
+      document.getElementById('pb-url-input').value = cfg.url || '';
+      document.getElementById('pb-room-input').value = cfg.room || 'famille-atrebois';
+      document.getElementById('sync-feedback').textContent = '';
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    function saveSyncSettings() {
+      const url = document.getElementById('pb-url-input').value.trim();
+      const room = document.getElementById('pb-room-input').value.trim() || 'famille-atrebois';
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ url, room }));
+      pbRecordId = null;
+      if (url) {
+        pullFromPocketBase(true);
+      } else {
+        updateSyncBadge('local');
+        document.getElementById('sync-feedback').textContent = 'Mode local activé.';
+      }
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(sharedData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `firecamp-sauvegarde-${getRelativeDateStr(0)}.json`;
+      a.click();
+    }
+
+    function resetDemoData() {
+      sharedData = structuredClone(DEFAULT_SHARED_DATA);
+      saveSharedData();
+      renderUserSelect();
+      renderActiveTab();
+      closeSyncModal();
+    }
+
+    // =========================================================================
+    // INITIALISATION
+    // =========================================================================
+    function renderUserSelect() {
+      const sel = document.getElementById('active-user-select');
+      if (!sel) return;
+      if (!sharedData.members.some(m => m.id === deviceUI.activeUserId)) {
+        deviceUI.activeUserId = sharedData.members[0]?.id || 'm1';
+        saveDeviceUI();
+      }
+      sel.innerHTML = sharedData.members
+        .map(m => `<option value="${m.id}" ${m.id === deviceUI.activeUserId ? 'selected' : ''}>${m.avatar} ${escapeHtml(m.name)}</option>`)
+        .join('');
+    }
+
+    document.getElementById('active-user-select').addEventListener('change', (e) => {
+      deviceUI.activeUserId = e.target.value;
+      saveDeviceUI();
+      if (deviceUI.activeTab === 'radio' || deviceUI.activeTab === 'profile') renderActiveTab();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('header-date').textContent = new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    renderUserSelect();
+    renderActiveTab();
+    startBubbleRotation();
+
+    if (getSyncCfg().url) {
+      pullFromPocketBase(false);
+      setInterval(() => pullFromPocketBase(false), 12000);
+    }
+  </script>
+</body>
+</html>
