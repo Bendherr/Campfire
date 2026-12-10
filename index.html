@@ -470,7 +470,26 @@
       text-shadow: 0 2px 8px #000;
     }
 
-    /* Bulles sans jamais masquer le profil */
+    /* Bulles de conversation : elles partent de l'avatar qui parle */
+    .bubble-group {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: bubblePop .4s cubic-bezier(.2, 1.3, .4, 1) both;
+    }
+    .bubble-group.leaving { animation: bubbleOut .35s ease-in forwards; }
+    .bubble-tail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .bubble-tail polygon { fill: #f4ead8; }
     .bubble {
       position: absolute;
       display: inline-block;
@@ -484,41 +503,11 @@
       font-weight: 600;
       line-height: 1.3;
       box-shadow: 0 10px 26px #0000007a;
-      z-index: 8;
-      animation: pop .25s ease-out;
       pointer-events: none;
       text-align: left;
     }
-    .bubble.arrow-bottom::after {
-      content: "";
-      position: absolute;
-      bottom: -7px;
-      left: var(--arrow-pos, 50%);
-      transform: translateX(-50%);
-      border-width: 7px 7px 0 7px;
-      border-style: solid;
-      border-color: #f4ead8 transparent transparent transparent;
-    }
-    .bubble.arrow-left::after {
-      content: "";
-      position: absolute;
-      left: -7px;
-      top: var(--arrow-pos, 50%);
-      transform: translateY(-50%);
-      border-width: 7px 7px 7px 0;
-      border-style: solid;
-      border-color: transparent #f4ead8 transparent transparent;
-    }
-    .bubble.arrow-right::after {
-      content: "";
-      position: absolute;
-      right: -7px;
-      top: var(--arrow-pos, 50%);
-      transform: translateY(-50%);
-      border-width: 7px 0 7px 7px;
-      border-style: solid;
-      border-color: transparent transparent transparent #f4ead8;
-    }
+    @keyframes bubblePop { 0% { opacity: 0; transform: scale(.15); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes bubbleOut { to { opacity: 0; transform: scale(.92); } }
 
     .scene-footer {
       position: absolute;
@@ -1658,61 +1647,297 @@
     }, { passive: true });
 
     // =========================================================================
-    // 1. VUE CAMPEMENT (BULLES SANS MASQUER LES ICÔNES + NOUVELLES QUÊTES / DERNIERS ARTEFACTS)
+    // 1. VUE CAMPEMENT — conversations autour du feu
+    //    Les bulles partent de l'avatar qui parle et apparaissent à un endroit
+    //    aléatoire autour de lui (jamais sur un profil), avec une petite queue
+    //    qui relie la bulle à son avatar. Les répliques s'appuient sur les
+    //    données saisies : événements, anniversaires, courses, quêtes,
+    //    artefacts et messages radio.
     // =========================================================================
+    const campChat = {
+      gen: 0,        // change à chaque (re)démarrage pour invalider les anciens timers
+      timer: null,
+      queue: [],     // conversations à venir
+      current: null, // conversation en cours (répliques restantes)
+      bubbles: [],   // bulles actuellement à l'écran
+      lastDeg: {},   // dernier angle utilisé par chaque membre (pour varier)
+      lastKey: null
+    };
+    const CAMP_MAX_BUBBLES = 3;
+
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
+    function campShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    const campRand = (min, max) => min + Math.random() * (max - min);
+    const campClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const campCap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-    function buildCampfireQuotes() {
-      const quotes = [];
+    function campClean(s, max = 60) {
+      const t = String(s ?? '').replace(/\s+/g, ' ').trim();
+      return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
+    }
+
+    // "16:30" -> "16h30", "10:00" -> "10h" (vide si ce n'est pas une heure)
+    function campTime(t) {
+      if (!/^\d{1,2}:\d{2}$/.test(String(t || ''))) return '';
+      return String(t).replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
+    }
+
+    // "aujourd'hui", "demain", "samedi", "le 18 décembre"
+    function campWhen(dateStr) {
+      const [y, m, d] = String(dateStr).split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.round((target - base) / 86400000);
+      if (diff <= 0) return "aujourd'hui";
+      if (diff === 1) return 'demain';
+      if (diff <= 6) return target.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const month = target.toLocaleDateString('fr-FR', { month: 'long' });
+      return `le ${d === 1 ? '1er' : d} ${month}`;
+    }
+
+    // ---------- Phrases d'ambiance (quand il n'y a rien de neuf, ou pour varier) ----------
+    const CAMP_AMBIENT = [
+      'Le feu crépite bien ce soir 🔥',
+      'Quelqu\'un veut une guimauve ? 🍡',
+      'Regardez les étoiles, elles sont superbes ✨',
+      'On est bien ici, non ?',
+      'Il reste du bois pour la nuit ?',
+      'Ça sent bon la fumée de bois…',
+      'Je crois qu\'une comète vient de passer ☄️',
+      'Pas de supernova prévue ce soir, tout va bien ☀️',
+      'Quelle belle soirée au coin du feu.',
+      'Le temps passe vite quand on est ensemble ⏳'
+    ];
+    const CAMP_AMBIENT_REPLIES = [
+      'Oui, on est bien 🥰',
+      'Vive les guimauves !',
+      'Même pas peur 😄',
+      'Un peu plus de bois et c\'est parfait.',
+      'Ça fait du bien de se poser.'
+    ];
+
+    function buildCampAmbient(ids) {
+      return campShuffle(CAMP_AMBIENT).slice(0, 4).map(text => {
+        const speaker = pickRandom(ids);
+        const others = ids.filter(id => id !== speaker);
+        const lines = [{ memberId: speaker, text }];
+        if (others.length && Math.random() < 0.6) {
+          lines.push({ memberId: pickRandom(others), text: pickRandom(CAMP_AMBIENT_REPLIES) });
+        }
+        return { key: 'amb:' + text, lines };
+      });
+    }
+
+    // ---------- Conversations construites à partir des données ----------
+    function buildCampThreads() {
+      const members = sharedData.members || [];
+      if (!members.length) return [];
+      const ids = members.map(m => m.id);
+      const settings = sharedData.settings || {};
+      const threads = [];
+
+      const pickOther = (exclude = []) => {
+        const pool = ids.filter(id => !exclude.includes(id));
+        return pool.length ? pickRandom(pool) : null;
+      };
+      const add = (key, lines) => {
+        const ok = lines.filter(l => l && l.memberId && l.text);
+        if (ok.length) threads.push({ key, lines: ok });
+      };
+
       const today = todayStr();
-      const evHorizon = plusDaysStr(Number(sharedData.settings?.eventLookaheadDays ?? 14));
-      const bdayHorizon = Number(sharedData.settings?.birthdayLookaheadDays ?? 40);
+      const evHorizon = plusDaysStr(Number(settings.eventLookaheadDays ?? 14));
+      const listDays = Number(settings.recentListDays ?? 5);
+      const artDays = Number(settings.recentArtifactDays ?? 15);
+      const bdayDays = Number(settings.birthdayLookaheadDays ?? 40);
+      const isRecent = (item, days) => daysAgoFromMs(item.createdAt || Date.now()) <= days;
 
+      // --- Événements du calendrier ---
       getAllUnifiedEvents(evHorizon, false)
         .filter(e => !e.isBirthday && e.date >= today && e.date <= evHorizon)
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
-        .slice(0, 4)
+        .slice(0, 5)
         .forEach(ev => {
-          const speakerId = ev.memberIds[0] || sharedData.members[0]?.id || 'm1';
-          const whenStr = ev.date === today ? "aujourd'hui" : `le ${formatShortDate(ev.date)}`;
-          const templates = [
-            `Au fait, ${whenStr} j'ai ${ev.title}.`,
-            `Pensez-y : ${whenStr}, c'est ${ev.title} !`
+          const parts = (ev.memberIds || []).filter(id => ids.includes(id));
+          const speaker = parts.length ? pickRandom(parts) : pickRandom(ids);
+          const allies = parts.filter(id => id !== speaker);
+          const replyer = allies.length ? pickRandom(allies) : pickOther([speaker]);
+          const when = campWhen(ev.date);
+          const title = campClean(ev.title, 44);
+          const time = campTime(ev.time);
+
+          const openers = [
+            `${campCap(when)} : ${title} !`,
+            `${campCap(title)}, c'est ${when} !`,
+            `N'oubliez pas : ${title} ${when} !`,
+            `Rappel ${when} : ${title}`
           ];
-          quotes.push({ memberId: speakerId, text: `"${pickRandom(templates)}"` });
+          if (time) openers.push(`${campCap(when)} à ${time} : ${title} !`, `${title}, ${when} à ${time}.`);
+
+          const replies = allies.length
+            ? ['Je suis de la partie !', 'On y va ensemble 😊', 'Je n\'oublie pas, promis.']
+            : ['Ah oui, merci du rappel !', 'Noté 👍', 'Ça arrive vite, ça !', 'Je l\'avais presque oublié celui-là…'];
+          if (time) replies.push(`À ${time}, c'est bien ça ?`);
+
+          add('ev:' + (ev.sourceId || ev.id) + ev.date, [
+            { memberId: speaker, text: pickRandom(openers) },
+            replyer && { memberId: replyer, text: pickRandom(replies) },
+            replyer && Math.random() < 0.4 && { memberId: speaker, text: pickRandom(['Exactement 😉', 'Voilà, on est d\'accord !', 'Merci de t\'en souvenir 😄']) }
+          ]);
         });
 
-      const bdays = [
-        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
-        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
-      ].filter(b => b.days >= 0 && b.days <= bdayHorizon);
+      // --- Anniversaires ---
+      [
+        ...members.filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, memberId: m.id })),
+        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, memberId: null }))
+      ]
+        .map(b => ({ ...b, days: daysUntilBirthday(b.date) }))
+        .filter(b => b.days >= 0 && b.days <= bdayDays)
+        .sort((a, b) => a.days - b.days)
+        .slice(0, 3)
+        .forEach(b => {
+          const who = campClean(b.name, 20);
+          const speaker = pickOther(b.memberId ? [b.memberId] : []) || pickRandom(ids);
+          const chorus = pickOther([speaker, b.memberId].filter(Boolean));
+          const nextDate = nextBirthdayOccurrenceDate(b.date);
+          const when = campWhen(nextDate);
+          const birthYear = Number(String(b.date).slice(0, 4));
+          const age = Number(nextDate.slice(0, 4)) - birthYear;
+          const hasAge = birthYear > 1900 && age > 0 && age < 110;
 
-      bdays.slice(0, 2).forEach(b => {
-        const speakerId = sharedData.members[0]?.id || 'm1';
-        quotes.push({
-          memberId: speakerId,
-          text: `"Hé, ${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}, c'est l'anniversaire de ${b.name} !"`
+          let openers, replies;
+          if (b.days === 0) {
+            openers = [`Joyeux anniversaire ${who} ! 🎂`, `Aujourd'hui, c'est l'anniversaire de ${who} ! 🎉`];
+            replies = ['Joyeux anniversaire !! 🥳', 'Et un gâteau, un !', 'Bon anniv\' ! 🎈'];
+          } else if (b.days === 1) {
+            openers = [`Demain, c'est l'anniversaire de ${who} ! 🎂`, `${who} fête son anniversaire demain !`];
+            replies = ['Le cadeau est prêt ? 🎁', 'On prévoit un gâteau ?', 'Déjà demain ?! 😮'];
+          } else {
+            openers = [
+              `Plus que ${b.days} jours avant l'anniversaire de ${who} 🎂`,
+              `L'anniv' de ${who}, c'est ${when} !`,
+              `Pensez au cadeau pour ${who} 🎁`
+            ];
+            if (hasAge) openers.push(`${who} va avoir ${age} ans ${when} !`);
+            replies = ['Un cadeau, on y réfléchit ?', 'On prévoit un gâteau ?', 'J\'y pense déjà 🎁', 'Déjà ?! Le temps passe vite…'];
+          }
+
+          const birthdayPerson = b.memberId && b.memberId !== speaker ? b.memberId : null;
+          const reaction = b.days === 0
+            ? ['Merci tout le monde ! 🥰', 'Vous êtes adorables 😊']
+            : (b.days <= 14 ? ['Je n\'ai rien entendu… 🙈', 'Chut ! Je fais comme si je ne savais pas 😇'] : null);
+
+          add('bd:' + who + b.days, [
+            { memberId: speaker, text: pickRandom(openers) },
+            chorus && { memberId: chorus, text: pickRandom(replies) },
+            birthdayPerson && reaction && { memberId: birthdayPerson, text: pickRandom(reaction) }
+          ]);
         });
-      });
 
-      const lastThreeMsgs = (sharedData.messages || []).slice(-3);
-      lastThreeMsgs.forEach(msg => {
-        quotes.push({
-          memberId: msg.memberId,
-          text: `"${msg.text}"`
-        });
-      });
-
-      if (!quotes.length && sharedData.members.length) {
-        quotes.push({ memberId: sharedData.members[0].id, text: `"La soirée est calme, le feu tient bien chaud."` });
+      // --- Liste de courses ---
+      const groceries = (sharedData.groceries || []).filter(g => !g.done && isRecent(g, listDays));
+      if (groceries.length >= 3) {
+        const [a, b, c] = groceries.slice(0, 3).map(g => campClean(g.text, 22));
+        const speaker = pickRandom(ids);
+        const replyer = pickOther([speaker]);
+        add('gro:multi', [
+          { memberId: speaker, text: `La liste de courses s'allonge : ${a}, ${b}, ${c}…` },
+          replyer && { memberId: replyer, text: pickRandom(['Ajoute du chocolat aussi ! 🍫', 'Je m\'en occupe à la prochaine sortie 🛒', 'Encore des courses ? 😄']) }
+        ]);
       }
+      groceries.slice(0, 2).forEach(g => {
+        const speaker = pickRandom(ids);
+        const replyer = pickOther([speaker]);
+        const item = campClean(g.text, 40);
+        add('gro:' + g.id, [
+          { memberId: speaker, text: pickRandom([`Courses : ${item} 🛒`, `On n'oublie pas : ${item} !`, `Sur la liste de courses : ${item}`]) },
+          replyer && { memberId: replyer, text: pickRandom(['Noté pour le magasin !', 'Je m\'en occupe à la prochaine sortie 🛒', 'Ajoute du chocolat aussi ! 🍫']) }
+        ]);
+      });
 
-      return quotes;
+      // --- Quêtes (to-do) ---
+      (sharedData.todos || []).filter(t => !t.done && isRecent(t, listDays)).slice(0, 3).forEach(t => {
+        const speaker = pickRandom(ids);
+        const replyer = pickOther([speaker]);
+        const text = campClean(t.text, 50);
+        add('td:' + t.id, [
+          { memberId: speaker, text: pickRandom([`Nouvelle quête : ${text}`, `Quelqu'un peut s'occuper de : ${text} ?`, `Il reste à faire : ${text}`]) },
+          replyer && { memberId: replyer, text: pickRandom(['Je prends celle-là ✋', 'Quête acceptée 🎯', 'On s\'y met ensemble ?', 'Je m\'en occupe, promis !']) },
+          replyer && Math.random() < 0.4 && { memberId: speaker, text: pickRandom(['Merci, tu gères ! 🙌', 'Parfait, une de moins !']) }
+        ]);
+      });
+
+      // --- Artefacts (idées cadeaux) ---
+      (sharedData.wishlist || []).filter(w => !w.done && isRecent(w, artDays)).slice(0, 3).forEach(w => {
+        const title = campClean(w.title, 44);
+        const forName = campClean(w.forMember, 20);
+        const target = forName ? members.find(m => String(m.name || '').trim().toLowerCase() === forName.toLowerCase()) : null;
+        const speaker = pickOther(target ? [target.id] : []) || pickRandom(ids);
+        const chorus = pickOther([speaker, target && target.id].filter(Boolean));
+
+        const openers = forName
+          ? [`Idée cadeau pour ${forName} : ${title} 🎁`, `${title}, ça ferait plaisir à ${forName} !`, `Artefact repéré pour ${forName} : ${title} ✨`]
+          : [`Artefact repéré : ${title} ✨`, `Sur la liste d'envies : ${title} 🎁`];
+        const replies = ['Chut, c\'est une surprise ! 🤫', 'Bonne idée, on garde ça en tête.'];
+        if (Number(w.budget) > 0) replies.push(`Autour de ${Number(w.budget)} €, ça se tient.`);
+
+        add('wl:' + w.id, [
+          { memberId: speaker, text: pickRandom(openers) },
+          chorus && { memberId: chorus, text: pickRandom(replies) },
+          target && target.id !== speaker && Math.random() < 0.6 && { memberId: target.id, text: pickRandom(['J\'ai entendu mon nom ! 👀', 'Je n\'ai rien entendu… 🙈']) }
+        ]);
+      });
+
+      // --- Messages radio (les 3 derniers) ---
+      (sharedData.messages || []).slice(-3).forEach(msg => {
+        const speaker = ids.includes(msg.memberId) ? msg.memberId : pickRandom(ids);
+        const replyer = pickOther([speaker]);
+        add('msg:' + (msg.id || msg.text), [
+          { memberId: speaker, text: `📻 ${campClean(msg.text, 110)}` },
+          replyer && Math.random() < 0.7 && { memberId: replyer, text: pickRandom(['Reçu 5 sur 5 !', 'Message bien reçu 📻', 'Ah oui ? Raconte !', 'Je te réponds sur la radio tout à l\'heure.']) }
+        ]);
+      });
+
+      return threads;
     }
 
-    function boxesOverlap(a, b, pad = 6) {
+    // File d'attente : conversations tirées au sort, avec des phrases d'ambiance glissées entre deux.
+    function refillCampQueue() {
+      const ids = (sharedData.members || []).map(m => m.id);
+      if (!ids.length) { campChat.queue = []; return; }
+      const data = campShuffle(buildCampThreads());
+      const amb = campShuffle(buildCampAmbient(ids));
+      const q = [];
+      let ai = 0;
+      data.forEach((t, i) => {
+        q.push(t);
+        if ((i + 1) % 3 === 0 && ai < amb.length) q.push(amb[ai++]);
+      });
+      if (!data.length) q.push(...amb.slice(0, 3));
+      else if (ai === 0) q.push(amb[0]);
+      if (q.length > 1 && q[0].key === campChat.lastKey) q.push(q.shift());
+      campChat.queue = q;
+    }
+
+    function nextCampThread() {
+      if (!campChat.queue.length) refillCampQueue();
+      const t = campChat.queue.shift();
+      if (t) campChat.lastKey = t.key;
+      return t || null;
+    }
+
+    // ---------- Placement des bulles ----------
+    function campOverlap(a, b, pad = 0) {
       return !(
         a.right + pad < b.left ||
         a.left - pad > b.right ||
@@ -1721,111 +1946,222 @@
       );
     }
 
-    function showCampBubble(forcedMemberId = null) {
+    function campDismiss(entry, instant = false) {
+      const i = campChat.bubbles.indexOf(entry);
+      if (i >= 0) campChat.bubbles.splice(i, 1);
+      clearTimeout(entry.timer);
+      if (instant) { entry.el.remove(); return; }
+      entry.el.classList.add('leaving');
+      setTimeout(() => entry.el.remove(), 380);
+    }
+
+    function campSpawnBubble(line) {
       const scene = $('.camp-scene');
-      if (!scene) return;
-      document.querySelectorAll('.bubble').forEach(b => b.remove());
-      document.querySelectorAll('.member').forEach(m => m.classList.remove('speaking'));
+      if (!scene) return null;
+      const seats = [...scene.querySelectorAll('.member')];
+      const seat = seats.find(el => el.dataset.member === line.memberId);
+      if (!seat) return null;
 
-      const quotes = buildCampfireQuotes();
-      if (!quotes.length) return;
-
-      const chosen = forcedMemberId
-        ? (quotes.find(q => q.memberId === forcedMemberId) || quotes[(bubbleIndex++) % quotes.length])
-        : quotes[(bubbleIndex++) % quotes.length];
-
-      const seat = $(`[data-member="${chosen.memberId}"]`);
-      if (!seat) return;
-      seat.classList.add('speaking');
-
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-      bubble.textContent = chosen.text;
-      scene.appendChild(bubble);
-
-      const sceneRect = scene.getBoundingClientRect();
-      const bRect = bubble.getBoundingClientRect();
-
-      const allSeats = [...document.querySelectorAll('.member')].map(el => {
+      const sr = scene.getBoundingClientRect();
+      const W = sr.width;
+      const H = sr.height;
+      if (W < 120 || H < 120) return null;
+      const rel = el => {
         const r = el.getBoundingClientRect();
-        return {
-          left: r.left - sceneRect.left,
-          right: r.right - sceneRect.left,
-          top: r.top - sceneRect.top,
-          bottom: r.bottom - sceneRect.top,
-          cx: (r.left - sceneRect.left) + r.width / 2,
-          cy: (r.top - sceneRect.top) + r.height / 2
-        };
-      });
-
-      const sRect = seat.getBoundingClientRect();
-      const target = {
-        left: sRect.left - sceneRect.left,
-        right: sRect.right - sceneRect.left,
-        top: sRect.top - sceneRect.top,
-        bottom: sRect.bottom - sceneRect.top,
-        cx: (sRect.left - sceneRect.left) + sRect.width / 2,
-        cy: (sRect.top - sceneRect.top) + sRect.height / 2
+        return { left: r.left - sr.left, top: r.top - sr.top, right: r.right - sr.left, bottom: r.bottom - sr.top };
       };
 
-      const minLeft = 8;
-      const maxLeft = Math.max(minLeft, sceneRect.width - bRect.width - 8);
-      const minTop = 56;
-      const maxTop = Math.max(minTop, sceneRect.height - bRect.height - 38);
+      // La bulle est créée cachée pour pouvoir la mesurer avant de la placer
+      const group = document.createElement('div');
+      group.className = 'bubble-group';
+      group.style.visibility = 'hidden';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = line.text;
+      bubble.style.left = '0px';
+      bubble.style.top = '0px';
+      group.appendChild(bubble);
+      scene.appendChild(group);
 
-      // Candidats autour de l'orateur : au-dessus, à droite, à gauche
-      const candidates = [
-        {
-          arrow: 'arrow-bottom',
-          left: Math.max(minLeft, Math.min(maxLeft, target.cx - bRect.width / 2)),
-          top: Math.max(minTop, Math.min(maxTop, target.top - bRect.height - 10))
-        },
-        {
-          arrow: 'arrow-left',
-          left: Math.max(minLeft, Math.min(maxLeft, target.right + 10)),
-          top: Math.max(minTop, Math.min(maxTop, target.cy - bRect.height / 2))
-        },
-        {
-          arrow: 'arrow-right',
-          left: Math.max(minLeft, Math.min(maxLeft, target.left - bRect.width - 10)),
-          top: Math.max(minTop, Math.min(maxTop, target.cy - bRect.height / 2))
+      const seatRect = rel(seat);
+      const avatar = seat.querySelector('.avatar');
+      const avRect = avatar ? rel(avatar) : seatRect;
+      // Le point de départ des bulles est le CENTRE DE L'AVATAR (pas du prénom)
+      const ax = (avRect.left + avRect.right) / 2;
+      const ay = (avRect.top + avRect.bottom) / 2;
+      const avR = (avatar ? avatar.offsetWidth : 44) / 2;
+
+      // Zones à ne jamais couvrir : tous les profils (avatar + prénom)
+      const hard = seats.map(rel);
+      // Zones à éviter si possible : flamme, titre, lune, légende du bas
+      const soft = [];
+      const fire = scene.querySelector('.fire-svg-hero');
+      if (fire) {
+        const f = rel(fire);
+        soft.push({ r: { left: f.left + 14, top: f.top + 6, right: f.right - 14, bottom: f.bottom - 4 }, cost: 160 });
+      }
+      scene.querySelectorAll('.scene-top > div, .scene-top .moon, .scene-footer span').forEach(el => soft.push({ r: rel(el), cost: 70 }));
+
+      const lastDeg = campChat.lastDeg[line.memberId];
+      const edge = 8;
+
+      // Génère des positions candidates autour de l'avatar, dans toutes les directions
+      // (sauf en dessous, là où se trouve le prénom) et à plusieurs distances.
+      const buildCandidates = (gaps, allowBelow, w, h, maxW, widthPenalty) => {
+        const out = [];
+        for (let deg = -180; deg < 180; deg += 12) {
+          const th = (deg * Math.PI) / 180;
+          const ux = Math.cos(th);
+          const uy = Math.sin(th);
+          if (!allowBelow && uy > 0.3) continue;
+          for (const gap of gaps) {
+            // On s'éloigne de l'avatar dans cette direction jusqu'à ne plus toucher son bloc (+ marge)
+            const keepOut = { left: seatRect.left - gap, right: seatRect.right + gap, top: seatRect.top - gap, bottom: seatRect.bottom + gap };
+            let rect = null;
+            for (let t = 0; t < 420; t += 3) {
+              const cx = ax + ux * t;
+              const cy = ay + uy * t;
+              rect = { left: cx - w / 2, top: cy - h / 2, right: cx + w / 2, bottom: cy + h / 2 };
+              if (!campOverlap(rect, keepOut, 0)) break;
+            }
+            const cl = campClamp(rect.left, edge, Math.max(edge, W - w - edge));
+            const ct = campClamp(rect.top, edge, Math.max(edge, H - h - edge));
+            const placed = { left: cl, top: ct, right: cl + w, bottom: ct + h };
+            if (hard.some(s => campOverlap(placed, s, 8))) continue; // jamais sur un avatar
+
+            let cost = Math.hypot(cl - rect.left, ct - rect.top) * 3 + gap * 0.4 + widthPenalty;
+            for (const o of soft) if (campOverlap(placed, o.r, 4)) cost += o.cost;
+            const hits = campChat.bubbles.filter(b => campOverlap(placed, b.rect, 8));
+            cost += hits.length * 400;
+            if (lastDeg != null) {
+              const d = Math.abs(((deg - lastDeg + 540) % 360) - 180);
+              if (d < 45) cost += (45 - d) * 1.2; // on évite de reparler au même endroit
+            }
+            cost += Math.random() * 12;
+            out.push({ rect: placed, deg, cost, hits, maxW });
+          }
         }
+        return out;
+      };
+
+      // Plusieurs essais, du plus joli au plus tolérant. À chaque essai, on met en concurrence
+      // plusieurs largeurs de bulle (une bulle plus étroite se glisse là où une large ne tient pas).
+      const widthVariants = [
+        { maxW: null, penalty: 0 },
+        { maxW: 150, penalty: 14 },
+        { maxW: 120, penalty: 30 }
       ];
-
-      // Choisir la position qui évite au maximum les icônes de profil
-      let best = candidates[0];
-      let bestScore = Infinity;
-
-      for (const cand of candidates) {
-        const box = {
-          left: cand.left,
-          right: cand.left + bRect.width,
-          top: cand.top,
-          bottom: cand.top + bRect.height
-        };
-        let overlapCount = 0;
-        for (const st of allSeats) {
-          if (boxesOverlap(box, st, 6)) overlapCount++;
+      const attempts = [
+        { gaps: [8, 14, 22, 34], below: false },
+        { gaps: [48, 64], below: false },
+        { gaps: [14, 26], below: true }
+      ];
+      let cands = [];
+      for (const at of attempts) {
+        for (const v of widthVariants) {
+          bubble.style.maxWidth = v.maxW ? `${v.maxW}px` : '';
+          const w = bubble.offsetWidth;
+          const h = bubble.offsetHeight;
+          cands.push(...buildCandidates(at.gaps, at.below, w, h, v.maxW, v.penalty));
         }
-        if (overlapCount < bestScore) {
-          bestScore = overlapCount;
-          best = cand;
-        }
-        if (overlapCount === 0) break;
+        if (cands.length) break;
       }
+      if (!cands.length) { group.remove(); return null; }
 
-      bubble.classList.remove('arrow-bottom', 'arrow-left', 'arrow-right');
-      bubble.classList.add(best.arrow);
-      bubble.style.left = `${best.left}px`;
-      bubble.style.top = `${best.top}px`;
+      // Tirage au sort parmi les meilleures positions : c'est ce qui varie l'endroit d'apparition
+      const min = Math.min(...cands.map(c => c.cost));
+      const best = pickRandom(cands.filter(c => c.cost <= min + 25));
+      best.hits.forEach(b => campDismiss(b)); // si on recouvre une vieille bulle, elle s'efface
+      bubble.style.maxWidth = best.maxW ? `${best.maxW}px` : '';
 
-      if (best.arrow === 'arrow-bottom') {
-        const ax = Math.max(12, Math.min(bRect.width - 12, target.cx - best.left));
-        bubble.style.setProperty('--arrow-pos', `${ax}px`);
+      bubble.style.left = `${best.rect.left}px`;
+      bubble.style.top = `${best.rect.top}px`;
+
+      // Queue de la bulle : un triangle qui relie la bulle au bord de l'avatar
+      const bx = best.rect;
+      const dxOut = Math.max(bx.left - ax, 0, ax - bx.right);
+      const dyOut = Math.max(bx.top - ay, 0, ay - bx.bottom);
+      const half = 6;
+      let b1, b2, bp;
+      if (dyOut >= dxOut) {
+        const above = ay < bx.top;
+        const x = campClamp(ax, bx.left + 18, bx.right - 18);
+        const y = above ? bx.top : bx.bottom;
+        const inward = above ? 2 : -2;
+        bp = { x, y };
+        b1 = { x: x - half, y: y + inward };
+        b2 = { x: x + half, y: y + inward };
       } else {
-        const ay = Math.max(12, Math.min(bRect.height - 12, target.cy - best.top));
-        bubble.style.setProperty('--arrow-pos', `${ay}px`);
+        const leftSide = ax < bx.left;
+        const x = leftSide ? bx.left : bx.right;
+        const y = campClamp(ay, bx.top + 16, bx.bottom - 16);
+        const inward = leftSide ? 2 : -2;
+        bp = { x, y };
+        b1 = { x: x + inward, y: y - half };
+        b2 = { x: x + inward, y: y + half };
       }
+      const vx = bp.x - ax;
+      const vy = bp.y - ay;
+      const dist = Math.hypot(vx, vy);
+      if (dist > avR + 6) {
+        const tip = { x: ax + (vx / dist) * (avR + 3), y: ay + (vy / dist) * (avR + 3) };
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'bubble-tail');
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', `${b1.x},${b1.y} ${b2.x},${b2.y} ${tip.x},${tip.y}`);
+        svg.appendChild(poly);
+        group.insertBefore(svg, bubble);
+      }
+
+      // La bulle "sort" de l'avatar : l'animation part de son centre
+      group.style.transformOrigin = `${ax}px ${ay}px`;
+      group.style.visibility = '';
+
+      const life = Math.max(4500, Math.min(9500, 3600 + line.text.length * 65));
+      const entry = { el: group, rect: best.rect, timer: null };
+      entry.timer = setTimeout(() => campDismiss(entry), life);
+      campChat.bubbles.push(entry);
+      campChat.lastDeg[line.memberId] = best.deg;
+      while (campChat.bubbles.length > CAMP_MAX_BUBBLES) campDismiss(campChat.bubbles[0]);
+
+      seat.classList.add('speaking');
+      clearTimeout(seat._speakT);
+      seat._speakT = setTimeout(() => seat.classList.remove('speaking'), 2600);
+      return entry;
+    }
+
+    // ---------- Déroulé de la conversation ----------
+    function campTick(gen) {
+      if (gen !== campChat.gen) return;
+      clearTimeout(campChat.timer);
+      let pause = 1500;
+      if (!document.hidden && $('.camp-scene')) {
+        if (!campChat.current || !campChat.current.lines.length) campChat.current = nextCampThread();
+        const line = campChat.current && campChat.current.lines.shift();
+        if (line) campSpawnBubble(line);
+        const more = campChat.current && campChat.current.lines.length > 0;
+        pause = more ? campRand(1700, 2600) : campRand(3600, 5600);
+      }
+      campChat.timer = setTimeout(() => campTick(gen), pause);
+    }
+
+    function campSpeakNow(thread) {
+      if (!thread || !$('.camp-scene')) return;
+      clearTimeout(campChat.timer);
+      campChat.current = { ...thread, lines: [...thread.lines] };
+      campTick(campChat.gen);
+    }
+
+    // Clic sur un profil : ce membre prend la parole
+    function showCampBubble(forcedMemberId = null) {
+      if (!$('.camp-scene')) return;
+      if (!forcedMemberId) { campSpeakNow(nextCampThread()); return; }
+      const ids = (sharedData.members || []).map(m => m.id);
+      const pool = campShuffle([...buildCampThreads(), ...buildCampAmbient(ids)]);
+      const thread = pool.find(t => t.lines[0].memberId === forcedMemberId)
+        || { key: 'amb:solo', lines: [{ memberId: forcedMemberId, text: pickRandom(CAMP_AMBIENT) }] };
+      campSpeakNow(thread);
     }
 
     function onCampSceneClick(e) {
@@ -1834,15 +2170,35 @@
     }
 
     function startCampBubbles() {
-      stopCampBubbles();
-      setTimeout(() => showCampBubble(), 250);
-      bubbleTimer = setInterval(() => showCampBubble(), 5000);
+      clearTimeout(campChat.timer);
+      campChat.gen++;
+      campChat.bubbles.forEach(b => campDismiss(b, true));
+      campChat.bubbles = [];
+      campChat.current = null;
+      const gen = campChat.gen;
+      campChat.timer = setTimeout(() => campTick(gen), 450);
     }
 
     function stopCampBubbles() {
-      if (bubbleTimer) clearInterval(bubbleTimer);
-      bubbleTimer = null;
+      clearTimeout(campChat.timer);
+      campChat.gen++;
+      campChat.bubbles.forEach(b => campDismiss(b, true));
+      campChat.bubbles = [];
+      campChat.current = null;
     }
+
+    // Si la largeur de l'écran change (rotation, fenêtre), les positions calculées ne valent plus : on efface.
+    let campLastWidth = window.innerWidth;
+    let campResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(campResizeTimer);
+      campResizeTimer = setTimeout(() => {
+        if (window.innerWidth === campLastWidth) return;
+        campLastWidth = window.innerWidth;
+        campChat.bubbles.forEach(b => campDismiss(b, true));
+        campChat.bubbles = [];
+      }, 150);
+    });
 
     function campView() {
       const members = sharedData.members || [];
