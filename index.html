@@ -44,6 +44,30 @@
       outline-offset: 2px;
     }
 
+    /* Écran de connexion famille (Supabase Auth) */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse at 50% 0%, #284453 0%, #0d1821 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-card {
+      width: min(400px, 100%);
+      background: linear-gradient(145deg, #1b2d39f5, #13222cf8);
+      border: 1px solid #ffffff1c;
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+    }
+    .auth-card h2 {
+      font: 700 24px 'Space Grotesk', sans-serif;
+      margin: 12px 0 4px;
+    }
+
     .app {
       min-height: 100vh;
       display: grid;
@@ -192,7 +216,6 @@
       flex-direction: column;
     }
 
-    /* Barre supérieure Mobile */
     .mobile-top {
       display: none;
       align-items: center;
@@ -314,7 +337,7 @@
     .tiny { font-size: 11px; color: var(--muted); }
     .mono { font-family: 'DM Mono', monospace; }
 
-    /* Scène Feu de camp (style V2 : sans cercle d'orbite, clic direct sur le feu pour nouvelle bulle) */
+    /* Scène Feu de camp (V2) */
     .camp-scene {
       position: relative;
       min-height: 470px;
@@ -434,7 +457,6 @@
       text-shadow: 0 2px 8px #000;
     }
 
-    /* Bulle ajustée au texte avec flèche pointant exactement vers l'icône */
     .bubble {
       position: absolute;
       display: inline-block;
@@ -698,7 +720,6 @@
     .more-tile strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .more-tile small { display: block; font-size: 11px; color: var(--muted); }
 
-    /* Barre inférieure Mobile : Camp, Calendrier, Quêtes, Artefacts, Plus */
     .mobile-nav {
       display: none;
       position: fixed;
@@ -765,7 +786,36 @@
   </style>
 </head>
 <body>
-  <!-- En-tête Mobile : Campfire | Radio (avec pastille non lu) | Profil rond -->
+  <!-- Écran de connexion réservé à la famille -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="brand" style="padding:0">
+        <div class="brand-mark">🔥</div>
+        <div>
+          <h1>Campfire</h1>
+          <small>Accès privé famille</small>
+        </div>
+      </div>
+      <h2>Rejoindre le feu</h2>
+      <p class="sub" style="margin-bottom:16px">Connectez-vous avec votre compte familial Supabase.</p>
+      <form id="login-form" class="form-grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label>Adresse e-mail</label>
+          <input id="auth-email" type="email" required placeholder="famille@exemple.fr" />
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <input id="auth-password" type="password" required placeholder="••••••••" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="btn primary" style="width:100%;margin-top:4px">
+          Se connecter
+        </button>
+        <p id="auth-error" style="color:var(--red);font-size:12px;margin:4px 0 0"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- En-tête Mobile -->
   <header class="mobile-top">
     <button type="button" class="brand" onclick="go('camp')" style="padding:0">
       <div class="brand-mark" style="width:34px;height:34px;font-size:18px;border-radius:11px">🔥</div>
@@ -814,9 +864,9 @@
           <span style="margin-left:auto;color:var(--muted)">⌄</span>
         </button>
 
-        <button type="button" class="sync-pill" onclick="openSyncModal()">
+        <button type="button" class="sync-pill" onclick="pullFromSupabase(true)">
           <span id="sideSyncDot" class="sync-dot"></span>
-          <span id="sideSyncText">SYNCHRO POCKETBASE</span>
+          <span id="sideSyncText">SYNCHRO SUPABASE</span>
         </button>
       </div>
     </aside>
@@ -825,7 +875,7 @@
     <main id="view"></main>
   </div>
 
-  <!-- Barre inférieure Mobile : Camp, Calendrier, Quêtes, Artefacts, Plus -->
+  <!-- Barre inférieure Mobile -->
   <nav class="mobile-nav" id="mobileNav">
     <button type="button" data-nav="camp" onclick="go('camp')"><i>🔥</i><span>Camp</span></button>
     <button type="button" data-nav="calendar" onclick="go('calendar')"><i>🪐</i><span>Calendrier</span></button>
@@ -881,15 +931,6 @@
       const [y, m, d] = s.split('-').map(Number);
       return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     };
-
-    function daysUntilDate(dateStr) {
-      if (!dateStr) return 999;
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const target = new Date(y, m - 1, d);
-      const now = new Date();
-      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      return Math.round((target - base) / 86400000);
-    }
 
     function daysUntilBirthday(dateStr) {
       if (!dateStr) return 999;
@@ -960,6 +1001,8 @@
       ]
     });
 
+    window.INITIAL_DATA = INITIAL_DATA;
+
     let sharedData = INITIAL_DATA();
     let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
     let lastReadMsgCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);
@@ -971,18 +1014,46 @@
     let editingEventMembers = [];
     let selectedArtifactPerson = 'all';
     let activeTripId = 't1';
-
-    let pbBaseUrl = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:8090';
-    let pbRoomId = 'famille-atrebois';
-    let pbRecordId = null;
-    let isSyncing = false;
-    let lastServerHash = '';
+    let currentUserEmail = '';
 
     let bubbleTimer = null;
     let bubbleIndex = 0;
 
+    // Ponts vers le module Supabase (défini en bas de page)
+    async function pushToSupabase() {
+      if (typeof window._supabasePush === 'function') {
+        await window._supabasePush(sharedData);
+      }
+    }
+
+    async function pullFromSupabase(manual = false) {
+      if (typeof window._supabasePull === 'function') {
+        await window._supabasePull(manual);
+      }
+    }
+
+    async function signOutSupabase() {
+      if (typeof window._supabaseSignOut === 'function') {
+        await window._supabaseSignOut();
+      }
+    }
+
+    window.onRemoteCampfireUpdate = (payload) => {
+      if (!payload) return;
+      sharedData = { ...INITIAL_DATA(), ...payload };
+      syncIdentityUI();
+      render(false);
+    };
+
+    window.setSupabaseSyncStatus = (ok, label = '') => {
+      const dot = $('#sideSyncDot');
+      const txt = $('#sideSyncText');
+      if (dot) dot.className = 'sync-dot ' + (ok ? 'ok' : 'err');
+      if (txt) txt.textContent = label || (ok ? 'SYNCHRO SUPABASE OK' : 'SUPABASE HORS-LIGNE');
+    };
+
     // =========================================================================
-    // SYNCHRONISATION DIRECTE POCKETBASE
+    // ÉVÉNEMENTS PÉRIODIQUES & UNIFIÉS
     // =========================================================================
     function normalizeEventMembers(ev) {
       if (Array.isArray(ev.memberIds) && ev.memberIds.length) return ev.memberIds;
@@ -996,92 +1067,6 @@
       return getMember(firstId).color || '#e9a86c';
     }
 
-    async function pullFromPocketBase(manual = false) {
-      if (isSyncing) return;
-      isSyncing = true;
-      const baseUrl = pbBaseUrl.replace(/\/$/, '');
-      const room = encodeURIComponent(pbRoomId || 'famille-atrebois');
-
-      try {
-        const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records?filter=(room_id='${room}')`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-
-        if (json.items && json.items.length > 0) {
-          const item = json.items[0];
-          pbRecordId = item.id;
-          if (item.payload && item.payload !== lastServerHash) {
-            lastServerHash = item.payload;
-            const parsed = JSON.parse(item.payload);
-            sharedData = { ...INITIAL_DATA(), ...parsed };
-            syncIdentityUI();
-            render(false);
-          }
-          if (manual) toast('Synchronisé avec PocketBase');
-        } else {
-          isSyncing = false;
-          await pushToPocketBase();
-          if (manual) toast('Campement initialisé sur PocketBase');
-          return;
-        }
-        setSyncStatus(true);
-      } catch (e) {
-        setSyncStatus(false);
-        if (manual) toast('Erreur PocketBase : ' + e.message);
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    async function pushToPocketBase() {
-      const baseUrl = pbBaseUrl.replace(/\/$/, '');
-      const serialized = JSON.stringify(sharedData);
-      lastServerHash = serialized;
-
-      try {
-        const body = JSON.stringify({ room_id: pbRoomId || 'famille-atrebois', payload: serialized });
-        if (pbRecordId) {
-          const res = await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body
-          });
-          if (!res.ok) throw new Error('PATCH ' + res.status);
-        } else {
-          const chk = await fetch(`${baseUrl}/api/collections/firecamp_state/records?filter=(room_id='${encodeURIComponent(pbRoomId)}')`, { cache: 'no-store' });
-          const chkData = await chk.json();
-          if (chkData.items && chkData.items.length > 0) {
-            pbRecordId = chkData.items[0].id;
-            await fetch(`${baseUrl}/api/collections/firecamp_state/records/${pbRecordId}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body
-            });
-          } else {
-            const cr = await fetch(`${baseUrl}/api/collections/firecamp_state/records`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body
-            });
-            if (cr.ok) pbRecordId = (await cr.json()).id;
-          }
-        }
-        setSyncStatus(true);
-      } catch {
-        setSyncStatus(false);
-      }
-    }
-
-    function setSyncStatus(ok) {
-      const dot = $('#sideSyncDot');
-      const txt = $('#sideSyncText');
-      if (dot) dot.className = 'sync-dot ' + (ok ? 'ok' : 'err');
-      if (txt) txt.textContent = ok ? 'SYNCHRO POCKETBASE OK' : 'POCKETBASE HORS-LIGNE';
-    }
-
-    // =========================================================================
-    // ÉVÉNEMENTS PÉRIODIQUES & UNIFIÉS
-    // =========================================================================
     function getMember(id) {
       return sharedData.members.find(m => m.id === id) || sharedData.members[0] || { id: 'm1', name: 'Explorateur', avatar: '🧑‍🚀', color: '#e9a86c' };
     }
@@ -1273,7 +1258,6 @@
       }
     }
 
-    // Swipe horizontal gauche/droite entre les onglets principaux
     let touchStartX = 0;
     let touchStartY = 0;
     document.addEventListener('touchstart', (e) => {
@@ -1296,7 +1280,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // 1. VUE CAMPEMENT (V2 FEU + BULLES VARIÉES + 40 JOURS / 2 SEMAINES + RÉCENTS)
+    // 1. VUE CAMPEMENT
     // =========================================================================
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -1383,7 +1367,6 @@
       left = Math.max(8, Math.min(sceneRect.width - bRect.width - 8, left));
       top = Math.max(54, Math.min(sceneRect.height - bRect.height - 42, top));
 
-      // Position horizontale de la flèche alignée au centre de l'avatar
       const arrowOffset = Math.max(14, Math.min(bRect.width - 14, avatarCenterX - left));
       bubble.style.setProperty('--arrow-x', `${arrowOffset}px`);
       bubble.style.left = `${left}px`;
@@ -1411,14 +1394,11 @@
       const count = members.length;
       const today = todayStr();
       const in14Days = plusDaysStr(14);
-      const in40Days = plusDaysStr(40);
 
-      // Prochains RDV : maximum sur les 2 prochaines semaines (14 jours)
       const upcomingTwoWeeks = getAllUnifiedEvents(in14Days)
         .filter(e => !e.isBirthday && e.date >= today && e.date <= in14Days)
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-      // Anniversaires : sur les 40 prochains jours
       const birthdays40Days = [
         ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
         ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
@@ -1426,7 +1406,6 @@
         .filter(b => b.days >= 0 && b.days <= 40)
         .sort((a, b) => a.days - b.days);
 
-      // Derniers ajouts : Quêtes <= 5 jours, Artefacts <= 15 jours
       const recentQuests = (sharedData.groceries || []).filter(g => daysAgoFromMs(g.createdAt || Date.now()) <= 5);
       const recentArtifacts = (sharedData.wishlist || []).filter(w => daysAgoFromMs(w.createdAt || Date.now()) <= 15);
 
@@ -1468,7 +1447,6 @@
           </div>
         </section>
 
-        <!-- Prochains RDV (2 prochaines semaines) & Anniversaires (40 prochains jours) -->
         <div class="home-grid">
           <section class="panel panel-pad">
             <div class="panel-title">
@@ -1510,7 +1488,6 @@
           </section>
         </div>
 
-        <!-- En dessous : Derniers ajouts Quêtes (5 jours) & Artefacts (15 jours) -->
         <div class="home-grid">
           <section class="panel panel-pad">
             <div class="panel-title">
@@ -1549,7 +1526,7 @@
     }
 
     // =========================================================================
-    // 2. CALENDRIER INFINI (CLIC JOUR -> FENÊTRE VOLANTE + COULEUR + PÉRIODIQUE)
+    // 2. CALENDRIER INFINI
     // =========================================================================
     function calendarView() {
       const today = todayStr();
@@ -1718,7 +1695,7 @@
       closeModal();
       render(false);
       toast('Événement ajouté');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     window.addEventListener('scroll', () => {
@@ -1730,7 +1707,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // 3. QUÊTES (ENCHAÎNEMENT D'AJOUTS SANS FERMER LE CLAVIER)
+    // 3. QUÊTES
     // =========================================================================
     function questsView() {
       return `
@@ -1773,11 +1750,11 @@
         nextInput.value = '';
         nextInput.focus();
       }
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     // =========================================================================
-    // 4. ARTEFACTS (FILTRE PAR PERSONNE UNIQUEMENT)
+    // 4. ARTEFACTS
     // =========================================================================
     function artifactsView() {
       const peopleNames = [...new Set([
@@ -1851,7 +1828,7 @@
     }
 
     // =========================================================================
-    // 5. RADIO (EN QUINCONCE + PASTILLE NON LU)
+    // 5. RADIO
     // =========================================================================
     function radioView() {
       return `
@@ -2074,7 +2051,7 @@
       closeModal();
       render(false);
       toast(`${removed.name} a rejoint le trou noir`);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     function budgetView() {
@@ -2126,9 +2103,6 @@
       `;
     }
 
-    // =========================================================================
-    // TRICOUNT : QUI DOIT COMBIEN ET À QUI + SUPPRESSION DE VOYAGE
-    // =========================================================================
     function computeSettlements(balances) {
       const debtors = [];
       const creditors = [];
@@ -2249,26 +2223,25 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Configuration</div>
-            <h2>Paramètres</h2>
+            <h2>Paramètres & Compte</h2>
           </div>
         </div>
 
         <section class="panel panel-pad" style="max-width:560px">
-          <div class="panel-title"><h3>📡 Synchronisation PocketBase</h3></div>
-          <div class="form-grid">
-            <div class="field full"><label>URL Serveur PocketBase</label><input id="set-pb-url" value="${esc(pbBaseUrl)}" /></div>
-            <div class="field full"><label>Code du campement</label><input id="set-pb-room" value="${esc(pbRoomId)}" /></div>
-            <div class="field full" style="display:flex;gap:9px">
-              <button type="button" class="btn primary" onclick="saveSettingsSync()">Enregistrer & Synchroniser</button>
-              <button type="button" class="btn" onclick="pullFromPocketBase(true)">Forcer lecture</button>
-            </div>
+          <div class="panel-title"><h3>🔐 Session familiale Supabase</h3></div>
+          <p class="sub" style="margin-bottom:14px">
+            Connecté en tant que <strong>${esc(currentUserEmail || 'Membre famille')}</strong>.
+          </p>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button type="button" class="btn primary" onclick="pullFromSupabase(true)">Synchroniser maintenant</button>
+            <button type="button" class="btn danger" onclick="signOutSupabase()">Se déconnecter</button>
           </div>
         </section>
       `;
     }
 
     // =========================================================================
-    // MODALES FLOTTANTES ("PLUS", PROFILS, ÉDITION ÉVÉNEMENT, SYNCHRO)
+    // MODALES FLOTTANTES
     // =========================================================================
     function openModal(title, html) {
       $('#modal').innerHTML = `
@@ -2292,7 +2265,7 @@
         { route: 'profiles', ico: '🧑‍🚀', title: 'Profils', desc: 'Avatars, couleurs & suppression' },
         { route: 'budget', ico: '◈', title: 'Budget familial', desc: 'Réserve et dépenses' },
         { route: 'trips', ico: '🛸', title: 'Expédition entre potes', desc: 'Tricount & remboursements' },
-        { route: 'settings', ico: '⚙️', title: 'Paramètres', desc: 'PocketBase & configuration' }
+        { route: 'settings', ico: '⚙️', title: 'Paramètres', desc: 'Compte famille & synchronisation' }
       ];
 
       openModal('✨ Plus', `
@@ -2323,19 +2296,6 @@
           <button type="button" class="btn" style="margin-top:6px" onclick="closeModal(); go('profiles');">
             ⚙️ Gérer les profils
           </button>
-        </div>
-      `);
-    }
-
-    function openSyncModal() {
-      openModal('📡 Synchronisation PocketBase', `
-        <div class="form-grid">
-          <div class="field full"><label>URL PocketBase</label><input id="mod-pb-url" value="${esc(pbBaseUrl)}" /></div>
-          <div class="field full"><label>Code du campement</label><input id="mod-pb-room" value="${esc(pbRoomId)}" /></div>
-          <div class="field full" style="display:flex;gap:8px;margin-top:6px">
-            <button type="button" class="btn primary" onclick="pbBaseUrl=$('#mod-pb-url').value.trim();pbRoomId=$('#mod-pb-room').value.trim();pbRecordId=null;lastServerHash='';closeModal();pullFromPocketBase(true);">Connecter</button>
-            <button type="button" class="btn" onclick="closeModal();pullFromPocketBase(true);">Forcer lecture</button>
-          </div>
         </div>
       `);
     }
@@ -2407,14 +2367,14 @@
       closeModal();
       render(false);
       toast('Événement modifié');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteEvent(id) {
       sharedData.events = sharedData.events.filter(ev => ev.id !== id);
       render(false);
       toast('Événement supprimé');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function addBirthday(e) {
@@ -2425,14 +2385,14 @@
       sharedData.birthdays.push({ id: 'b_' + Date.now(), name, date });
       render(false);
       toast('Anniversaire ajouté');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteBirthday(id) {
       sharedData.birthdays = sharedData.birthdays.filter(b => b.id !== id);
       render(false);
       toast('Anniversaire supprimé');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function clearMemberBirthday(memberId) {
@@ -2440,20 +2400,20 @@
       if (m) m.birthday = '';
       render(false);
       toast('Date retirée');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function toggleQuestItem(id) {
       const it = sharedData.groceries.find(g => g.id === id);
       if (it) it.done = !it.done;
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteQuestItem(id) {
       sharedData.groceries = sharedData.groceries.filter(g => g.id !== id);
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     function setArtifactPerson(person) {
@@ -2470,20 +2430,20 @@
       sharedData.wishlist.unshift({ id: 'w_' + Date.now(), title, forMember, budget, done: false, createdAt: Date.now() });
       render(false);
       toast('Artefact ajouté');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function toggleArtifact(id) {
       const it = sharedData.wishlist.find(w => w.id === id);
       if (it) it.done = !it.done;
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteArtifact(id) {
       sharedData.wishlist = sharedData.wishlist.filter(w => w.id !== id);
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function sendRadioMsg(e) {
@@ -2496,7 +2456,7 @@
       lastReadMsgCount = sharedData.messages.length;
       localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function saveProfile(e) {
@@ -2512,7 +2472,7 @@
       };
       render(false);
       toast('Profil synchronisé');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function addNewMember(e) {
@@ -2529,7 +2489,7 @@
       });
       render(false);
       toast('Nouveau membre ajouté');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function addBudgetItem(e) {
@@ -2540,18 +2500,18 @@
       if (!label || Number.isNaN(amount)) return;
       sharedData.budget.items.push({ id: 'bu_' + Date.now(), label, amount, category, date: todayStr() });
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteBudgetItem(id) {
       sharedData.budget.items = sharedData.budget.items.filter(x => x.id !== id);
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     function editBudgetLimit() {
       openModal('Plafond mensuel (€)', `
-        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(); render(false); pushToPocketBase();" class="form-grid">
+        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(); render(false); pushToSupabase();" class="form-grid">
           <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" value="${sharedData.budget.limit}" required /></div>
           <div class="field full"><button type="submit" class="btn primary">Enregistrer</button></div>
         </form>
@@ -2579,7 +2539,7 @@
       activeTripId = id;
       closeModal();
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteTrip(tripId) {
@@ -2587,7 +2547,7 @@
       activeTripId = sharedData.trips[0]?.id || '';
       render(false);
       toast('Expédition supprimée');
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function addExternalTripFriend(e, tripId) {
@@ -2598,7 +2558,7 @@
       trip.participants.push(name);
       render(false);
       toast(`${name} ajouté`);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function removeTripParticipant(tripId, name) {
@@ -2606,7 +2566,7 @@
       if (!trip) return;
       trip.participants = trip.participants.filter(p => p !== name);
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     function openTripExpenseModal(tripId) {
@@ -2645,7 +2605,7 @@
       });
       closeModal();
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
     async function deleteTripExpense(tripId, expId) {
@@ -2653,29 +2613,153 @@
       if (!trip) return;
       trip.expenses = trip.expenses.filter(x => x.id !== expId);
       render(false);
-      await pushToPocketBase();
+      await pushToSupabase();
     }
 
-    async function saveSettingsSync() {
-      pbBaseUrl = $('#set-pb-url').value.trim() || window.location.origin;
-      pbRoomId = $('#set-pb-room').value.trim() || 'famille-atrebois';
-      pbRecordId = null;
-      lastServerHash = '';
-      await pullFromPocketBase(true);
-    }
-
-    // =========================================================================
-    // DÉMARRAGE
-    // =========================================================================
     const formattedHeaderDate = new Date().toLocaleDateString('fr-FR', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
     $('#mobileHeaderDate').textContent = formattedHeaderDate;
     $('#sideHeaderDate').textContent = formattedHeaderDate;
+  </script>
 
-    render(false);
-    pullFromPocketBase(false);
-    setInterval(() => pullFromPocketBase(false), 5000);
+  <!-- Client Supabase Auth + Temps réel + Synchronisation -->
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+    const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIQUE';
+    const ROOM_ID = 'famille-atrebois';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let isPulling = false;
+    let lastHash = '';
+    let realtimeChannel = null;
+
+    async function pullFromSupabase(manual = false) {
+      if (isPulling) return;
+      isPulling = true;
+      try {
+        const { data, error } = await supabase
+          .from('campfire_state')
+          .select('id, payload')
+          .eq('room_id', ROOM_ID)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          const initialPayload = window.INITIAL_DATA();
+          const { data: inserted, error: insErr } = await supabase
+            .from('campfire_state')
+            .insert({ room_id: ROOM_ID, payload: initialPayload })
+            .select('id, payload')
+            .single();
+          if (insErr) throw insErr;
+          lastHash = JSON.stringify(inserted.payload);
+          window.onRemoteCampfireUpdate(inserted.payload);
+        } else {
+          const incomingHash = JSON.stringify(data.payload);
+          if (incomingHash !== lastHash) {
+            lastHash = incomingHash;
+            window.onRemoteCampfireUpdate(data.payload);
+          }
+        }
+
+        window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
+        if (manual) toast('Synchronisé avec Supabase');
+      } catch (err) {
+        window.setSupabaseSyncStatus(false, 'SUPABASE HORS-LIGNE');
+        if (manual) toast('Erreur Supabase : ' + (err.message || 'connexion'));
+      } finally {
+        isPulling = false;
+      }
+    }
+
+    async function pushToSupabase(nextPayload) {
+      const serialized = JSON.stringify(nextPayload);
+      lastHash = serialized;
+      try {
+        const { error } = await supabase
+          .from('campfire_state')
+          .update({ payload: nextPayload, updated_at: new Date().toISOString() })
+          .eq('room_id', ROOM_ID);
+
+        if (error) throw error;
+        window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
+      } catch {
+        window.setSupabaseSyncStatus(false, 'ERREUR SAUVEGARDE');
+      }
+    }
+
+    function startRealtime() {
+      if (realtimeChannel) return;
+      realtimeChannel = supabase
+        .channel('campfire-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'campfire_state', filter: `room_id=eq.${ROOM_ID}` },
+          (payload) => {
+            if (payload.new?.payload) {
+              const incomingHash = JSON.stringify(payload.new.payload);
+              if (incomingHash !== lastHash) {
+                lastHash = incomingHash;
+                window.onRemoteCampfireUpdate(payload.new.payload);
+              }
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    window._supabasePull = pullFromSupabase;
+    window._supabasePush = pushToSupabase;
+    window._supabaseSignOut = async () => {
+      await supabase.auth.signOut();
+    };
+
+    const authScreen = document.getElementById('auth-screen');
+    const loginForm = document.getElementById('login-form');
+    const authError = document.getElementById('auth-error');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.textContent = '';
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Connexion...';
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = 'Se connecter';
+
+      if (error) {
+        authError.textContent = 'Identifiants invalides ou accès refusé (' + error.message + ')';
+      }
+    });
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session && session.user) {
+        currentUserEmail = session.user.email || '';
+        authScreen.style.display = 'none';
+        render(false);
+        await pullFromSupabase(false);
+        startRealtime();
+      } else {
+        currentUserEmail = '';
+        authScreen.style.display = 'flex';
+      }
+    });
+
+    setInterval(() => {
+      if (authScreen.style.display === 'none') {
+        pullFromSupabase(false);
+      }
+    }, 5000);
   </script>
 </body>
 </html>
