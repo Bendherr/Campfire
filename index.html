@@ -102,12 +102,13 @@
       width: 40px;
       height: 40px;
       border-radius: 14px;
-      background: linear-gradient(145deg, #f6bd70, #d86d43);
+      background: linear-gradient(145deg, #ff9d47, #e85d24);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 24px #e58b4b55;
+      box-shadow: 0 0 24px #f18a4b88;
       font-size: 21px;
       flex: none;
+      border: 1px solid #ffd29d66;
     }
     .brand h1 {
       font: 700 20px 'Space Grotesk', sans-serif;
@@ -214,6 +215,7 @@
       padding: 26px clamp(16px, 3vw, 44px) 92px;
       display: flex;
       flex-direction: column;
+      will-change: transform, opacity;
     }
 
     .mobile-top {
@@ -331,13 +333,14 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .panel-title h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
     .muted { color: var(--muted); }
     .tiny { font-size: 11px; color: var(--muted); }
     .mono { font-family: 'DM Mono', monospace; }
 
-    /* Scène Feu de camp (V2) */
+    /* Scène Feu de camp Outer Wilds */
     .camp-scene {
       position: relative;
       min-height: 470px;
@@ -345,8 +348,8 @@
       border-radius: 24px;
       border: 1px solid #ffffff18;
       background:
-        radial-gradient(ellipse at 50% 62%, #8c542838 0%, transparent 40%),
-        radial-gradient(ellipse at 50% 100%, #263d48 0%, #152530 58%, #101b25 100%);
+        radial-gradient(ellipse at 50% 60%, #e88a3e38 0%, #7a3c1b1f 36%, transparent 62%),
+        radial-gradient(ellipse at 50% 100%, #243b47 0%, #14242f 58%, #0f1a24 100%);
       box-shadow: var(--shadow);
       cursor: pointer;
     }
@@ -382,47 +385,79 @@
     .fire-wrap {
       position: absolute;
       left: 50%;
-      top: 54%;
+      top: 56%;
       transform: translate(-50%, -50%);
-      width: 150px;
-      height: 170px;
+      width: 164px;
+      height: 164px;
       display: grid;
       place-items: center;
       z-index: 2;
     }
     .fire-glow {
       position: absolute;
-      width: 220px;
-      height: 220px;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      background: #e9853a2b;
-      filter: blur(22px);
+      background: radial-gradient(circle, #ff9e4444 0%, #e85d2418 55%, transparent 75%);
+      filter: blur(18px);
       animation: pulse 3s ease-in-out infinite;
     }
-    .fire {
+    .ow-hearth {
       position: relative;
-      font-size: 86px;
-      filter: drop-shadow(0 0 18px #ff9a45);
-      animation: flicker 2.4s ease-in-out infinite;
-      transform-origin: 50% 90%;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
     }
-    .logs {
+    .ow-embers {
       position: absolute;
-      bottom: 18px;
-      width: 98px;
-      height: 14px;
-      border-radius: 20px;
-      background: linear-gradient(90deg, #503526, #9a6540, #493025);
-      transform: rotate(12deg);
-      box-shadow: 0 4px 0 #251e1a;
+      bottom: 8px;
+      width: 84px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff8c3b 0%, #a83816 70%, transparent 100%);
+      box-shadow: 0 0 18px #ff7b29aa;
     }
-    .logs::after {
-      content: "";
+    .ow-flame-outer {
+      position: relative;
+      width: 68px;
+      height: 88px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: linear-gradient(180deg, #ffe39f 0%, #ff9a3c 45%, #d94b1e 100%);
+      box-shadow: 0 0 28px #ff8a3688, inset 0 -8px 14px #8f240c;
+      transform-origin: 50% 88%;
+      animation: owFlicker 2.2s ease-in-out infinite;
+      display: grid;
+      place-items: center;
+    }
+    .ow-flame-inner {
+      width: 30px;
+      height: 44px;
+      margin-top: 16px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: linear-gradient(180deg, #fff8dc 0%, #ffc864 65%, #ff8a36 100%);
+      filter: blur(0.4px);
+    }
+    .ow-spark {
       position: absolute;
-      inset: 0;
-      border-radius: 20px;
-      background: linear-gradient(90deg, transparent 45%, #2b211b 47%, transparent 50%);
-      transform: rotate(-24deg);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffd384;
+      box-shadow: 0 0 8px #ff9e44;
+      animation: owSpark 3.2s linear infinite;
+    }
+    .ow-spark.s1 { left: 26%; bottom: 45%; animation-delay: 0s; }
+    .ow-spark.s2 { right: 24%; bottom: 52%; animation-delay: 1.1s; }
+    .ow-spark.s3 { left: 52%; bottom: 60%; animation-delay: 2.1s; }
+
+    @keyframes owFlicker {
+      0%, 100% { transform: scale(0.96, 1.02) rotate(-2deg); }
+      50% { transform: scale(1.04, 0.97) rotate(2.5deg); }
+    }
+    @keyframes owSpark {
+      0% { transform: translateY(0) scale(1); opacity: 0.95; }
+      100% { transform: translateY(-58px) translateX(8px) scale(0.2); opacity: 0; }
     }
 
     .member-orbit { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -457,6 +492,7 @@
       text-shadow: 0 2px 8px #000;
     }
 
+    /* Bulles en haut uniquement, pointant vers l'orateur */
     .bubble {
       position: absolute;
       display: inline-block;
@@ -503,7 +539,6 @@
       letter-spacing: .07em;
     }
 
-    @keyframes flicker { 0%, 100% { transform: scale(.98) rotate(-2deg); } 50% { transform: scale(1.04) rotate(2deg); } }
     @keyframes pulse { 50% { transform: scale(1.15); opacity: .7; } }
     @keyframes pop { from { opacity: 0; transform: translateY(5px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
@@ -558,7 +593,7 @@
       padding: 4px 2px 10px;
     }
     .radio-msg {
-      max-width: min(78%, 460px);
+      max-width: min(82%, 470px);
       padding: 10px 13px;
       border-radius: 16px;
       border: 1px solid #ffffff16;
@@ -595,6 +630,10 @@
       border-radius: 11px;
       padding: 10px 12px;
       font-size: 13px;
+    }
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
     }
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
     .tag {
@@ -775,7 +814,7 @@
     @media (max-width: 560px) {
       .camp-scene { min-height: 400px; border-radius: 20px; }
       .scene-top { top: 14px; left: 15px; right: 15px; }
-      .fire-wrap { transform: translate(-50%, -50%) scale(.85); }
+      .fire-wrap { transform: translate(-50%, -50%) scale(.86); }
       .member .avatar { width: 44px; height: 44px; font-size: 21px; }
       .member-name { font-size: 11px; }
       .bubble { max-width: min(195px, 68vw); font-size: 11px; padding: 6px 10px; }
@@ -876,16 +915,10 @@
   </div>
 
   <!-- Barre inférieure Mobile -->
-  <nav class="mobile-nav" id="mobileNav">
-    <button type="button" data-nav="camp" onclick="go('camp')"><i>🔥</i><span>Camp</span></button>
-    <button type="button" data-nav="calendar" onclick="go('calendar')"><i>🪐</i><span>Calendrier</span></button>
-    <button type="button" data-nav="quests" onclick="go('quests')"><i>🧭</i><span>Quêtes</span></button>
-    <button type="button" data-nav="artifacts" onclick="go('artifacts')"><i>🔮</i><span>Artefacts</span></button>
-    <button type="button" data-nav="more" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>
-  </nav>
+  <nav class="mobile-nav" id="mobileNav"></nav>
 
   <!-- Modale flottante universelle -->
-  <div class="modal-backdrop" id="backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-backdrop" id="backdrop" onclick="if(event.target===this)closeModal(true)">
     <div class="modal" id="modal"></div>
   </div>
 
@@ -898,7 +931,24 @@
 
     const AVATAR_PRESETS = ['🧑‍🚀', '🧭', '🔭', '🪐', '🔥', '🚀', '🦊', '🌲', '🛠️', '🏍️', '🎸', '☕', '🌟', '🦉'];
     const COLOR_PRESETS = ['#e9a86c', '#78b9b1', '#f18a4b', '#b8a0d8', '#7fc7bb', '#e78d7e', '#e8b86d'];
-    const SWIPE_TABS = ['camp', 'calendar', 'quests', 'artifacts'];
+
+    const ALL_MODULES = [
+      { id: 'camp', ico: '🔥', label: 'Camp', fullLabel: 'Le feu de camp', desc: 'Feu de camp & résumés' },
+      { id: 'calendar', ico: '🪐', label: 'Calendrier', fullLabel: 'Calendrier', desc: 'Agenda, fêtes & jours fériés' },
+      { id: 'quests', ico: '🧭', label: 'To-Do', fullLabel: 'To-Do liste', desc: 'Tâches et missions' },
+      { id: 'provisions', ico: '🧺', label: 'Provisions', fullLabel: 'Provisions', desc: 'Liste de courses partagée' },
+      { id: 'artifacts', ico: '🔮', label: 'Artefacts', fullLabel: 'Artefacts', desc: 'Souhaits et idées cadeaux' },
+      { id: 'radio', ico: '📻', label: 'Radio', fullLabel: 'Radio', desc: 'Messages de l’équipage' },
+      { id: 'birthdays', ico: '🎂', label: 'Anniv.', fullLabel: 'Anniversaires', desc: 'Dates importantes' },
+      { id: 'events', ico: '🗓️', label: 'Événements', fullLabel: 'Événements', desc: 'Ajouter ou gérer des rendez-vous' },
+      { id: 'profiles', ico: '🧑‍🚀', label: 'Profils', fullLabel: 'Profils', desc: 'Avatars et membres' },
+      { id: 'budget', ico: '◈', label: 'Budget', fullLabel: 'Budget familial', desc: 'Réserve et dépenses' },
+      { id: 'trips', ico: '🛸', label: 'Expéditions', fullLabel: 'Expédition entre potes', desc: 'Tricount & remboursements' },
+      { id: 'settings', ico: '⚙️', label: 'Réglages', fullLabel: 'Paramètres', desc: 'Durées, onglets & compte' }
+    ];
+
+    const DEFAULT_BOTTOM_TABS = ['camp', 'calendar', 'quests', 'provisions'];
+    const DEFAULT_MORE_TABS = ['artifacts', 'birthdays', 'events', 'profiles', 'budget', 'trips', 'settings'];
 
     const todayStr = () => {
       const d = new Date();
@@ -911,7 +961,16 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    const money = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+    const formatEuro = (val) => {
+      if (val === undefined || val === null || val === '') return '';
+      const cleaned = String(val).replace(/€/g, '').replace(',', '.').trim();
+      const num = Number(cleaned);
+      if (!Number.isNaN(num) && cleaned !== '') {
+        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(num);
+      }
+      return String(val).includes('€') ? String(val) : `${val} €`;
+    };
+
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     const formatShortDate = (s) => {
@@ -957,6 +1016,77 @@
       return Math.max(0, Math.floor(diff / 86400000));
     }
 
+    function daysUntilDateStr(dateStr) {
+      if (!dateStr) return 999;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(y, m - 1, d);
+      return Math.round((target - base) / 86400000);
+    }
+
+    // Jours fériés et fêtes en France pour une année donnée
+    function getEasterDate(year) {
+      const f = Math.floor;
+      const a = year % 19;
+      const b = f(year / 100);
+      const c = year % 100;
+      const d = f(b / 4);
+      const e = b % 4;
+      const g = f((8 * b + 13) / 25);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = f(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = f((a + 11 * h + 22 * l) / 451);
+      const month = f((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function toIsoDate(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getFrenchHolidaysAndFeasts(year) {
+      const easter = getEasterDate(year);
+      const easterMon = new Date(easter); easterMon.setDate(easter.getDate() + 1);
+      const ascension = new Date(easter); ascension.setDate(easter.getDate() + 39);
+      const pentecostMon = new Date(easter); pentecostMon.setDate(easter.getDate() + 50);
+
+      const items = [
+        { date: `${year}-01-01`, title: 'Jour de l’an', kind: 'Férié' },
+        { date: `${year}-01-06`, title: 'Épiphanie', kind: 'Fête' },
+        { date: `${year}-02-02`, title: 'Chandeleur', kind: 'Fête' },
+        { date: `${year}-02-14`, title: 'Saint-Valentin', kind: 'Fête' },
+        { date: toIsoDate(easterMon), title: 'Lundi de Pâques', kind: 'Férié' },
+        { date: `${year}-05-01`, title: 'Fête du Travail', kind: 'Férié' },
+        { date: `${year}-05-08`, title: 'Victoire 1945', kind: 'Férié' },
+        { date: toIsoDate(ascension), title: 'Ascension', kind: 'Férié' },
+        { date: toIsoDate(pentecostMon), title: 'Lundi de Pentecôte', kind: 'Férié' },
+        { date: `${year}-06-21`, title: 'Fête de la Musique', kind: 'Fête' },
+        { date: `${year}-07-14`, title: 'Fête nationale', kind: 'Férié' },
+        { date: `${year}-08-15`, title: 'Assomption', kind: 'Férié' },
+        { date: `${year}-10-31`, title: 'Halloween', kind: 'Fête' },
+        { date: `${year}-11-01`, title: 'Toussaint', kind: 'Férié' },
+        { date: `${year}-11-11`, title: 'Armistice 1918', kind: 'Férié' },
+        { date: `${year}-12-25`, title: 'Noël', kind: 'Férié' },
+        { date: `${year}-12-31`, title: 'Réveillon de la Saint-Sylvestre', kind: 'Fête' }
+      ];
+
+      return items.map((it, idx) => ({
+        id: `fr_${year}_${idx}`,
+        sourceId: `fr_${year}_${idx}`,
+        title: `${it.title} (${it.kind})`,
+        date: it.date,
+        time: 'Journée',
+        memberIds: [sharedData.members[0]?.id || 'm1'],
+        color: it.kind === 'Férié' ? '#7fc7bb' : '#e8b86d',
+        isHolidayOrFeast: true,
+        recurrence: 'none'
+      }));
+    }
+
     const INITIAL_DATA = () => ({
       members: [
         { id: 'm1', name: 'Ben', avatar: '🧑‍🚀', color: '#e9a86c', birthday: '1990-03-18' },
@@ -974,9 +1104,12 @@
         { id: 'g1', text: 'Lait demi-écrémé', done: false, createdAt: Date.now() },
         { id: 'g2', text: 'Œufs frais', done: false, createdAt: Date.now() }
       ],
+      todos: [
+        { id: 'td1', text: 'Vérifier les freins du vélo', done: false, createdAt: Date.now() }
+      ],
       wishlist: [
-        { id: 'w1', title: 'Longue-vue d’observation', forMember: 'Ben', budget: '65 €', done: false, createdAt: Date.now() },
-        { id: 'w2', title: 'Jeu de société coopératif', forMember: 'Izia', budget: '30 €', done: false, createdAt: Date.now() }
+        { id: 'w1', title: 'Longue-vue d’observation', forMember: 'Ben', budget: 65, done: false, createdAt: Date.now() },
+        { id: 'w2', title: 'Jeu de société coopératif', forMember: 'Izia', budget: 30, done: false, createdAt: Date.now() }
       ],
       messages: [
         { id: 'msg1', memberId: 'm1', text: 'On se retrouve autour du feu ce soir ?', time: '19:15' }
@@ -998,10 +1131,39 @@
             { id: 'x2', label: 'Courses barbecue', payer: 'Alex', amount: 72, split: ['Ben', 'Compagne', 'Alex', 'Camille'] }
           ]
         }
-      ]
+      ],
+      settings: {
+        recentListDays: 5,
+        recentArtifactDays: 15,
+        eventLookaheadDays: 14,
+        birthdayLookaheadDays: 40,
+        bottomTabs: [...DEFAULT_BOTTOM_TABS],
+        moreTabs: [...DEFAULT_MORE_TABS]
+      }
     });
 
     window.INITIAL_DATA = INITIAL_DATA;
+
+    function normalizeData(raw) {
+      const base = INITIAL_DATA();
+      const merged = {
+        ...base,
+        ...(raw || {}),
+        todos: Array.isArray(raw?.todos) ? raw.todos : base.todos,
+        groceries: Array.isArray(raw?.groceries) ? raw.groceries : base.groceries,
+        settings: {
+          ...base.settings,
+          ...(raw?.settings || {}),
+          bottomTabs: Array.isArray(raw?.settings?.bottomTabs) && raw.settings.bottomTabs.length
+            ? raw.settings.bottomTabs
+            : [...DEFAULT_BOTTOM_TABS],
+          moreTabs: Array.isArray(raw?.settings?.moreTabs)
+            ? raw.settings.moreTabs
+            : [...DEFAULT_MORE_TABS]
+        }
+      };
+      return merged;
+    }
 
     let sharedData = INITIAL_DATA();
     let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
@@ -1011,7 +1173,6 @@
     let selectedDate = todayStr();
     let calendarMonthsLoaded = 4;
     let selectedCalendarMember = 'all';
-    let editingEventMembers = [];
     let selectedArtifactPerson = 'all';
     let activeTripId = 't1';
     let currentUserEmail = '';
@@ -1019,7 +1180,41 @@
     let bubbleTimer = null;
     let bubbleIndex = 0;
 
-    // Ponts vers le module Supabase (défini en bas de page)
+    // Gestion du bouton Retour téléphone pour fermer la modale d'abord
+    let modalPushedHistory = false;
+    function openModal(title, html) {
+      $('#modal').innerHTML = `
+        <div class="modal-head">
+          <h3>${title}</h3>
+          <button type="button" class="close" onclick="closeModal(true)">×</button>
+        </div>
+        ${html}
+      `;
+      $('#backdrop').classList.add('show');
+      if (!modalPushedHistory) {
+        history.pushState({ campfireModal: true }, '');
+        modalPushedHistory = true;
+      }
+    }
+
+    function closeModal(fromUserClick = false) {
+      const wasOpen = $('#backdrop').classList.contains('show');
+      $('#backdrop').classList.remove('show');
+      if (wasOpen && modalPushedHistory) {
+        modalPushedHistory = false;
+        if (fromUserClick) {
+          history.back();
+        }
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if ($('#backdrop').classList.contains('show')) {
+        modalPushedHistory = false;
+        $('#backdrop').classList.remove('show');
+      }
+    });
+
     async function pushToSupabase() {
       if (typeof window._supabasePush === 'function') {
         await window._supabasePush(sharedData);
@@ -1040,7 +1235,7 @@
 
     window.onRemoteCampfireUpdate = (payload) => {
       if (!payload) return;
-      sharedData = { ...INITIAL_DATA(), ...payload };
+      sharedData = normalizeData(payload);
       syncIdentityUI();
       render(false);
     };
@@ -1053,7 +1248,7 @@
     };
 
     // =========================================================================
-    // ÉVÉNEMENTS PÉRIODIQUES & UNIFIÉS
+    // ÉVÉNEMENTS, PÉRIODICITÉ & JOURS FÉRIÉS / FÊTES
     // =========================================================================
     function normalizeEventMembers(ev) {
       if (Array.isArray(ev.memberIds) && ev.memberIds.length) return ev.memberIds;
@@ -1104,7 +1299,7 @@
       return out;
     }
 
-    function getAllUnifiedEvents(horizonEndDate = null) {
+    function getAllUnifiedEvents(horizonEndDate = null, includeHolidays = true) {
       const horizon = horizonEndDate || (() => {
         const d = new Date();
         d.setFullYear(d.getFullYear() + 2);
@@ -1113,7 +1308,7 @@
 
       const list = [];
       (sharedData.events || []).forEach(ev => {
-        const base = { ...ev, memberIds: normalizeEventMembers(ev), color: getEventColor(ev), isBirthday: false };
+        const base = { ...ev, memberIds: normalizeEventMembers(ev), color: getEventColor(ev), isBirthday: false, isHolidayOrFeast: false };
         expandEventOccurrences(base, horizon).forEach(occ => {
           list.push({ ...occ, date: occ.occurrenceDate });
         });
@@ -1121,6 +1316,12 @@
 
       const nowY = new Date().getFullYear();
       const years = [nowY, nowY + 1, nowY + 2];
+
+      if (includeHolidays) {
+        years.forEach(yr => {
+          getFrenchHolidaysAndFeasts(yr).forEach(h => list.push(h));
+        });
+      }
 
       (sharedData.members || []).forEach(m => {
         if (!m.birthday) return;
@@ -1166,7 +1367,7 @@
     }
 
     // =========================================================================
-    // NAVIGATION, PASTILLE RADIO & SWIPE GAUCHE/DROITE
+    // NAVIGATION, PASTILLE RADIO & SWIPE FLUIDE
     // =========================================================================
     function updateRadioBadge() {
       const totalMsgs = (sharedData.messages || []).length;
@@ -1195,27 +1396,36 @@
       updateRadioBadge();
     }
 
-    function renderNavigation() {
-      const desktopLinks = [
-        ['camp', '🔥', 'Le feu de camp'],
-        ['calendar', '🪐', 'Calendrier'],
-        ['quests', '🧭', 'Quêtes'],
-        ['artifacts', '🔮', 'Artefacts'],
-        ['radio', '📻', 'Radio'],
-        ['more', '✨', 'Plus']
-      ];
+    function getConfiguredBottomTabs() {
+      const raw = sharedData.settings?.bottomTabs || DEFAULT_BOTTOM_TABS;
+      return raw.filter(id => ALL_MODULES.some(m => m.id === id)).slice(0, 4);
+    }
 
-      $('#sideNav').innerHTML = desktopLinks.map(([id, ico, label]) => `
-        <button type="button" class="${route === id ? 'active' : ''}" onclick="${id === 'more' ? 'openMoreModal()' : `go('${id}')`}">
-          <span class="ico">${ico}</span>
-          <span>${label}</span>
-          ${id === 'radio' ? '<span id="desktopRadioDot" class="unread-badge" style="display:none;margin-left:auto"></span>' : ''}
+    function getConfiguredMoreTabs() {
+      const bottom = new Set(getConfiguredBottomTabs());
+      const raw = sharedData.settings?.moreTabs || DEFAULT_MORE_TABS;
+      return raw.filter(id => ALL_MODULES.some(m => m.id === id) && !bottom.has(id));
+    }
+
+    function renderNavigation() {
+      $('#sideNav').innerHTML = ALL_MODULES.map(mod => `
+        <button type="button" class="${route === mod.id ? 'active' : ''}" onclick="go('${mod.id}')">
+          <span class="ico">${mod.ico}</span>
+          <span>${esc(mod.fullLabel)}</span>
+          ${mod.id === 'radio' ? '<span id="desktopRadioDot" class="unread-badge" style="display:none;margin-left:auto"></span>' : ''}
         </button>
       `).join('');
 
-      document.querySelectorAll('#mobileNav button').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.nav === route);
-      });
+      const bottomIds = getConfiguredBottomTabs();
+      const mNav = $('#mobileNav');
+      mNav.style.gridTemplateColumns = `repeat(${bottomIds.length + 1}, 1fr)`;
+      mNav.innerHTML = [
+        ...bottomIds.map(id => {
+          const mod = ALL_MODULES.find(m => m.id === id);
+          return `<button type="button" data-nav="${mod.id}" class="${route === mod.id ? 'active' : ''}" onclick="go('${mod.id}')"><i>${mod.ico}</i><span>${esc(mod.label)}</span></button>`;
+        }),
+        `<button type="button" data-nav="more" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>`
+      ].join('');
 
       const radioBtn = $('#mobileRadioBtn');
       if (radioBtn) radioBtn.classList.toggle('active', route === 'radio');
@@ -1235,6 +1445,7 @@
         camp: campView,
         calendar: calendarView,
         quests: questsView,
+        provisions: provisionsView,
         artifacts: artifactsView,
         radio: radioView,
         birthdays: birthdaysView,
@@ -1245,7 +1456,8 @@
         settings: settingsView
       };
 
-      $('#view').innerHTML = (viewMap[route] || campView)();
+      const mainEl = $('#view');
+      mainEl.innerHTML = (viewMap[route] || campView)();
 
       if (route === 'camp') {
         startCampBubbles();
@@ -1258,29 +1470,90 @@
       }
     }
 
-    let touchStartX = 0;
-    let touchStartY = 0;
+    // Swipe fluide temps réel entre les onglets de la barre du bas
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeActive = false;
+    let swipeDeltaX = 0;
+
     document.addEventListener('touchstart', (e) => {
       if ($('#backdrop')?.classList.contains('show')) return;
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
+      if (e.target.closest('input, textarea, select, .cal-grid, .radio-stream')) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeActive = false;
+      swipeDeltaX = 0;
     }, { passive: true });
 
-    document.addEventListener('touchend', (e) => {
+    document.addEventListener('touchmove', (e) => {
       if ($('#backdrop')?.classList.contains('show')) return;
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      const dy = e.changedTouches[0].screenY - touchStartY;
-      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        const idx = SWIPE_TABS.indexOf(route);
-        if (idx !== -1) {
-          if (dx < 0 && idx < SWIPE_TABS.length - 1) go(SWIPE_TABS[idx + 1]);
-          else if (dx > 0 && idx > 0) go(SWIPE_TABS[idx - 1]);
-        }
+      const dx = e.touches[0].clientX - swipeStartX;
+      const dy = e.touches[0].clientY - swipeStartY;
+
+      if (!swipeActive && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        swipeActive = true;
+      }
+
+      if (swipeActive) {
+        swipeDeltaX = dx;
+        const mainEl = $('#view');
+        const clamped = Math.max(-140, Math.min(140, dx * 0.55));
+        const opacity = Math.max(0.68, 1 - Math.abs(clamped) / 360);
+        mainEl.style.transition = 'none';
+        mainEl.style.transform = `translateX(${clamped}px)`;
+        mainEl.style.opacity = String(opacity);
       }
     }, { passive: true });
 
+    document.addEventListener('touchend', () => {
+      const mainEl = $('#view');
+      if (!swipeActive) {
+        mainEl.style.transition = '';
+        mainEl.style.transform = '';
+        mainEl.style.opacity = '';
+        return;
+      }
+
+      const tabs = getConfiguredBottomTabs();
+      const idx = tabs.indexOf(route);
+      let targetTab = null;
+
+      if (swipeDeltaX < -75 && idx !== -1 && idx < tabs.length - 1) {
+        targetTab = tabs[idx + 1];
+      } else if (swipeDeltaX > 75 && idx > 0) {
+        targetTab = tabs[idx - 1];
+      }
+
+      if (targetTab) {
+        const outX = swipeDeltaX < 0 ? '-45px' : '45px';
+        mainEl.style.transition = 'transform 0.14s ease-out, opacity 0.14s ease-out';
+        mainEl.style.transform = `translateX(${outX})`;
+        mainEl.style.opacity = '0.2';
+        setTimeout(() => {
+          route = targetTab;
+          if (targetTab === 'calendar') calendarMonthsLoaded = 4;
+          render(true);
+          mainEl.style.transition = 'none';
+          mainEl.style.transform = `translateX(${swipeDeltaX < 0 ? '35px' : '-35px'})`;
+          mainEl.style.opacity = '0.25';
+          requestAnimationFrame(() => {
+            mainEl.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out';
+            mainEl.style.transform = 'translateX(0)';
+            mainEl.style.opacity = '1';
+          });
+        }, 120);
+      } else {
+        mainEl.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out';
+        mainEl.style.transform = 'translateX(0)';
+        mainEl.style.opacity = '1';
+      }
+
+      swipeActive = false;
+      swipeDeltaX = 0;
+    }, { passive: true });
+
     // =========================================================================
-    // 1. VUE CAMPEMENT
+    // 1. VUE CAMPEMENT (BULLES EN HAUT + 3 DERNIERS MESSAGES RADIO)
     // =========================================================================
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -1289,41 +1562,44 @@
     function buildCampfireQuotes() {
       const quotes = [];
       const today = todayStr();
-      const in40Days = plusDaysStr(40);
+      const evHorizon = plusDaysStr(Number(sharedData.settings?.eventLookaheadDays ?? 14));
+      const bdayHorizon = Number(sharedData.settings?.birthdayLookaheadDays ?? 40);
 
-      getAllUnifiedEvents(in40Days)
-        .filter(e => e.date >= today && e.date <= in40Days)
+      getAllUnifiedEvents(evHorizon, false)
+        .filter(e => !e.isBirthday && e.date >= today && e.date <= evHorizon)
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
-        .slice(0, 6)
+        .slice(0, 4)
         .forEach(ev => {
           const speakerId = ev.memberIds[0] || sharedData.members[0]?.id || 'm1';
-          if (ev.isBirthday) {
-            const templates = [
-              `Hé, ${formatFrenchLongDay(ev.date)}, c'est l'anniversaire de ${ev.personName} !`,
-              `On n'oublie pas : ${formatFrenchLongDay(ev.date)} c'est l'anniversaire de ${ev.personName}.`,
-              `Faut prévoir un truc chouette, ${ev.personName} fête son anniversaire ${formatFrenchLongDay(ev.date)}.`
-            ];
-            quotes.push({ memberId: speakerId, text: `"${pickRandom(templates)}"` });
-          } else {
-            const whenStr = ev.date === today ? "aujourd'hui" : `le ${formatShortDate(ev.date)}`;
-            const templates = [
-              `Au fait, ${whenStr} j'ai ${ev.title}.`,
-              `Pensez-y : ${whenStr}, c'est ${ev.title} !`,
-              `Je vous dis ça en passant, ${whenStr} j'ai ${ev.title}.`
-            ];
-            quotes.push({ memberId: speakerId, text: `"${pickRandom(templates)}"` });
-          }
+          const whenStr = ev.date === today ? "aujourd'hui" : `le ${formatShortDate(ev.date)}`;
+          const templates = [
+            `Au fait, ${whenStr} j'ai ${ev.title}.`,
+            `Pensez-y : ${whenStr}, c'est ${ev.title} !`
+          ];
+          quotes.push({ memberId: speakerId, text: `"${pickRandom(templates)}"` });
         });
 
-      if (sharedData.messages.length > 0) {
-        const last = sharedData.messages[sharedData.messages.length - 1];
-        const templates = [
-          `Sur la radio : ${last.text}`,
-          `Quelqu'un a vu passer ce mot ? "${last.text}"`,
-          `${last.text} — c'était le dernier message.`
-        ];
-        quotes.push({ memberId: last.memberId, text: `"${pickRandom(templates)}"` });
-      }
+      const bdays = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
+      ].filter(b => b.days >= 0 && b.days <= bdayHorizon);
+
+      bdays.slice(0, 2).forEach(b => {
+        const speakerId = sharedData.members[0]?.id || 'm1';
+        quotes.push({
+          memberId: speakerId,
+          text: `"Hé, ${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}, c'est l'anniversaire de ${b.name} !"`
+        });
+      });
+
+      // Uniquement les 3 derniers messages de la radio
+      const lastThreeMsgs = (sharedData.messages || []).slice(-3);
+      lastThreeMsgs.forEach(msg => {
+        quotes.push({
+          memberId: msg.memberId,
+          text: `"${msg.text}"`
+        });
+      });
 
       if (!quotes.length && sharedData.members.length) {
         quotes.push({ memberId: sharedData.members[0].id, text: `"La soirée est calme, le feu tient bien chaud."` });
@@ -1361,11 +1637,12 @@
       const avatarCenterX = (seatRect.left - sceneRect.left) + (seatRect.width / 2);
       const avatarTopY = (seatRect.top - sceneRect.top);
 
+      // Toujours au-dessus de la personne qui parle, centrée sur elle avec flèche vers l'avatar
       let left = avatarCenterX - (bRect.width / 2);
-      let top = avatarTopY - bRect.height - 9;
+      let top = avatarTopY - bRect.height - 10;
 
       left = Math.max(8, Math.min(sceneRect.width - bRect.width - 8, left));
-      top = Math.max(54, Math.min(sceneRect.height - bRect.height - 42, top));
+      top = Math.max(54, top);
 
       const arrowOffset = Math.max(14, Math.min(bRect.width - 14, avatarCenterX - left));
       bubble.style.setProperty('--arrow-x', `${arrowOffset}px`);
@@ -1380,7 +1657,7 @@
 
     function startCampBubbles() {
       stopCampBubbles();
-      setTimeout(() => showCampBubble(), 300);
+      setTimeout(() => showCampBubble(), 250);
       bubbleTimer = setInterval(() => showCampBubble(), 5000);
     }
 
@@ -1393,27 +1670,33 @@
       const members = sharedData.members || [];
       const count = members.length;
       const today = todayStr();
-      const in14Days = plusDaysStr(14);
 
-      const upcomingTwoWeeks = getAllUnifiedEvents(in14Days)
-        .filter(e => !e.isBirthday && e.date >= today && e.date <= in14Days)
+      const evDays = Number(sharedData.settings?.eventLookaheadDays ?? 14);
+      const bdayDays = Number(sharedData.settings?.birthdayLookaheadDays ?? 40);
+      const listDays = Number(sharedData.settings?.recentListDays ?? 5);
+      const artDays = Number(sharedData.settings?.recentArtifactDays ?? 15);
+
+      const evHorizon = plusDaysStr(evDays);
+
+      const upcomingEvents = getAllUnifiedEvents(evHorizon, false)
+        .filter(e => !e.isBirthday && e.date >= today && e.date <= evHorizon)
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-      const birthdays40Days = [
+      const birthdaysUpcoming = [
         ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
         ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
       ]
-        .filter(b => b.days >= 0 && b.days <= 40)
+        .filter(b => b.days >= 0 && b.days <= bdayDays)
         .sort((a, b) => a.days - b.days);
 
-      const recentQuests = (sharedData.groceries || []).filter(g => daysAgoFromMs(g.createdAt || Date.now()) <= 5);
-      const recentArtifacts = (sharedData.wishlist || []).filter(w => daysAgoFromMs(w.createdAt || Date.now()) <= 15);
+      const recentTodos = (sharedData.todos || []).filter(t => daysAgoFromMs(t.createdAt || Date.now()) <= listDays);
+      const recentArtifacts = (sharedData.wishlist || []).filter(w => daysAgoFromMs(w.createdAt || Date.now()) <= artDays);
 
       const seatedHtml = members.map((m, idx) => {
         const angleDeg = -90 + (360 / Math.max(1, count)) * idx;
         const rad = (angleDeg * Math.PI) / 180;
         const leftPct = 50 + Math.cos(rad) * 35;
-        const topPct = 54 + Math.sin(rad) * 33;
+        const topPct = 56 + Math.sin(rad) * 31;
 
         return `
           <button type="button" class="member" data-member="${m.id}" onclick="event.stopPropagation(); showCampBubble('${m.id}')"
@@ -1436,8 +1719,15 @@
 
           <div class="fire-wrap">
             <div class="fire-glow"></div>
-            <div class="fire">🔥</div>
-            <div class="logs"></div>
+            <div class="ow-hearth">
+              <div class="ow-spark s1"></div>
+              <div class="ow-spark s2"></div>
+              <div class="ow-spark s3"></div>
+              <div class="ow-flame-outer">
+                <div class="ow-flame-inner"></div>
+              </div>
+              <div class="ow-embers"></div>
+            </div>
           </div>
 
           <div class="member-orbit">${seatedHtml}</div>
@@ -1450,10 +1740,10 @@
         <div class="home-grid">
           <section class="panel panel-pad">
             <div class="panel-title">
-              <h3>🪐 Rendez-vous (2 prochaines semaines)</h3>
+              <h3>🪐 Rendez-vous (${evDays} j)</h3>
               <button type="button" class="btn small" onclick="go('calendar')">Calendrier ↗</button>
             </div>
-            ${upcomingTwoWeeks.length ? upcomingTwoWeeks.map(ev => {
+            ${upcomingEvents.length ? upcomingEvents.map(ev => {
               const names = ev.memberIds.map(id => getMember(id).name).join(' & ');
               const [, , da] = ev.date.split('-');
               const monthLabel = new Date(ev.date + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' });
@@ -1467,15 +1757,15 @@
                   <span class="tag">${formatShortDate(ev.date)}</span>
                 </div>
               `;
-            }).join('') : '<div class="empty">Aucun rendez-vous sur les 2 prochaines semaines.</div>'}
+            }).join('') : `<div class="empty">Aucun rendez-vous sur les ${evDays} prochains jours.</div>`}
           </section>
 
           <section class="panel panel-pad">
             <div class="panel-title">
-              <h3>🎂 Anniversaires (40 prochains jours)</h3>
+              <h3>🎂 Anniversaires (${bdayDays} j)</h3>
               <button type="button" class="btn small" onclick="go('birthdays')">Carnet ↗</button>
             </div>
-            ${birthdays40Days.length ? birthdays40Days.map(b => `
+            ${birthdaysUpcoming.length ? birthdaysUpcoming.map(b => `
               <div class="event-row">
                 <span style="font-size:24px">🎂</span>
                 <div class="row-main">
@@ -1484,17 +1774,17 @@
                 </div>
                 <span class="tag teal">${b.days === 0 ? "Aujourd'hui !" : `J-${b.days}`}</span>
               </div>
-            `).join('') : '<div class="empty">Aucun anniversaire dans les 40 prochains jours.</div>'}
+            `).join('') : `<div class="empty">Aucun anniversaire dans les ${bdayDays} prochains jours.</div>`}
           </section>
         </div>
 
         <div class="home-grid">
           <section class="panel panel-pad">
             <div class="panel-title">
-              <h3>🧭 Quêtes récentes (5 jours)</h3>
-              <button type="button" class="btn small" onclick="go('quests')">Quêtes ↗</button>
+              <h3>🧭 To-Do récentes (${listDays} j)</h3>
+              <button type="button" class="btn small" onclick="go('quests')">To-Do ↗</button>
             </div>
-            ${recentQuests.length ? recentQuests.map(q => `
+            ${recentTodos.length ? recentTodos.map(q => `
               <div class="list-row">
                 <span>${q.done ? '✅' : '▫️'}</span>
                 <div class="row-main">
@@ -1502,12 +1792,12 @@
                   <small>Il y a ${daysAgoFromMs(q.createdAt)} j</small>
                 </div>
               </div>
-            `).join('') : '<div class="empty">Aucune quête ajoutée ces 5 derniers jours.</div>'}
+            `).join('') : `<div class="empty">Aucune tâche ajoutée ces ${listDays} derniers jours.</div>`}
           </section>
 
           <section class="panel panel-pad">
             <div class="panel-title">
-              <h3>🔮 Artefacts récents (15 jours)</h3>
+              <h3>🔮 Artefacts récents (${artDays} j)</h3>
               <button type="button" class="btn small" onclick="go('artifacts')">Artefacts ↗</button>
             </div>
             ${recentArtifacts.length ? recentArtifacts.map(w => `
@@ -1517,20 +1807,20 @@
                   <strong>${esc(w.title)}</strong>
                   <small>Pour ${esc(w.forMember || 'l’équipage')} · il y a ${daysAgoFromMs(w.createdAt)} j</small>
                 </div>
-                ${w.budget ? `<span class="amount">${esc(w.budget)}</span>` : ''}
+                ${w.budget !== '' && w.budget !== undefined ? `<span class="amount">${esc(formatEuro(w.budget))}</span>` : ''}
               </div>
-            `).join('') : '<div class="empty">Aucun artefact ajouté ces 15 derniers jours.</div>'}
+            `).join('') : `<div class="empty">Aucun artefact ajouté ces ${artDays} derniers jours.</div>`}
           </section>
         </div>
       `;
     }
 
     // =========================================================================
-    // 2. CALENDRIER INFINI
+    // 2. CALENDRIER INFINI (AVEC FÊTES & JOURS FÉRIÉS)
     // =========================================================================
     function calendarView() {
       const today = todayStr();
-      const allEvents = getAllUnifiedEvents().filter(e =>
+      const allEvents = getAllUnifiedEvents(null, true).filter(e =>
         selectedCalendarMember === 'all' || e.memberIds.includes(selectedCalendarMember)
       );
 
@@ -1574,7 +1864,7 @@
           <div class="panel panel-pad cal-month-block">
             <div class="cal-month-title">
               <span>${title}</span>
-              <span class="tiny">${monthEvents.length} événement(s)</span>
+              <span class="tiny">${monthEvents.length} entrée(s)</span>
             </div>
             <div class="cal-weekdays">
               <div>LUN</div><div>MAR</div><div>MER</div><div>JEU</div><div>VEN</div><div>SAM</div><div>DIM</div>
@@ -1586,15 +1876,16 @@
                 ${monthEvents.map(ev => {
                   const namesLabel = ev.memberIds.map(id => getMember(id).name).join(' & ');
                   const recLabel = ev.recurrence && ev.recurrence !== 'none' ? ` · 🔁 ${recurrenceLabel(ev.recurrence)}` : '';
-                  const clickAction = ev.isBirthday ? `go('birthdays')` : `openEditEventModal('${ev.sourceId}')`;
+                  const isEditable = !ev.isBirthday && !ev.isHolidayOrFeast;
+                  const clickAction = ev.isBirthday ? `go('birthdays')` : (isEditable ? `openEditEventModal('${ev.sourceId}')` : '');
                   return `
-                    <div class="event-row colored-event-row" style="--ev-color:${ev.color}; cursor:pointer" onclick="${clickAction}">
+                    <div class="event-row colored-event-row" style="--ev-color:${ev.color}; ${clickAction ? 'cursor:pointer' : ''}" ${clickAction ? `onclick="${clickAction}"` : ''}>
                       <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
                       <div class="row-main">
-                        <strong>${ev.isBirthday ? '🎂 ' : ''}${esc(ev.title)}</strong>
-                        <small>${esc(ev.time || '')} · ${esc(namesLabel)}${esc(recLabel)}</small>
+                        <strong>${ev.isBirthday ? '🎂 ' : (ev.isHolidayOrFeast ? '✨ ' : '')}${esc(ev.title)}</strong>
+                        <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')} · ${esc(namesLabel)}${esc(recLabel)}`}</small>
                       </div>
-                      <span class="tiny">${ev.isBirthday ? 'Anniv.' : '✏️'}</span>
+                      <span class="tiny">${ev.isBirthday ? 'Anniv.' : (ev.isHolidayOrFeast ? 'Repère' : '✏️')}</span>
                     </div>
                   `;
                 }).join('')}
@@ -1609,7 +1900,7 @@
           <div>
             <div class="eyebrow">Journal de bord</div>
             <h2>Calendrier continu</h2>
-            <p class="sub">Cliquez sur un jour pour ajouter un événement · Faites défiler pour les mois suivants.</p>
+            <p class="sub">Rendez-vous, anniversaires, fêtes et jours fériés en France.</p>
           </div>
           <div class="toolbar" style="margin:0">
             <button type="button" class="btn small ${selectedCalendarMember === 'all' ? 'primary' : ''}" onclick="setCalendarFilter('all')">Tous</button>
@@ -1668,7 +1959,7 @@
             </div>
           </div>
           <div class="field full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
-            <button type="button" class="btn" onclick="closeModal()">Annuler</button>
+            <button type="button" class="btn" onclick="closeModal(true)">Annuler</button>
             <button type="submit" class="btn primary">Ajouter</button>
           </div>
         </form>
@@ -1692,7 +1983,7 @@
         color,
         recurrence
       });
-      closeModal();
+      closeModal(true);
       render(false);
       toast('Événement ajouté');
       await pushToSupabase();
@@ -1707,25 +1998,84 @@
     }, { passive: true });
 
     // =========================================================================
-    // 3. QUÊTES
+    // 3. TO-DO LISTE (ex-Quêtes) & 4. PROVISIONS (Liste de courses)
     // =========================================================================
     function questsView() {
+      const todos = sharedData.todos || [];
       return `
         <div class="page-head">
           <div>
-            <div class="eyebrow">Ravitaillement</div>
-            <h2>Quêtes du campement</h2>
-            <p class="sub">Provisions et missions à rapporter au vaisseau.</p>
+            <div class="eyebrow">Organisation</div>
+            <h2>To-Do liste</h2>
+            <p class="sub">Tâches et choses à faire partagées.</p>
           </div>
         </div>
 
         <section class="panel panel-pad">
-          <form onsubmit="addQuestItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
-            <input id="quest-input" class="search" required placeholder="Ajouter une quête..." autocomplete="off" />
+          <form onsubmit="addTodoItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
+            <input id="todo-input" class="search" required placeholder="Ajouter une tâche à faire..." autocomplete="off" />
             <button type="submit" class="btn primary">+ Ajouter</button>
           </form>
 
-          ${sharedData.groceries.length ? sharedData.groceries.map(g => `
+          ${todos.length ? todos.map(t => `
+            <div class="list-row">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <div class="row-main">
+                <strong style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.text)}</strong>
+              </div>
+              <button type="button" class="btn small danger" onclick="deleteTodoItem('${t.id}')">×</button>
+            </div>
+          `).join('') : '<div class="empty">🧭<br>Aucune tâche dans la To-Do liste.</div>'}
+        </section>
+      `;
+    }
+
+    async function addTodoItem(e) {
+      e.preventDefault();
+      const input = $('#todo-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      sharedData.todos.unshift({ id: 'td_' + Date.now(), text, done: false, createdAt: Date.now() });
+      render(false);
+      const nextInput = $('#todo-input');
+      if (nextInput) {
+        nextInput.value = '';
+        nextInput.focus();
+      }
+      await pushToSupabase();
+    }
+
+    async function toggleTodoItem(id) {
+      const it = sharedData.todos.find(t => t.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteTodoItem(id) {
+      sharedData.todos = sharedData.todos.filter(t => t.id !== id);
+      render(false);
+      await pushToSupabase();
+    }
+
+    function provisionsView() {
+      const groceries = sharedData.groceries || [];
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Liste de courses</div>
+            <h2>Provisions</h2>
+            <p class="sub">Ce qu'il faut ramener pour le campement.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad">
+          <form onsubmit="addProvisionItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
+            <input id="prov-input" class="search" required placeholder="Ajouter un article aux provisions..." autocomplete="off" />
+            <button type="submit" class="btn primary">+ Ajouter</button>
+          </form>
+
+          ${groceries.length ? groceries.map(g => `
             <div class="list-row">
               <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleQuestItem('${g.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
               <div class="row-main">
@@ -1733,19 +2083,19 @@
               </div>
               <button type="button" class="btn small danger" onclick="deleteQuestItem('${g.id}')">×</button>
             </div>
-          `).join('') : '<div class="empty">🧭<br>Aucune quête de ravitaillement en cours.</div>'}
+          `).join('') : '<div class="empty">🧺<br>Aucune provision notée pour le moment.</div>'}
         </section>
       `;
     }
 
-    async function addQuestItem(e) {
+    async function addProvisionItem(e) {
       e.preventDefault();
-      const input = $('#quest-input');
+      const input = $('#prov-input');
       const text = input ? input.value.trim() : '';
       if (!text) return;
       sharedData.groceries.unshift({ id: 'g_' + Date.now(), text, done: false, createdAt: Date.now() });
       render(false);
-      const nextInput = $('#quest-input');
+      const nextInput = $('#prov-input');
       if (nextInput) {
         nextInput.value = '';
         nextInput.focus();
@@ -1754,7 +2104,7 @@
     }
 
     // =========================================================================
-    // 4. ARTEFACTS
+    // 5. ARTEFACTS (ESTIMATION EN € AUTOMATIQUE)
     // =========================================================================
     function artifactsView() {
       const peopleNames = [...new Set([
@@ -1800,8 +2150,8 @@
                 </datalist>
               </div>
               <div class="field">
-                <label>Estimation</label>
-                <input id="art-budget" placeholder="Ex: 45 €" />
+                <label>Estimation (€)</label>
+                <input id="art-budget" type="number" step="0.01" min="0" placeholder="Ex: 45" />
               </div>
               <div class="field full">
                 <button type="submit" class="btn primary" style="width:100%">Ajouter l'artefact</button>
@@ -1811,24 +2161,27 @@
 
           <section class="panel panel-pad">
             <div class="panel-title"><h3>Liste des artefacts (${filtered.length})</h3></div>
-            ${filtered.length ? filtered.map(w => `
-              <div class="gift-row">
-                <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
-                <div class="row-main">
-                  <strong style="${w.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(w.title)}</strong>
-                  <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
+            ${filtered.length ? filtered.map(w => {
+              const formattedBudget = w.budget !== '' && w.budget !== undefined ? formatEuro(w.budget) : '';
+              return `
+                <div class="gift-row">
+                  <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+                  <div class="row-main">
+                    <strong style="${w.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(w.title)}</strong>
+                    <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
+                  </div>
+                  ${formattedBudget ? `<span class="amount">${esc(formattedBudget)}</span>` : ''}
+                  <button type="button" class="btn small danger" onclick="deleteArtifact('${w.id}')">×</button>
                 </div>
-                ${w.budget ? `<span class="amount">${esc(w.budget)}</span>` : ''}
-                <button type="button" class="btn small danger" onclick="deleteArtifact('${w.id}')">×</button>
-              </div>
-            `).join('') : '<div class="empty">🔮<br>Aucun artefact pour cette personne.</div>'}
+              `;
+            }).join('') : '<div class="empty">🔮<br>Aucun artefact pour cette personne.</div>'}
           </section>
         </div>
       `;
     }
 
     // =========================================================================
-    // 5. RADIO
+    // 6. RADIO (AVEC SUPPRESSION DE MESSAGES)
     // =========================================================================
     function radioView() {
       return `
@@ -1851,6 +2204,7 @@
                     <span>${sender.avatar}</span>
                     <strong style="font-size:12px;color:${sender.color}">${esc(sender.name)}</strong>
                     <span class="tiny">· ${esc(m.time)}</span>
+                    <button type="button" class="btn small danger" onclick="deleteRadioMsg('${m.id}')" title="Supprimer le message" style="margin-left:auto;padding:2px 7px;font-size:11px">×</button>
                   </div>
                   <div style="font-size:13px;line-height:1.35">${esc(m.text)}</div>
                 </div>
@@ -1866,9 +2220,110 @@
       `;
     }
 
+    async function deleteRadioMsg(id) {
+      sharedData.messages = (sharedData.messages || []).filter(m => m.id !== id);
+      lastReadMsgCount = sharedData.messages.length;
+      localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+      render(false);
+      toast('Message supprimé');
+      await pushToSupabase();
+    }
+
     // =========================================================================
-    // 6. VUES SECONDAIRES ("PLUS")
+    // 7. VUES SECONDAIRES (ÉVÉNEMENTS AVEC AJOUT, ANNIVERSAIRES, RÉGLAGES...)
     // =========================================================================
+    function eventsView() {
+      const sorted = [...sharedData.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const defaultColor = getMember(activeUserId).color || '#e9a86c';
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Agenda</div>
+            <h2>Événements & Rendez-vous</h2>
+            <p class="sub">Ajoutez, modifiez ou supprimez des événements.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>➕ Ajouter un événement</h3></div>
+            <form onsubmit="addEventFromPage(event)" class="form-grid">
+              <div class="field full">
+                <label>Titre</label>
+                <input id="new-ev-title" required placeholder="Ex: RDV médical, sortie..." />
+              </div>
+              <div class="field">
+                <label>Date</label>
+                <input id="new-ev-date" type="date" value="${todayStr()}" required />
+              </div>
+              <div class="field">
+                <label>Heure</label>
+                <input id="new-ev-time" type="time" value="18:00" />
+              </div>
+              <div class="field">
+                <label>Périodicité</label>
+                <select id="new-ev-rec">
+                  <option value="none">Aucune (ponctuel)</option>
+                  <option value="weekly">Toutes les semaines</option>
+                  <option value="monthly">Tous les mois</option>
+                  <option value="yearly">Tous les ans</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Couleur</label>
+                <input id="new-ev-color" type="color" value="${defaultColor}" style="width:100%;height:38px;padding:2px" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter l'événement</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Liste chronologique (${sorted.length})</h3></div>
+            ${sorted.length ? sorted.map(ev => {
+              const names = normalizeEventMembers(ev).map(id => getMember(id).name).join(' & ');
+              const col = getEventColor(ev);
+              return `
+                <div class="event-row colored-event-row" style="--ev-color:${col}; cursor:pointer" onclick="openEditEventModal('${ev.id}')">
+                  <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+                  <div class="row-main">
+                    <strong>${esc(ev.title)}</strong>
+                    <small>${formatFullDate(ev.date)} · ${esc(ev.time || '')} · ${esc(names)}</small>
+                  </div>
+                  <span class="tiny">✏️</span>
+                </div>
+              `;
+            }).join('') : '<div class="empty">Aucun événement planifié.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    async function addEventFromPage(e) {
+      e.preventDefault();
+      const title = $('#new-ev-title').value.trim();
+      const date = $('#new-ev-date').value;
+      const time = $('#new-ev-time').value || '12:00';
+      const recurrence = $('#new-ev-rec').value || 'none';
+      const color = $('#new-ev-color').value || getMember(activeUserId).color || '#e9a86c';
+      if (!title || !date) return;
+
+      sharedData.events.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date,
+        time,
+        memberIds: [activeUserId],
+        color,
+        recurrence
+      });
+      render(false);
+      toast('Événement ajouté');
+      await pushToSupabase();
+    }
+
     function birthdaysView() {
       const combined = [
         ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ id: m.id, name: m.name, date: m.birthday, isMember: true, days: daysUntilBirthday(m.birthday) })),
@@ -1919,36 +2374,6 @@
             `).join('') : '<div class="empty">Aucun anniversaire enregistré.</div>'}
           </section>
         </div>
-      `;
-    }
-
-    function eventsView() {
-      const sorted = [...sharedData.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-      return `
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Agenda</div>
-            <h2>Événements & Rendez-vous</h2>
-            <p class="sub">Triés par ordre chronologique.</p>
-          </div>
-        </div>
-
-        <section class="panel panel-pad">
-          ${sorted.length ? sorted.map(ev => {
-            const names = normalizeEventMembers(ev).map(id => getMember(id).name).join(' & ');
-            const col = getEventColor(ev);
-            return `
-              <div class="event-row colored-event-row" style="--ev-color:${col}; cursor:pointer" onclick="openEditEventModal('${ev.id}')">
-                <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
-                <div class="row-main">
-                  <strong>${esc(ev.title)}</strong>
-                  <small>${formatFullDate(ev.date)} · ${esc(ev.time || '')} · ${esc(names)}</small>
-                </div>
-                <span class="tiny">✏️</span>
-              </div>
-            `;
-          }).join('') : '<div class="empty">Aucun événement planifié.</div>'}
-        </section>
       `;
     }
 
@@ -2022,7 +2447,7 @@
           Attention : supprimer le profil de <strong>${esc(target.name)}</strong> l'enverra directement dans le <strong>trou noir</strong>.
         </p>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-          <button type="button" class="btn" onclick="closeModal()">Garder le profil</button>
+          <button type="button" class="btn" onclick="closeModal(true)">Garder le profil</button>
           <button type="button" class="btn danger" onclick="confirmDeleteMemberStep2('${memberId}')">Continuer</button>
         </div>
       `);
@@ -2035,7 +2460,7 @@
           Dernière confirmation : <strong>${esc(target.name)}</strong> va disparaître dans le trou noir de manière définitive. Confirmer ?
         </p>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-          <button type="button" class="btn" onclick="closeModal()">Annuler</button>
+          <button type="button" class="btn" onclick="closeModal(true)">Annuler</button>
           <button type="button" class="btn primary" onclick="executeDeleteMember('${memberId}')">Oui, vers le trou noir</button>
         </div>
       `);
@@ -2048,7 +2473,7 @@
         activeUserId = sharedData.members[0]?.id || 'm1';
         localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
       }
-      closeModal();
+      closeModal(true);
       render(false);
       toast(`${removed.name} a rejoint le trou noir`);
       await pushToSupabase();
@@ -2065,15 +2490,15 @@
             <div class="eyebrow">Réserve du campement</div>
             <h2>Budget familial</h2>
           </div>
-          <button type="button" class="btn small" onclick="editBudgetLimit()">Plafond : ${money(limit)}</button>
+          <button type="button" class="btn small" onclick="editBudgetLimit()">Plafond : ${formatEuro(limit)}</button>
         </div>
 
         <div class="grid3" style="margin-bottom:16px">
-          <div class="panel panel-pad"><span class="tiny">Plafond prévu</span><div class="amount" style="font-size:22px;margin-top:6px">${money(limit)}</div></div>
-          <div class="panel panel-pad"><span class="tiny">Dépensé</span><div class="amount" style="font-size:22px;margin-top:6px">${money(spent)}</div></div>
+          <div class="panel panel-pad"><span class="tiny">Plafond prévu</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(limit)}</div></div>
+          <div class="panel panel-pad"><span class="tiny">Dépensé</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(spent)}</div></div>
           <div class="panel panel-pad">
             <span class="tiny">Disponible</span>
-            <div class="amount" style="font-size:22px;margin-top:6px;color:${spent > limit ? 'var(--red)' : 'var(--teal)'}">${money(limit - spent)}</div>
+            <div class="amount" style="font-size:22px;margin-top:6px;color:${spent > limit ? 'var(--red)' : 'var(--teal)'}">${formatEuro(limit - spent)}</div>
             <div class="progress" style="margin-top:8px"><span style="width:${Math.min(100, spent / (limit || 1) * 100)}%"></span></div>
           </div>
         </div>
@@ -2094,7 +2519,7 @@
             ${items.length ? items.slice().reverse().map(x => `
               <div class="expense-row">
                 <div class="row-main"><strong>${esc(x.label)}</strong><small>${esc(x.category)} · ${formatShortDate(x.date)}</small></div>
-                <span class="amount">${money(x.amount)}</span>
+                <span class="amount">${formatEuro(x.amount)}</span>
                 <button type="button" class="btn small danger" onclick="deleteBudgetItem('${x.id}')">×</button>
               </div>
             `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
@@ -2193,7 +2618,7 @@
                   <strong>${esc(tr.from)} → ${esc(tr.to)}</strong>
                   <small>${esc(tr.from)} doit rembourser ${esc(tr.to)}</small>
                 </div>
-                <span class="amount" style="color:var(--teal)">${money(tr.amount)}</span>
+                <span class="amount" style="color:var(--teal)">${formatEuro(tr.amount)}</span>
               </div>
             `).join('') : '<div class="empty">Tous les comptes sont à l’équilibre !</div>'}
           </section>
@@ -2209,7 +2634,7 @@
                   <strong>${esc(ex.label)}</strong>
                   <small>Payé par ${esc(ex.payer)} · Partagé (${(ex.split || trip.participants).length})</small>
                 </div>
-                <span class="amount">${money(ex.amount)}</span>
+                <span class="amount">${formatEuro(ex.amount)}</span>
                 <button type="button" class="btn small danger" onclick="deleteTripExpense('${trip.id}','${ex.id}')">×</button>
               </div>
             `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
@@ -2219,15 +2644,104 @@
     }
 
     function settingsView() {
+      const st = sharedData.settings || {};
+      const listDays = Number(st.recentListDays ?? 5);
+      const artDays = Number(st.recentArtifactDays ?? 15);
+      const evDays = Number(st.eventLookaheadDays ?? 14);
+      const bdayDays = Number(st.birthdayLookaheadDays ?? 40);
+
+      const bottomTabs = getConfiguredBottomTabs();
+      const moreTabs = getConfiguredMoreTabs();
+      const unassignedTabs = ALL_MODULES.filter(m => !bottomTabs.includes(m.id) && !moreTabs.includes(m.id));
+
       return `
         <div class="page-head">
           <div>
             <div class="eyebrow">Configuration</div>
-            <h2>Paramètres & Compte</h2>
+            <h2>Paramètres & Personnalisation</h2>
+            <p class="sub">Durées d'affichage, anticipation et organisation des onglets.</p>
           </div>
         </div>
 
-        <section class="panel panel-pad" style="max-width:560px">
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>⏱️ Durées d'affichage & Anticipation</h3></div>
+            <form onsubmit="saveDisplaySettings(event)" class="form-grid">
+              <div class="field">
+                <label>Ajouts To-Do / Provisions récents (jours)</label>
+                <input id="set-list-days" type="number" min="1" max="90" value="${listDays}" required />
+              </div>
+              <div class="field">
+                <label>Ajouts Artefacts récents (jours)</label>
+                <input id="set-art-days" type="number" min="1" max="180" value="${artDays}" required />
+              </div>
+
+              <div class="field full">
+                <label>Voir les événements à l'avance : <strong id="lbl-ev-days">${evDays} jours</strong></label>
+                <input id="set-ev-days" type="range" min="1" max="90" value="${evDays}" oninput="$('#lbl-ev-days').textContent = this.value + ' jours'" />
+              </div>
+
+              <div class="field full">
+                <label>Voir les anniversaires à l'avance : <strong id="lbl-bday-days">${bdayDays} jours</strong></label>
+                <input id="set-bday-days" type="range" min="1" max="180" value="${bdayDays}" oninput="$('#lbl-bday-days').textContent = this.value + ' jours'" />
+              </div>
+
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Enregistrer les durées</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🧭 Onglets du bas & Menu "Plus"</h3>
+              <button type="button" class="btn small" onclick="resetTabsSettings()">Réinitialiser</button>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <div class="tiny" style="margin-bottom:6px">Barre du bas (max 4 onglets + bouton Plus) :</div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px">
+                ${bottomTabs.map(id => {
+                  const mod = ALL_MODULES.find(m => m.id === id);
+                  return `
+                    <span class="tag">
+                      ${mod.ico} ${esc(mod.label)}
+                      ${bottomTabs.length > 1 ? `<button type="button" onclick="moveTabToMore('${id}')" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px" title="Déplacer vers Plus">×</button>` : ''}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <div class="tiny" style="margin-bottom:6px">Disponibles dans "Plus" :</div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px">
+                ${moreTabs.map(id => {
+                  const mod = ALL_MODULES.find(m => m.id === id);
+                  return `
+                    <span class="tag teal">
+                      ${mod.ico} ${esc(mod.label)}
+                      ${bottomTabs.length < 4 ? `<button type="button" onclick="promoteTabToBottom('${id}')" style="border:0;background:none;color:var(--gold);font-weight:700;padding:0 2px" title="Mettre dans la barre du bas">↑</button>` : ''}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${unassignedTabs.length ? `
+              <div>
+                <div class="tiny" style="margin-bottom:6px">Ajouter un onglet :</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px">
+                  ${unassignedTabs.map(mod => `
+                    <button type="button" class="btn small" onclick="addTabToMore('${mod.id}')">+ ${mod.ico} ${esc(mod.label)}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </section>
+        </div>
+
+        <section class="panel panel-pad" style="max-width:560px;margin-top:16px">
           <div class="panel-title"><h3>🔐 Session familiale Supabase</h3></div>
           <p class="sub" style="margin-bottom:14px">
             Connecté en tant que <strong>${esc(currentUserEmail || 'Membre famille')}</strong>.
@@ -2240,42 +2754,72 @@
       `;
     }
 
+    async function saveDisplaySettings(e) {
+      e.preventDefault();
+      sharedData.settings = {
+        ...sharedData.settings,
+        recentListDays: Math.max(1, Number($('#set-list-days').value) || 5),
+        recentArtifactDays: Math.max(1, Number($('#set-art-days').value) || 15),
+        eventLookaheadDays: Math.max(1, Number($('#set-ev-days').value) || 14),
+        birthdayLookaheadDays: Math.max(1, Number($('#set-bday-days').value) || 40)
+      };
+      render(false);
+      toast('Paramètres enregistrés');
+      await pushToSupabase();
+    }
+
+    async function moveTabToMore(id) {
+      const bottom = getConfiguredBottomTabs().filter(x => x !== id);
+      const more = [...getConfiguredMoreTabs()];
+      if (!more.includes(id)) more.push(id);
+      sharedData.settings.bottomTabs = bottom;
+      sharedData.settings.moreTabs = more;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function promoteTabToBottom(id) {
+      const bottom = [...getConfiguredBottomTabs()];
+      if (bottom.length >= 4 || bottom.includes(id)) return;
+      bottom.push(id);
+      const more = getConfiguredMoreTabs().filter(x => x !== id);
+      sharedData.settings.bottomTabs = bottom;
+      sharedData.settings.moreTabs = more;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function addTabToMore(id) {
+      const more = [...getConfiguredMoreTabs()];
+      if (!more.includes(id)) more.push(id);
+      sharedData.settings.moreTabs = more;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function resetTabsSettings() {
+      sharedData.settings.bottomTabs = [...DEFAULT_BOTTOM_TABS];
+      sharedData.settings.moreTabs = [...DEFAULT_MORE_TABS];
+      render(false);
+      toast('Onglets réinitialisés');
+      await pushToSupabase();
+    }
+
     // =========================================================================
     // MODALES FLOTTANTES
     // =========================================================================
-    function openModal(title, html) {
-      $('#modal').innerHTML = `
-        <div class="modal-head">
-          <h3>${title}</h3>
-          <button type="button" class="close" onclick="closeModal()">×</button>
-        </div>
-        ${html}
-      `;
-      $('#backdrop').classList.add('show');
-    }
-
-    function closeModal() {
-      $('#backdrop').classList.remove('show');
-    }
-
     function openMoreModal() {
-      const items = [
-        { route: 'birthdays', ico: '🎂', title: 'Anniversaires', desc: 'Ordre chronologique & suppression' },
-        { route: 'events', ico: '🗓️', title: 'Événements', desc: 'Liste chronologique' },
-        { route: 'profiles', ico: '🧑‍🚀', title: 'Profils', desc: 'Avatars, couleurs & suppression' },
-        { route: 'budget', ico: '◈', title: 'Budget familial', desc: 'Réserve et dépenses' },
-        { route: 'trips', ico: '🛸', title: 'Expédition entre potes', desc: 'Tricount & remboursements' },
-        { route: 'settings', ico: '⚙️', title: 'Paramètres', desc: 'Compte famille & synchronisation' }
-      ];
+      const ids = getConfiguredMoreTabs();
+      const items = ids.map(id => ALL_MODULES.find(m => m.id === id)).filter(Boolean);
 
       openModal('✨ Plus', `
         <div class="more-grid">
           ${items.map(it => `
-            <button type="button" class="more-tile" onclick="closeModal(); go('${it.route}');">
+            <button type="button" class="more-tile" onclick="closeModal(true); go('${it.id}');">
               <span class="more-tile-ico">${it.ico}</span>
               <div>
-                <strong>${it.title}</strong>
-                <small>${it.desc}</small>
+                <strong>${esc(it.fullLabel)}</strong>
+                <small>${esc(it.desc)}</small>
               </div>
             </button>
           `).join('')}
@@ -2287,13 +2831,13 @@
       openModal('🧑‍🚀 Qui prend la parole ?', `
         <div style="display:grid;gap:8px">
           ${sharedData.members.map(m => `
-            <button type="button" class="profile-pill" onclick="switchActiveUser('${m.id}'); closeModal();">
+            <button type="button" class="profile-pill" onclick="switchActiveUser('${m.id}'); closeModal(true);">
               <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
               <span><b style="color:${m.color}">${esc(m.name)}</b></span>
               ${m.id === activeUserId ? '<span class="tag" style="margin-left:auto">Actif</span>' : ''}
             </button>
           `).join('')}
-          <button type="button" class="btn" style="margin-top:6px" onclick="closeModal(); go('profiles');">
+          <button type="button" class="btn" style="margin-top:6px" onclick="closeModal(true); go('profiles');">
             ⚙️ Gérer les profils
           </button>
         </div>
@@ -2303,7 +2847,6 @@
     function openEditEventModal(eventId) {
       const ev = sharedData.events.find(e => e.id === eventId);
       if (!ev) return;
-      editingEventMembers = [...normalizeEventMembers(ev)];
       const curColor = getEventColor(ev);
       const curRec = ev.recurrence || 'none';
 
@@ -2326,7 +2869,7 @@
             <input id="ed-ev-color" type="color" value="${curColor}" style="width:100%;height:38px;padding:2px" />
           </div>
           <div class="field full" style="display:flex;justify-content:space-between;margin-top:8px">
-            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}'); closeModal();">Supprimer</button>
+            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}'); closeModal(true);">Supprimer</button>
             <button type="submit" class="btn primary">Enregistrer</button>
           </div>
         </form>
@@ -2364,7 +2907,7 @@
         recurrence: $('#ed-ev-rec').value || 'none',
         color: $('#ed-ev-color').value || getEventColor(sharedData.events[idx])
       };
-      closeModal();
+      closeModal(true);
       render(false);
       toast('Événement modifié');
       await pushToSupabase();
@@ -2425,7 +2968,8 @@
       e.preventDefault();
       const title = $('#art-title').value.trim();
       const forMember = $('#art-for').value.trim();
-      const budget = $('#art-budget').value.trim();
+      const rawBudget = $('#art-budget').value.trim();
+      const budget = rawBudget === '' ? '' : Number(rawBudget);
       if (!title) return;
       sharedData.wishlist.unshift({ id: 'w_' + Date.now(), title, forMember, budget, done: false, createdAt: Date.now() });
       render(false);
@@ -2511,7 +3055,7 @@
 
     function editBudgetLimit() {
       openModal('Plafond mensuel (€)', `
-        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(); render(false); pushToSupabase();" class="form-grid">
+        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(true); render(false); pushToSupabase();" class="form-grid">
           <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" value="${sharedData.budget.limit}" required /></div>
           <div class="field full"><button type="submit" class="btn primary">Enregistrer</button></div>
         </form>
@@ -2537,7 +3081,7 @@
       const id = 't_' + Date.now();
       sharedData.trips.push({ id, name, participants, expenses: [] });
       activeTripId = id;
-      closeModal();
+      closeModal(true);
       render(false);
       await pushToSupabase();
     }
@@ -2603,7 +3147,7 @@
         payer: $('#tx-payer').value,
         split
       });
-      closeModal();
+      closeModal(true);
       render(false);
       await pushToSupabase();
     }
@@ -2627,8 +3171,8 @@
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    const SUPABASE_URL = 'https://wgwvwwrcjkurmulaydrl.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_o4ztwjOld51WJGoETUcJpQ_1jpypSr7';
+    const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+    const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIQUE';
     const ROOM_ID = 'famille-atrebois';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
