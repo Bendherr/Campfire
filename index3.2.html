@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b25" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <meta name="theme-color" content="#101b25">
+
+  <title>Campfire — Notre petite constellation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #101b25;
+      --panel: #172733;
+      --panel2: #1d303d;
+      --line: #304653;
+      --text: #f4ead8;
+      --muted: #9db0b5;
+      --gold: #e8b86d;
+      --orange: #f18a4b;
+      --teal: #7fc7bb;
+      --red: #e78d7e;
+      --shadow: 0 18px 55px #050b10a8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% -15%, #284453 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Écran de connexion famille (Supabase Auth) */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse at 50% 0%, #284453 0%, #0d1821 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-card {
+      width: min(400px, 100%);
+      background: linear-gradient(145deg, #1b2d39f5, #13222cf8);
+      border: 1px solid #ffffff1c;
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+    }
+    .auth-card h2 {
+      font: 700 24px 'Space Grotesk', sans-serif;
+      margin: 12px 0 4px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    aside {
+      border-right: 1px solid #ffffff14;
+      background: #0d1821e6;
+      backdrop-filter: blur(12px);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 6px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #213745, #12202b);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px #e58b4b44;
+      flex: none;
+      border: 1px solid #e8b86d55;
+      padding: 4px;
+    }
+    .brand-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .brand h1 {
+      font: 700 20px 'Space Grotesk', sans-serif;
+      letter-spacing: .02em;
+      margin: 0;
+      color: var(--text);
+    }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font: 10px 'DM Mono', monospace;
+      margin-top: 2px;
+      letter-spacing: .08em;
+    }
+
+    .nav-label {
+      font: 10px 'DM Mono', monospace;
+      color: #708890;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: 0 12px 8px;
+    }
+    .nav { display: grid; gap: 4px; }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #aab9bc;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: .18s;
+      position: relative;
+    }
+    .nav button:hover { background: #ffffff0c; color: var(--text); }
+    .nav button.active {
+      background: #e8b86d1c;
+      color: var(--gold);
+      box-shadow: inset 3px 0 var(--gold);
+    }
+    .nav .ico { width: 20px; text-align: center; font-size: 17px; }
+
+    .unread-badge {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 8px var(--orange);
+      display: inline-block;
+    }
+
+    .side-bottom { margin-top: auto; }
+    .profile-pill {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #ffffff08;
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: .18s;
+    }
+    .profile-pill:hover { border-color: var(--gold); background: #ffffff10; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #314958;
+      font-size: 18px;
+      flex: none;
+      border: 2px solid #ffffff28;
+    }
+    .profile-pill small { display: block; color: var(--muted); font-size: 11px; }
+
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: 11px 'DM Mono', monospace;
+      color: var(--teal);
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #ffffff06;
+      border: 1px solid #ffffff10;
+      width: 100%;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
+    .sync-dot.ok { background: var(--teal); }
+    .sync-dot.err { background: var(--red); animation: pulse 1.5s infinite; }
+
+    /* Conteneur principal & Carrousel mobile */
+    .viewport-shell {
+      min-width: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      will-change: transform;
+    }
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      padding: 26px clamp(16px, 3vw, 44px) 92px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-top {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0d1821eb;
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #ffffff14;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .mobile-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-pill {
+      position: relative;
+      border: 1px solid var(--line);
+      background: #ffffff0a;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: .18s;
+    }
+    .icon-pill:hover, .icon-pill.active {
+      border-color: var(--gold);
+      background: #e8b86d1f;
+      color: var(--gold);
+    }
+    .round-profile-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+      border: 2px solid var(--gold);
+      background: #1b2d39;
+      font-size: 19px;
+    }
+    .radio-dot-corner {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 8px var(--orange);
+      display: none;
+    }
+    .radio-dot-corner.show { display: block; }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font: 11px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--gold);
+    }
+    h2 {
+      font: 700 clamp(22px, 2.6vw, 32px) 'Space Grotesk', sans-serif;
+      margin: 5px 0 4px;
+      letter-spacing: -.02em;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #ffffff09;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .18s;
+    }
+    .btn:hover { background: #ffffff15; transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #edb86c, #e58b4b);
+      color: #18232a;
+      border: 0;
+      box-shadow: 0 7px 20px #df884733;
+    }
+    .btn.danger { color: var(--red); border-color: #e78d7e44; }
+    .btn.small { padding: 6px 10px; font-size: 12px; }
+
+    .panel {
+      background: linear-gradient(145deg, #1b2d39f0, #14242ff5);
+      border: 1px solid #ffffff14;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px #07101845;
+    }
+    .panel-pad { padding: 18px 20px; }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-title h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: 11px; color: var(--muted); }
+    .mono { font-family: 'DM Mono', monospace; }
+
+    /* Scène Feu de camp Outer Wilds */
+    .camp-scene {
+      position: relative;
+      min-height: 480px;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid #ffffff18;
+      background:
+        radial-gradient(ellipse at 50% 60%, #e88a3e38 0%, #7a3c1b1f 36%, transparent 62%),
+        radial-gradient(ellipse at 50% 100%, #243b47 0%, #14242f 58%, #0f1a24 100%);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .camp-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fffb 99%, transparent),
+        radial-gradient(1px 1px at 72% 12%, #fff8 99%, transparent),
+        radial-gradient(2px 2px at 89% 31%, #f2d59baa 99%, transparent),
+        radial-gradient(1px 1px at 31% 42%, #fff8 99%, transparent),
+        radial-gradient(1.5px 1.5px at 58% 22%, #7fc7bb99 99%, transparent),
+        radial-gradient(1px 1px at 7% 66%, #fff8 99%, transparent),
+        radial-gradient(1px 1px at 94% 69%, #fff8 99%, transparent);
+      pointer-events: none;
+    }
+    .scene-top {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .scene-top h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
+    .scene-top p { font-size: 12px; color: #a9bdc0; margin: 4px 0 0; }
+    .moon { font-size: 24px; filter: drop-shadow(0 0 12px #f4d9a8); }
+
+    .fire-wrap {
+      position: absolute;
+      left: 50%;
+      top: 57%;
+      transform: translate(-50%, -50%);
+      width: 175px;
+      height: 175px;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+    .fire-glow {
+      position: absolute;
+      width: 245px;
+      height: 245px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff9e4444 0%, #e85d2418 55%, transparent 75%);
+      filter: blur(18px);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .fire-svg-hero {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      filter: drop-shadow(0 0 24px #ff8c3a88);
+    }
+    .fire-svg-hero .flame-anim {
+      transform-origin: 60px 88px;
+      animation: owFlicker 2.3s ease-in-out infinite;
+    }
+
+    @keyframes owFlicker {
+      0%, 100% { transform: scale(0.97, 1.02) rotate(-1.5deg); }
+      50% { transform: scale(1.03, 0.98) rotate(1.5deg); }
+    }
+
+    .member-orbit { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .member {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      min-width: 72px;
+      padding: 4px;
+      pointer-events: auto;
+    }
+    .member .avatar {
+      width: 52px;
+      height: 52px;
+      font-size: 25px;
+      border: 2.5px solid var(--member-color, #d7a66b);
+      box-shadow: 0 0 0 5px #ffffff0a, 0 0 22px color-mix(in srgb, var(--member-color), transparent 60%);
+      transition: .2s;
+    }
+    .member:hover .avatar, .member.speaking .avatar {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 6px #ffffff18, 0 0 28px var(--member-color);
+    }
+    .member-name {
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    /* Bulles sans jamais masquer le profil */
+    .bubble {
+      position: absolute;
+      display: inline-block;
+      width: fit-content;
+      max-width: min(195px, 46vw);
+      padding: 7px 11px;
+      border-radius: 13px;
+      background: #f4ead8;
+      color: #1c2a30;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      box-shadow: 0 10px 26px #0000007a;
+      z-index: 8;
+      animation: pop .25s ease-out;
+      pointer-events: none;
+      text-align: left;
+    }
+    .bubble.arrow-bottom::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: var(--arrow-pos, 50%);
+      transform: translateX(-50%);
+      border-width: 7px 7px 0 7px;
+      border-style: solid;
+      border-color: #f4ead8 transparent transparent transparent;
+    }
+    .bubble.arrow-left::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: var(--arrow-pos, 50%);
+      transform: translateY(-50%);
+      border-width: 7px 7px 7px 0;
+      border-style: solid;
+      border-color: transparent #f4ead8 transparent transparent;
+    }
+    .bubble.arrow-right::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: var(--arrow-pos, 50%);
+      transform: translateY(-50%);
+      border-width: 7px 0 7px 7px;
+      border-style: solid;
+      border-color: transparent transparent transparent #f4ead8;
+    }
+
+    .scene-footer {
+      position: absolute;
+      bottom: 14px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .scene-footer span {
+      font: 10px 'DM Mono', monospace;
+      color: #9eb0b4;
+      letter-spacing: .07em;
+    }
+
+    @keyframes pulse { 50% { transform: scale(1.15); opacity: .7; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(5px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .event-row, .feed-row, .list-row, .gift-row, .expense-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #ffffff10;
+    }
+    .event-row:last-child, .feed-row:last-child, .list-row:last-child, .gift-row:last-child, .expense-row:last-child { border-bottom: 0; }
+
+    .colored-event-row {
+      border-radius: 12px;
+      margin-bottom: 6px;
+      border: 1px solid #ffffff14;
+      border-left: 5px solid var(--ev-color, var(--gold));
+      background: color-mix(in srgb, var(--ev-color, var(--gold)) 11%, #101b25);
+    }
+
+    .date-chip {
+      width: 46px;
+      height: 48px;
+      border-radius: 12px;
+      background: #e8b86d18;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex: none;
+      font: 10px 'DM Mono', monospace;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .date-chip b { font: 700 17px 'Space Grotesk', sans-serif; display: block; line-height: 1.1; }
+    .row-main { min-width: 0; flex: 1; }
+    .row-main strong { display: block; font-size: 13px; }
+    .row-main small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+    /* Radio en quinconce */
+    .radio-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding: 4px 2px 10px;
+    }
+    .radio-msg {
+      max-width: min(84%, 470px);
+      padding: 10px 13px;
+      border-radius: 16px;
+      border: 1px solid #ffffff16;
+      background: #101f2b;
+    }
+    .radio-msg.mine {
+      align-self: flex-end;
+      background: #e8b86d1f;
+      border-color: #e8b86d44;
+      border-bottom-right-radius: 4px;
+    }
+    .radio-msg.other {
+      align-self: flex-start;
+      background: #1b2f3d;
+      border-bottom-left-radius: 4px;
+    }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font: 10px 'DM Mono', monospace;
+      color: #9eb0b4;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .field input, .field select, .field textarea, .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0e1b24;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
+    }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 30px;
+      background: #e8b86d1a;
+      color: var(--gold);
+      font: 11px 'DM Mono', monospace;
+    }
+    .tag.teal { background: #7fc7bb1a; color: var(--teal); }
+    .tag.red { background: #e78d7e1a; color: var(--red); }
+
+    /* Pastilles tactiles larges pour personnalisation des onglets */
+    .tab-chip-btn {
+      border: 1px solid #ffffff20;
+      background: #101f2b;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      transition: .16s;
+    }
+    .tab-chip-btn.active-bar {
+      background: #e8b86d24;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .tab-chip-btn.in-more {
+      background: #7fc7bb18;
+      border-color: #7fc7bb55;
+      color: var(--teal);
+    }
+
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+    .amount { font: 600 15px 'Space Grotesk', sans-serif; color: var(--gold); }
+    .progress { height: 7px; background: #ffffff12; border-radius: 20px; overflow: hidden; }
+    .progress span { height: 100%; display: block; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 20px; }
+
+    /* Calendrier infini */
+    .cal-month-block { margin-bottom: 20px; }
+    .cal-month-title {
+      font: 700 17px 'Space Grotesk', sans-serif;
+      color: var(--gold);
+      text-transform: capitalize;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font: 10px 'DM Mono', monospace;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-cell {
+      min-height: 56px;
+      border-radius: 12px;
+      border: 1px solid #ffffff12;
+      background: #0e1b24a8;
+      color: var(--text);
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: .15s;
+    }
+    .cal-cell:hover { border-color: var(--gold); background: #182b38; }
+    .cal-cell.selected { border-color: var(--gold); background: #e8b86d22; }
+    .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--teal); }
+    .cal-cell-num { font: 600 12px 'DM Mono', monospace; }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+    .cal-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* Modale flottante */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #050b10c9;
+      backdrop-filter: blur(7px);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #192b37;
+      border: 1px solid #ffffff24;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: pop .2s ease-out;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font: 600 18px 'Space Grotesk', sans-serif; margin: 0; color: var(--gold); }
+    .close {
+      border: 0;
+      background: #ffffff12;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; user-select: none; }
+    .more-tile {
+      border: 1px solid #ffffff16;
+      background: #111f29;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: .18s;
+      touch-action: manipulation;
+    }
+    .more-tile:hover { border-color: var(--gold); background: #182b38; transform: translateY(-1px); }
+    .more-tile.reordering {
+      border-color: var(--orange);
+      background: #243744;
+      box-shadow: 0 0 0 2px #f18a4b55;
+      transform: scale(1.03);
+    }
+    .more-tile-ico { font-size: 22px; line-height: 1; }
+    .more-tile strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .more-tile small { display: block; font-size: 11px; color: var(--muted); }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #0d1821f2;
+      backdrop-filter: blur(15px);
+      border-top: 1px solid #ffffff18;
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .mobile-nav button {
+      border: 0;
+      background: none;
+      color: #91a5aa;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 2px;
+    }
+    .mobile-nav button.active { color: var(--gold); }
+    .mobile-nav i { font-style: normal; font-size: 19px; line-height: 1.1; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      right: 18px;
+      background: #f4ead8;
+      color: #1c2a30;
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 60;
+      font-size: 13px;
+      font-weight: 600;
+      animation: pop .2s;
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      aside { display: none; }
+      .mobile-top { display: flex; }
+      .mobile-nav { display: grid; }
+      .carousel-slide { padding: 16px 14px 92px; }
+      .home-grid { grid-template-columns: 1fr; }
+      .camp-scene { min-height: 440px; }
+    }
+
+    @media (max-width: 560px) {
+      .camp-scene { min-height: 410px; border-radius: 20px; }
+      .scene-top { top: 14px; left: 15px; right: 15px; }
+      .fire-wrap { transform: translate(-50%, -50%) scale(.88); }
+      .member .avatar { width: 44px; height: 44px; font-size: 21px; }
+      .member-name { font-size: 11px; }
+      .bubble { max-width: min(175px, 44vw); font-size: 11px; padding: 6px 9px; }
+      .grid2, .grid3, .form-grid, .more-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .cal-cell { min-height: 48px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Écran de connexion réservé à la famille -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="brand" style="padding:0">
+        <div class="brand-mark" id="authBrandLogo"></div>
+        <div>
+          <h1>Campfire</h1>
+          <small>Accès privé famille</small>
+        </div>
+      </div>
+      <h2>Rejoindre le feu</h2>
+      <p class="sub" style="margin-bottom:16px">Connectez-vous avec votre compte familial Supabase.</p>
+      <form id="login-form" class="form-grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label>Adresse e-mail</label>
+          <input id="auth-email" type="email" required placeholder="famille@exemple.fr" />
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <input id="auth-password" type="password" required placeholder="••••••••" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="btn primary" style="width:100%;margin-top:4px">
+          Se connecter
+        </button>
+        <p id="auth-error" style="color:var(--red);font-size:12px;margin:4px 0 0"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- En-tête Mobile -->
+  <header class="mobile-top">
+    <button type="button" class="brand" onclick="go('camp')" style="padding:0">
+      <div class="brand-mark" id="mobileBrandLogo" style="width:36px;height:36px;border-radius:11px;padding:3px"></div>
+      <div>
+        <h1 style="font-size:17px">Campfire</h1>
+        <small id="mobileHeaderDate"></small>
+      </div>
+    </button>
+
+    <div class="mobile-top-actions">
+      <button type="button" id="mobileRadioBtn" class="icon-pill" onclick="openRadioModal()" title="Radio de l'équipage">
+        <span>📻</span>
+        <span>Radio</span>
+        <span id="mobileRadioDot" class="radio-dot-corner"></span>
+      </button>
+
+      <button type="button" id="mobileRoundProfileBtn" class="icon-pill round-profile-btn" onclick="openProfilePicker()" title="Changer de profil">
+        <span id="mobileAvatar">🧑‍🚀</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Barre latérale Desktop -->
+    <aside>
+      <button type="button" class="brand" onclick="go('camp')">
+        <div class="brand-mark" id="sideBrandLogo"></div>
+        <div>
+          <h1>Campfire</h1>
+          <small id="sideHeaderDate"></small>
+        </div>
+      </button>
+
+      <div>
+        <div class="nav-label">Exploration</div>
+        <nav class="nav" id="sideNav"></nav>
+      </div>
+
+      <div class="side-bottom">
+        <button type="button" class="profile-pill" onclick="openProfilePicker()">
+          <span class="avatar" id="sideAvatar">🧑‍🚀</span>
+          <span>
+            <b id="sideName">Ben</b>
+            <small>Changer de voyageur</small>
+          </span>
+          <span style="margin-left:auto;color:var(--muted)">⌄</span>
+        </button>
+
+        <button type="button" class="sync-pill" onclick="pullFromSupabase(true)">
+          <span id="sideSyncDot" class="sync-dot"></span>
+          <span id="sideSyncText">SYNCHRO SUPABASE</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal avec carrousel horizontal fluide -->
+    <div class="viewport-shell" id="viewportShell">
+      <div class="carousel-track" id="carouselTrack"></div>
+    </div>
+  </div>
+
+  <!-- Barre inférieure Mobile -->
+  <nav class="mobile-nav" id="mobileNav"></nav>
+
+  <!-- Modale flottante universelle -->
+  <div class="modal-backdrop" id="backdrop" onclick="if(event.target===this)closeModal(true)">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <div id="toastRoot"></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const DEVICE_PROFILE_KEY = 'campfire_selected_profile_only_v1';
+    const DEVICE_LAST_READ_MSG_KEY = 'campfire_last_read_msg_count_v1';
+
+    // Emblème & Feu de camp Outer Wilds (logo haut gauche + feu principal)
+    const CAMPFIRE_SVG = `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="owHearthGlow" cx="50%" cy="56%" r="52%">
+            <stop offset="0%" stop-color="#ffca6e" stop-opacity="0.72"/>
+            <stop offset="60%" stop-color="#e87b35" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#e87b35" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="owOuterFlame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3bd"/>
+            <stop offset="48%" stop-color="#ffa745"/>
+            <stop offset="100%" stop-color="#d85222"/>
+          </linearGradient>
+          <linearGradient id="owCoreFlame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#ffd06b"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="52" fill="url(#owHearthGlow)"/>
+        <g class="flame-anim">
+          <path d="M60 15 C74 34, 86 48, 84 68 C82 81, 72 88, 60 88 C48 88, 38 81, 36 68 C34 48, 46 34, 60 15 Z" fill="url(#owOuterFlame)"/>
+          <path d="M60 36 C68 48, 74 57, 73 69 C72 77, 66 82, 60 82 C54 82, 48 77, 47 69 C46 57, 52 48, 60 36 Z" fill="url(#owCoreFlame)"/>
+        </g>
+        <g stroke="#2c1710" stroke-width="2.4" stroke-linecap="round">
+          <rect x="23" y="83" width="74" height="11" rx="5.5" transform="rotate(13 60 88)" fill="#6d3e24"/>
+          <rect x="23" y="83" width="74" height="11" rx="5.5" transform="rotate(-13 60 88)" fill="#88502e"/>
+        </g>
+        <circle cx="60" cy="88" r="5" fill="#ffbe5c"/>
+      </svg>
+    `;
+
+    ['authBrandLogo', 'mobileBrandLogo', 'sideBrandLogo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = CAMPFIRE_SVG;
+    });
+
+    const AVATAR_PRESETS = ['🧑‍🚀', '🧭', '🔭', '🪐', '🔥', '🚀', '🦊', '🌲', '🛠️', '🏍️', '🎸', '☕', '🌟', '🦉'];
+    const COLOR_PRESETS = ['#e9a86c', '#78b9b1', '#f18a4b', '#b8a0d8', '#7fc7bb', '#e78d7e', '#e8b86d'];
+
+    const ALL_MODULES = [
+      { id: 'camp', ico: '🔥', label: 'Camp', fullLabel: 'Le feu de camp', desc: 'Feu de camp & résumés' },
+      { id: 'calendar', ico: '🪐', label: 'Calendrier', fullLabel: 'Calendrier', desc: 'Agenda, fêtes & jours fériés' },
+      { id: 'quests', ico: '🧭', label: 'Quêtes', fullLabel: 'Quêtes', desc: 'To-Do liste et missions' },
+      { id: 'provisions', ico: '🧺', label: 'Provisions', fullLabel: 'Provisions', desc: 'Liste de courses partagée' },
+      { id: 'artifacts', ico: '🔮', label: 'Artefacts', fullLabel: 'Artefacts', desc: 'Souhaits et idées cadeaux' },
+      { id: 'birthdays', ico: '🎂', label: 'Anniv.', fullLabel: 'Anniversaires', desc: 'Dates importantes' },
+      { id: 'events', ico: '🗓️', label: 'Événements', fullLabel: 'Événements', desc: 'Ajouter ou gérer des rendez-vous' },
+      { id: 'profiles', ico: '🧑‍🚀', label: 'Profils', fullLabel: 'Profils', desc: 'Avatars et membres' },
+      { id: 'budget', ico: '◈', label: 'Budget', fullLabel: 'Budget familial', desc: 'Réserve et dépenses' },
+      { id: 'trips', ico: '🛸', label: 'Expéditions', fullLabel: 'Expédition entre potes', desc: 'Tricount & remboursements' },
+      { id: 'settings', ico: '⚙️', label: 'Réglages', fullLabel: 'Paramètres', desc: 'Durées, onglets & compte' }
+    ];
+
+    const DEFAULT_BOTTOM_TABS = ['camp', 'calendar', 'quests', 'provisions'];
+    const DEFAULT_MORE_TABS = ['artifacts', 'birthdays', 'events', 'profiles', 'budget', 'trips', 'settings'];
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const plusDaysStr = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const formatEuro = (val) => {
+      if (val === undefined || val === null || val === '') return '';
+      const cleaned = String(val).replace(/€/g, '').replace(',', '.').trim();
+      const num = Number(cleaned);
+      if (!Number.isNaN(num) && cleaned !== '') {
+        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(num);
+      }
+      return String(val).includes('€') ? String(val) : `${val} €`;
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const formatShortDate = (s) => {
+      if (!s) return '';
+      const [, m, d] = s.split('-');
+      return `${d}/${m}`;
+    };
+
+    const formatFrenchLongDay = (s) => {
+      if (!s) return '';
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+
+    const formatFullDate = (s) => {
+      if (!s) return '';
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    function daysUntilBirthday(dateStr) {
+      if (!dateStr) return 999;
+      const [, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), m - 1, d);
+      if (next < base) next.setFullYear(next.getFullYear() + 1);
+      return Math.round((next - base) / 86400000);
+    }
+
+    function nextBirthdayOccurrenceDate(dateStr) {
+      const [, m, d] = dateStr.split('-').map(Number);
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), m - 1, d);
+      if (next < base) next.setFullYear(next.getFullYear() + 1);
+      return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+    }
+
+    function daysAgoFromMs(ms) {
+      if (!ms) return 0;
+      const diff = Date.now() - Number(ms);
+      return Math.max(0, Math.floor(diff / 86400000));
+    }
+
+    function getEasterDate(year) {
+      const f = Math.floor;
+      const a = year % 19;
+      const b = f(year / 100);
+      const c = year % 100;
+      const d = f(b / 4);
+      const e = b % 4;
+      const g = f((8 * b + 13) / 25);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = f(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = f((a + 11 * h + 22 * l) / 451);
+      const month = f((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function toIsoDate(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getFrenchHolidaysAndFeasts(year) {
+      const easter = getEasterDate(year);
+      const easterMon = new Date(easter); easterMon.setDate(easter.getDate() + 1);
+      const ascension = new Date(easter); ascension.setDate(easter.getDate() + 39);
+      const pentecostMon = new Date(easter); pentecostMon.setDate(easter.getDate() + 50);
+
+      const items = [
+        { date: `${year}-01-01`, title: 'Jour de l’an', kind: 'Férié' },
+        { date: `${year}-01-06`, title: 'Épiphanie', kind: 'Fête' },
+        { date: `${year}-02-02`, title: 'Chandeleur', kind: 'Fête' },
+        { date: `${year}-02-14`, title: 'Saint-Valentin', kind: 'Fête' },
+        { date: toIsoDate(easterMon), title: 'Lundi de Pâques', kind: 'Férié' },
+        { date: `${year}-05-01`, title: 'Fête du Travail', kind: 'Férié' },
+        { date: `${year}-05-08`, title: 'Victoire 1945', kind: 'Férié' },
+        { date: toIsoDate(ascension), title: 'Ascension', kind: 'Férié' },
+        { date: toIsoDate(pentecostMon), title: 'Lundi de Pentecôte', kind: 'Férié' },
+        { date: `${year}-06-21`, title: 'Fête de la Musique', kind: 'Fête' },
+        { date: `${year}-07-14`, title: 'Fête nationale', kind: 'Férié' },
+        { date: `${year}-08-15`, title: 'Assomption', kind: 'Férié' },
+        { date: `${year}-10-31`, title: 'Halloween', kind: 'Fête' },
+        { date: `${year}-11-01`, title: 'Toussaint', kind: 'Férié' },
+        { date: `${year}-11-11`, title: 'Armistice 1918', kind: 'Férié' },
+        { date: `${year}-12-25`, title: 'Noël', kind: 'Férié' },
+        { date: `${year}-12-31`, title: 'Réveillon de la Saint-Sylvestre', kind: 'Fête' }
+      ];
+
+      return items.map((it, idx) => ({
+        id: `fr_${year}_${idx}`,
+        sourceId: `fr_${year}_${idx}`,
+        title: `${it.title} (${it.kind})`,
+        date: it.date,
+        time: 'Journée',
+        memberIds: [sharedData.members[0]?.id || 'm1'],
+        color: it.kind === 'Férié' ? '#7fc7bb' : '#e8b86d',
+        isHolidayOrFeast: true,
+        recurrence: 'none'
+      }));
+    }
+
+    const INITIAL_DATA = () => ({
+      members: [
+        { id: 'm1', name: 'Ben', avatar: '🧑‍🚀', color: '#e9a86c', birthday: '1990-03-18' },
+        { id: 'm2', name: 'Compagne', avatar: '🧭', color: '#78b9b1', birthday: '1991-09-22' },
+        { id: 'm3', name: 'Izia', avatar: '🦊', color: '#f18a4b', birthday: '2022-05-14' }
+      ],
+      events: [
+        { id: 'e1', title: 'Sortie vélo au parc', date: plusDaysStr(0), time: '16:30', memberIds: ['m1', 'm3'], color: '#e9a86c', recurrence: 'none' },
+        { id: 'e2', title: 'dentiste', date: plusDaysStr(2), time: '10:00', memberIds: ['m1'], color: '#78b9b1', recurrence: 'none' }
+      ],
+      birthdays: [
+        { id: 'b_chloe', name: 'Chloé', date: '1995-11-18' }
+      ],
+      groceries: [
+        { id: 'g1', text: 'Lait demi-écrémé', done: false, createdAt: Date.now() },
+        { id: 'g2', text: 'Œufs frais', done: false, createdAt: Date.now() }
+      ],
+      todos: [
+        { id: 'td1', text: 'Vérifier les freins du vélo', done: false, createdAt: Date.now() }
+      ],
+      wishlist: [
+        { id: 'w1', title: 'Longue-vue d’observation', forMember: 'Ben', budget: 65, done: false, createdAt: Date.now() },
+        { id: 'w2', title: 'Jeu de société coopératif', forMember: 'Izia', budget: 30, done: false, createdAt: Date.now() }
+      ],
+      messages: [
+        { id: 'msg1', memberId: 'm1', text: 'On se retrouve autour du feu ce soir ?', time: '19:15' }
+      ],
+      budget: {
+        limit: 1800,
+        items: [
+          { id: 'bu1', label: 'Ravitaillement semaine', category: 'Quotidien', amount: 145, date: todayStr() },
+          { id: 'bu2', label: 'Énergie du campement', category: 'Maison', amount: 95, date: todayStr() }
+        ]
+      },
+      trips: [
+        {
+          id: 't1',
+          name: 'Week-end entre potes',
+          participants: ['Ben', 'Compagne', 'Alex', 'Camille'],
+          expenses: [
+            { id: 'x1', label: 'Gîte & bois de chauffage', payer: 'Ben', amount: 180, split: ['Ben', 'Compagne', 'Alex', 'Camille'] },
+            { id: 'x2', label: 'Courses barbecue', payer: 'Alex', amount: 72, split: ['Ben', 'Compagne', 'Alex', 'Camille'] }
+          ]
+        }
+      ],
+      settings: {
+        recentListDays: 5,
+        recentArtifactDays: 15,
+        eventLookaheadDays: 14,
+        birthdayLookaheadDays: 40,
+        bottomTabs: [...DEFAULT_BOTTOM_TABS],
+        moreTabs: [...DEFAULT_MORE_TABS]
+      }
+    });
+
+    window.INITIAL_DATA = INITIAL_DATA;
+
+    function normalizeData(raw) {
+      const base = INITIAL_DATA();
+      return {
+        ...base,
+        ...(raw || {}),
+        todos: Array.isArray(raw?.todos) ? raw.todos : base.todos,
+        groceries: Array.isArray(raw?.groceries) ? raw.groceries : base.groceries,
+        settings: {
+          ...base.settings,
+          ...(raw?.settings || {}),
+          bottomTabs: Array.isArray(raw?.settings?.bottomTabs) && raw.settings.bottomTabs.length
+            ? raw.settings.bottomTabs.filter(id => id !== 'radio')
+            : [...DEFAULT_BOTTOM_TABS],
+          moreTabs: Array.isArray(raw?.settings?.moreTabs)
+            ? raw.settings.moreTabs.filter(id => id !== 'radio')
+            : [...DEFAULT_MORE_TABS]
+        }
+      };
+    }
+
+    let sharedData = INITIAL_DATA();
+    let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
+    let lastReadMsgCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);
+
+    let route = 'camp';
+    let radioModalOpen = false;
+    let selectedDate = todayStr();
+    let calendarMonthsLoaded = 4;
+    let selectedCalendarMember = 'all';
+    let selectedArtifactPerson = 'all';
+    let activeTripId = 't1';
+    let currentUserEmail = '';
+
+    let bubbleTimer = null;
+    let bubbleIndex = 0;
+
+    // Gestion du bouton Retour téléphone pour fermer modale / radio volante
+    let modalPushedHistory = false;
+    function openModal(title, html, isRadio = false) {
+      radioModalOpen = isRadio;
+      if (isRadio) {
+        lastReadMsgCount = (sharedData.messages || []).length;
+        localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+        updateRadioBadge();
+      }
+      $('#modal').innerHTML = `
+        <div class="modal-head">
+          <h3>${title}</h3>
+          <button type="button" class="close" onclick="closeModal(true)">×</button>
+        </div>
+        ${html}
+      `;
+      $('#backdrop').classList.add('show');
+      if (!modalPushedHistory) {
+        history.pushState({ campfireModal: true }, '');
+        modalPushedHistory = true;
+      }
+    }
+
+    function closeModal(fromUserClick = false) {
+      const wasOpen = $('#backdrop').classList.contains('show');
+      $('#backdrop').classList.remove('show');
+      radioModalOpen = false;
+      updateRadioBadge();
+      if (wasOpen && modalPushedHistory) {
+        modalPushedHistory = false;
+        if (fromUserClick) {
+          history.back();
+        }
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if ($('#backdrop').classList.contains('show')) {
+        modalPushedHistory = false;
+        $('#backdrop').classList.remove('show');
+        radioModalOpen = false;
+        updateRadioBadge();
+      }
+    });
+
+    async function pushToSupabase() {
+      if (typeof window._supabasePush === 'function') {
+        await window._supabasePush(sharedData);
+      }
+    }
+
+    async function pullFromSupabase(manual = false) {
+      if (typeof window._supabasePull === 'function') {
+        await window._supabasePull(manual);
+      }
+    }
+
+    async function signOutSupabase() {
+      if (typeof window._supabaseSignOut === 'function') {
+        await window._supabaseSignOut();
+      }
+    }
+
+    window.onRemoteCampfireUpdate = (payload) => {
+      if (!payload) return;
+      sharedData = normalizeData(payload);
+      syncIdentityUI();
+      render(false);
+      if (radioModalOpen) {
+        openRadioModal(true);
+      }
+    };
+
+    window.setSupabaseSyncStatus = (ok, label = '') => {
+      const dot = $('#sideSyncDot');
+      const txt = $('#sideSyncText');
+      if (dot) dot.className = 'sync-dot ' + (ok ? 'ok' : 'err');
+      if (txt) txt.textContent = label || (ok ? 'SYNCHRO SUPABASE OK' : 'SUPABASE HORS-LIGNE');
+    };
+
+    function normalizeEventMembers(ev) {
+      if (Array.isArray(ev.memberIds) && ev.memberIds.length) return ev.memberIds;
+      if (ev.memberId) return [ev.memberId];
+      return [sharedData.members[0]?.id || 'm1'];
+    }
+
+    function getEventColor(ev) {
+      if (ev.color) return ev.color;
+      const firstId = normalizeEventMembers(ev)[0];
+      return getMember(firstId).color || '#e9a86c';
+    }
+
+    function getMember(id) {
+      return sharedData.members.find(m => m.id === id) || sharedData.members[0] || { id: 'm1', name: 'Explorateur', avatar: '🧑‍🚀', color: '#e9a86c' };
+    }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      $('#toastRoot').appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function expandEventOccurrences(ev, horizonEndDate) {
+      const rec = ev.recurrence || 'none';
+      if (rec === 'none') {
+        return [{ ...ev, occurrenceDate: ev.date, sourceId: ev.id }];
+      }
+
+      const out = [];
+      const [sy, sm, sd] = ev.date.split('-').map(Number);
+      let cur = new Date(sy, sm - 1, sd);
+      const [ey, em, ed] = horizonEndDate.split('-').map(Number);
+      const limit = new Date(ey, em - 1, ed);
+      let count = 0;
+
+      while (cur <= limit && count < 120) {
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        out.push({ ...ev, occurrenceDate: iso, sourceId: ev.id });
+        count++;
+        if (rec === 'weekly') cur.setDate(cur.getDate() + 7);
+        else if (rec === 'monthly') cur.setMonth(cur.getMonth() + 1);
+        else if (rec === 'yearly') cur.setFullYear(cur.getFullYear() + 1);
+        else break;
+      }
+      return out;
+    }
+
+    function getAllUnifiedEvents(horizonEndDate = null, includeHolidays = true) {
+      const horizon = horizonEndDate || (() => {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() + 2);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      })();
+
+      const list = [];
+      (sharedData.events || []).forEach(ev => {
+        const base = { ...ev, memberIds: normalizeEventMembers(ev), color: getEventColor(ev), isBirthday: false, isHolidayOrFeast: false };
+        expandEventOccurrences(base, horizon).forEach(occ => {
+          list.push({ ...occ, date: occ.occurrenceDate });
+        });
+      });
+
+      const nowY = new Date().getFullYear();
+      const years = [nowY, nowY + 1, nowY + 2];
+
+      if (includeHolidays) {
+        years.forEach(yr => {
+          getFrenchHolidaysAndFeasts(yr).forEach(h => list.push(h));
+        });
+      }
+
+      (sharedData.members || []).forEach(m => {
+        if (!m.birthday) return;
+        const parts = m.birthday.split('-');
+        if (parts.length !== 3) return;
+        years.forEach(yr => {
+          list.push({
+            id: `mbday_${m.id}_${yr}`,
+            sourceId: `mbday_${m.id}`,
+            title: `Anniversaire de ${m.name}`,
+            personName: m.name,
+            date: `${yr}-${parts[1]}-${parts[2]}`,
+            time: '09:00',
+            memberIds: [m.id],
+            color: m.color || '#7fc7bb',
+            isBirthday: true,
+            recurrence: 'none'
+          });
+        });
+      });
+
+      (sharedData.birthdays || []).forEach(b => {
+        if (!b.date) return;
+        const parts = b.date.split('-');
+        if (parts.length !== 3) return;
+        years.forEach(yr => {
+          list.push({
+            id: `ebday_${b.id}_${yr}`,
+            sourceId: `ebday_${b.id}`,
+            title: `Anniversaire de ${b.name}`,
+            personName: b.name,
+            date: `${yr}-${parts[1]}-${parts[2]}`,
+            time: '09:00',
+            memberIds: [sharedData.members[0]?.id || 'm1'],
+            color: '#7fc7bb',
+            isBirthday: true,
+            recurrence: 'none'
+          });
+        });
+      });
+
+      return list;
+    }
+
+    function updateRadioBadge() {
+      const totalMsgs = (sharedData.messages || []).length;
+      if (radioModalOpen) {
+        lastReadMsgCount = totalMsgs;
+        localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+      }
+      const hasUnread = !radioModalOpen && totalMsgs > lastReadMsgCount;
+      const mDot = $('#mobileRadioDot');
+      const dDot = $('#desktopRadioDot');
+      if (mDot) mDot.classList.toggle('show', hasUnread);
+      if (dDot) dDot.style.display = hasUnread ? 'inline-block' : 'none';
+    }
+
+    function syncIdentityUI() {
+      if (!sharedData.members.some(m => m.id === activeUserId)) {
+        activeUserId = sharedData.members[0]?.id || 'm1';
+        localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
+      }
+      const me = getMember(activeUserId);
+      $('#sideAvatar').textContent = me.avatar;
+      $('#sideName').textContent = me.name;
+      $('#mobileAvatar').textContent = me.avatar;
+      const roundBtn = $('#mobileRoundProfileBtn');
+      if (roundBtn) roundBtn.style.borderColor = me.color;
+      updateRadioBadge();
+    }
+
+    function getConfiguredBottomTabs() {
+      const raw = sharedData.settings?.bottomTabs || DEFAULT_BOTTOM_TABS;
+      return raw.filter(id => ALL_MODULES.some(m => m.id === id)).slice(0, 4);
+    }
+
+    function getConfiguredMoreTabs() {
+      const bottom = new Set(getConfiguredBottomTabs());
+      const raw = sharedData.settings?.moreTabs || DEFAULT_MORE_TABS;
+      const ordered = raw.filter(id => ALL_MODULES.some(m => m.id === id) && !bottom.has(id));
+      ALL_MODULES.forEach(m => {
+        if (!bottom.has(m.id) && !ordered.includes(m.id)) ordered.push(m.id);
+      });
+      return ordered;
+    }
+
+    function renderNavigation() {
+      $('#sideNav').innerHTML = [
+        ...ALL_MODULES.map(mod => `
+          <button type="button" class="${route === mod.id ? 'active' : ''}" onclick="go('${mod.id}')">
+            <span class="ico">${mod.ico}</span>
+            <span>${esc(mod.fullLabel)}</span>
+          </button>
+        `),
+        `<button type="button" class="${radioModalOpen ? 'active' : ''}" onclick="openRadioModal()">
+          <span class="ico">📻</span>
+          <span>Radio</span>
+          <span id="desktopRadioDot" class="unread-badge" style="display:none;margin-left:auto"></span>
+        </button>`
+      ].join('');
+
+      const bottomIds = getConfiguredBottomTabs();
+      const mNav = $('#mobileNav');
+      mNav.style.gridTemplateColumns = `repeat(${bottomIds.length + 1}, 1fr)`;
+      mNav.innerHTML = [
+        ...bottomIds.map(id => {
+          const mod = ALL_MODULES.find(m => m.id === id);
+          return `<button type="button" data-nav="${mod.id}" class="${route === mod.id ? 'active' : ''}" onclick="go('${mod.id}')"><i>${mod.ico}</i><span>${esc(mod.label)}</span></button>`;
+        }),
+        `<button type="button" data-nav="more" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>`
+      ].join('');
+
+      const radioBtn = $('#mobileRadioBtn');
+      if (radioBtn) radioBtn.classList.toggle('active', radioModalOpen);
+      updateRadioBadge();
+    }
+
+    function getViewHtmlByRoute(r) {
+      const viewMap = {
+        camp: campView,
+        calendar: calendarView,
+        quests: questsView,
+        provisions: provisionsView,
+        artifacts: artifactsView,
+        birthdays: birthdaysView,
+        events: eventsView,
+        profiles: profilesView,
+        budget: budgetView,
+        trips: tripsView,
+        settings: settingsView
+      };
+      return (viewMap[r] || campView)();
+    }
+
+    function go(nextRoute) {
+      route = nextRoute;
+      if (nextRoute === 'calendar') calendarMonthsLoaded = 4;
+      render(true, true);
+    }
+
+    function render(scrollToTop = false, animateCarousel = false) {
+      syncIdentityUI();
+      renderNavigation();
+
+      const track = $('#carouselTrack');
+      const bottomTabs = getConfiguredBottomTabs();
+      const activeIdx = bottomTabs.indexOf(route);
+
+      if (activeIdx !== -1) {
+        track.innerHTML = bottomTabs.map(tabId => `
+          <section class="carousel-slide" data-slide="${tabId}">
+            ${getViewHtmlByRoute(tabId)}
+          </section>
+        `).join('');
+
+        track.style.transition = animateCarousel ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
+      } else {
+        track.innerHTML = `
+          <section class="carousel-slide" data-slide="${route}">
+            ${getViewHtmlByRoute(route)}
+          </section>
+        `;
+        track.style.transition = 'none';
+        track.style.transform = 'translate3d(0, 0, 0)';
+      }
+
+      if (route === 'camp') {
+        startCampBubbles();
+      } else {
+        stopCampBubbles();
+      }
+
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Carrousel swipe 1:1 au doigt
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragCurrentX = 0;
+    let isDraggingCarousel = false;
+    let isScrollLocked = false;
+
+    const shell = $('#viewportShell');
+    shell.addEventListener('touchstart', (e) => {
+      if ($('#backdrop')?.classList.contains('show')) return;
+      if (e.target.closest('input, textarea, select, [type="range"]')) return;
+      const bottomTabs = getConfiguredBottomTabs();
+      if (!bottomTabs.includes(route)) return;
+
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      dragCurrentX = dragStartX;
+      isDraggingCarousel = false;
+      isScrollLocked = false;
+    }, { passive: true });
+
+    shell.addEventListener('touchmove', (e) => {
+      if ($('#backdrop')?.classList.contains('show') || isScrollLocked) return;
+      const bottomTabs = getConfiguredBottomTabs();
+      const activeIdx = bottomTabs.indexOf(route);
+      if (activeIdx === -1) return;
+
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
+
+      if (!isDraggingCarousel) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+          isScrollLocked = true;
+          return;
+        }
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          isDraggingCarousel = true;
+        }
+      }
+
+      if (isDraggingCarousel) {
+        dragCurrentX = x;
+        const track = $('#carouselTrack');
+        const width = shell.offsetWidth || window.innerWidth;
+        let effectiveDx = dx;
+        if ((activeIdx === 0 && dx > 0) || (activeIdx === bottomTabs.length - 1 && dx < 0)) {
+          effectiveDx = dx * 0.28;
+        }
+        const offsetPx = -(activeIdx * width) + effectiveDx;
+        track.style.transition = 'none';
+        track.style.transform = `translate3d(${offsetPx}px, 0, 0)`;
+      }
+    }, { passive: true });
+
+    shell.addEventListener('touchend', () => {
+      if (!isDraggingCarousel) return;
+      const bottomTabs = getConfiguredBottomTabs();
+      const activeIdx = bottomTabs.indexOf(route);
+      const dx = dragCurrentX - dragStartX;
+      const width = shell.offsetWidth || window.innerWidth;
+      const threshold = Math.min(85, width * 0.22);
+
+      let nextIdx = activeIdx;
+      if (dx < -threshold && activeIdx < bottomTabs.length - 1) {
+        nextIdx = activeIdx + 1;
+      } else if (dx > threshold && activeIdx > 0) {
+        nextIdx = activeIdx - 1;
+      }
+
+      isDraggingCarousel = false;
+      const track = $('#carouselTrack');
+      track.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      track.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
+
+      if (nextIdx !== activeIdx) {
+        route = bottomTabs[nextIdx];
+        if (route === 'calendar') calendarMonthsLoaded = 4;
+        syncIdentityUI();
+        renderNavigation();
+        if (route === 'camp') startCampBubbles();
+        else stopCampBubbles();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 1. VUE CAMPEMENT (BULLES SANS MASQUER LES ICÔNES + NOUVELLES QUÊTES / DERNIERS ARTEFACTS)
+    // =========================================================================
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildCampfireQuotes() {
+      const quotes = [];
+      const today = todayStr();
+      const evHorizon = plusDaysStr(Number(sharedData.settings?.eventLookaheadDays ?? 14));
+      const bdayHorizon = Number(sharedData.settings?.birthdayLookaheadDays ?? 40);
+
+      getAllUnifiedEvents(evHorizon, false)
+        .filter(e => !e.isBirthday && e.date >= today && e.date <= evHorizon)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 4)
+        .forEach(ev => {
+          const speakerId = ev.memberIds[0] || sharedData.members[0]?.id || 'm1';
+          const whenStr = ev.date === today ? "aujourd'hui" : `le ${formatShortDate(ev.date)}`;
+          const templates = [
+            `Au fait, ${whenStr} j'ai ${ev.title}.`,
+            `Pensez-y : ${whenStr}, c'est ${ev.title} !`
+          ];
+          quotes.push({ memberId: speakerId, text: `"${pickRandom(templates)}"` });
+        });
+
+      const bdays = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
+      ].filter(b => b.days >= 0 && b.days <= bdayHorizon);
+
+      bdays.slice(0, 2).forEach(b => {
+        const speakerId = sharedData.members[0]?.id || 'm1';
+        quotes.push({
+          memberId: speakerId,
+          text: `"Hé, ${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}, c'est l'anniversaire de ${b.name} !"`
+        });
+      });
+
+      const lastThreeMsgs = (sharedData.messages || []).slice(-3);
+      lastThreeMsgs.forEach(msg => {
+        quotes.push({
+          memberId: msg.memberId,
+          text: `"${msg.text}"`
+        });
+      });
+
+      if (!quotes.length && sharedData.members.length) {
+        quotes.push({ memberId: sharedData.members[0].id, text: `"La soirée est calme, le feu tient bien chaud."` });
+      }
+
+      return quotes;
+    }
+
+    function boxesOverlap(a, b, pad = 6) {
+      return !(
+        a.right + pad < b.left ||
+        a.left - pad > b.right ||
+        a.bottom + pad < b.top ||
+        a.top - pad > b.bottom
+      );
+    }
+
+    function showCampBubble(forcedMemberId = null) {
+      const scene = $('.camp-scene');
+      if (!scene) return;
+      document.querySelectorAll('.bubble').forEach(b => b.remove());
+      document.querySelectorAll('.member').forEach(m => m.classList.remove('speaking'));
+
+      const quotes = buildCampfireQuotes();
+      if (!quotes.length) return;
+
+      const chosen = forcedMemberId
+        ? (quotes.find(q => q.memberId === forcedMemberId) || quotes[(bubbleIndex++) % quotes.length])
+        : quotes[(bubbleIndex++) % quotes.length];
+
+      const seat = $(`[data-member="${chosen.memberId}"]`);
+      if (!seat) return;
+      seat.classList.add('speaking');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = chosen.text;
+      scene.appendChild(bubble);
+
+      const sceneRect = scene.getBoundingClientRect();
+      const bRect = bubble.getBoundingClientRect();
+
+      const allSeats = [...document.querySelectorAll('.member')].map(el => {
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - sceneRect.left,
+          right: r.right - sceneRect.left,
+          top: r.top - sceneRect.top,
+          bottom: r.bottom - sceneRect.top,
+          cx: (r.left - sceneRect.left) + r.width / 2,
+          cy: (r.top - sceneRect.top) + r.height / 2
+        };
+      });
+
+      const sRect = seat.getBoundingClientRect();
+      const target = {
+        left: sRect.left - sceneRect.left,
+        right: sRect.right - sceneRect.left,
+        top: sRect.top - sceneRect.top,
+        bottom: sRect.bottom - sceneRect.top,
+        cx: (sRect.left - sceneRect.left) + sRect.width / 2,
+        cy: (sRect.top - sceneRect.top) + sRect.height / 2
+      };
+
+      const minLeft = 8;
+      const maxLeft = Math.max(minLeft, sceneRect.width - bRect.width - 8);
+      const minTop = 56;
+      const maxTop = Math.max(minTop, sceneRect.height - bRect.height - 38);
+
+      // Candidats autour de l'orateur : au-dessus, à droite, à gauche
+      const candidates = [
+        {
+          arrow: 'arrow-bottom',
+          left: Math.max(minLeft, Math.min(maxLeft, target.cx - bRect.width / 2)),
+          top: Math.max(minTop, Math.min(maxTop, target.top - bRect.height - 10))
+        },
+        {
+          arrow: 'arrow-left',
+          left: Math.max(minLeft, Math.min(maxLeft, target.right + 10)),
+          top: Math.max(minTop, Math.min(maxTop, target.cy - bRect.height / 2))
+        },
+        {
+          arrow: 'arrow-right',
+          left: Math.max(minLeft, Math.min(maxLeft, target.left - bRect.width - 10)),
+          top: Math.max(minTop, Math.min(maxTop, target.cy - bRect.height / 2))
+        }
+      ];
+
+      // Choisir la position qui évite au maximum les icônes de profil
+      let best = candidates[0];
+      let bestScore = Infinity;
+
+      for (const cand of candidates) {
+        const box = {
+          left: cand.left,
+          right: cand.left + bRect.width,
+          top: cand.top,
+          bottom: cand.top + bRect.height
+        };
+        let overlapCount = 0;
+        for (const st of allSeats) {
+          if (boxesOverlap(box, st, 6)) overlapCount++;
+        }
+        if (overlapCount < bestScore) {
+          bestScore = overlapCount;
+          best = cand;
+        }
+        if (overlapCount === 0) break;
+      }
+
+      bubble.classList.remove('arrow-bottom', 'arrow-left', 'arrow-right');
+      bubble.classList.add(best.arrow);
+      bubble.style.left = `${best.left}px`;
+      bubble.style.top = `${best.top}px`;
+
+      if (best.arrow === 'arrow-bottom') {
+        const ax = Math.max(12, Math.min(bRect.width - 12, target.cx - best.left));
+        bubble.style.setProperty('--arrow-pos', `${ax}px`);
+      } else {
+        const ay = Math.max(12, Math.min(bRect.height - 12, target.cy - best.top));
+        bubble.style.setProperty('--arrow-pos', `${ay}px`);
+      }
+    }
+
+    function onCampSceneClick(e) {
+      if (e.target.closest('button')) return;
+      showCampBubble();
+    }
+
+    function startCampBubbles() {
+      stopCampBubbles();
+      setTimeout(() => showCampBubble(), 250);
+      bubbleTimer = setInterval(() => showCampBubble(), 5000);
+    }
+
+    function stopCampBubbles() {
+      if (bubbleTimer) clearInterval(bubbleTimer);
+      bubbleTimer = null;
+    }
+
+    function campView() {
+      const members = sharedData.members || [];
+      const count = members.length;
+      const today = todayStr();
+
+      const evDays = Number(sharedData.settings?.eventLookaheadDays ?? 14);
+      const bdayDays = Number(sharedData.settings?.birthdayLookaheadDays ?? 40);
+      const listDays = Number(sharedData.settings?.recentListDays ?? 5);
+      const artDays = Number(sharedData.settings?.recentArtifactDays ?? 15);
+
+      const evHorizon = plusDaysStr(evDays);
+
+      const upcomingEvents = getAllUnifiedEvents(evHorizon, false)
+        .filter(e => !e.isBirthday && e.date >= today && e.date <= evHorizon)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      const birthdaysUpcoming = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ name: m.name, date: m.birthday, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ name: b.name, date: b.date, days: daysUntilBirthday(b.date) }))
+      ]
+        .filter(b => b.days >= 0 && b.days <= bdayDays)
+        .sort((a, b) => a.days - b.days);
+
+      const recentTodos = (sharedData.todos || []).filter(t => daysAgoFromMs(t.createdAt || Date.now()) <= listDays);
+      const recentArtifacts = (sharedData.wishlist || []).filter(w => daysAgoFromMs(w.createdAt || Date.now()) <= artDays);
+
+      const seatedHtml = members.map((m, idx) => {
+        const angleDeg = -90 + (360 / Math.max(1, count)) * idx;
+        const rad = (angleDeg * Math.PI) / 180;
+        const leftPct = 50 + Math.cos(rad) * 35;
+        const topPct = 57 + Math.sin(rad) * 30;
+
+        return `
+          <button type="button" class="member" data-member="${m.id}" onclick="event.stopPropagation(); showCampBubble('${m.id}')"
+            style="left:${leftPct}%; top:${topPct}%; --member-color:${m.color}">
+            <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+            <span class="member-name" style="color:${m.color}">${esc(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="camp-scene" onclick="onCampSceneClick(event)">
+          <div class="scene-top">
+            <div>
+              <h3>Le feu de camp</h3>
+              <p>Cliquez autour du feu pour faire parler l'équipage.</p>
+            </div>
+            <span class="moon">☾</span>
+          </div>
+
+          <div class="fire-wrap">
+            <div class="fire-glow"></div>
+            <div class="fire-svg-hero">${CAMPFIRE_SVG}</div>
+          </div>
+
+          <div class="member-orbit">${seatedHtml}</div>
+
+          <div class="scene-footer">
+            <span>✦ CLIC SUR LE FEU = NOUVELLE BULLE</span>
+          </div>
+        </section>
+
+        <div class="home-grid">
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🪐 Rendez-vous à venir</h3>
+              <button type="button" class="btn small" onclick="go('calendar')">Calendrier ↗</button>
+            </div>
+            ${upcomingEvents.length ? upcomingEvents.map(ev => {
+              const names = ev.memberIds.map(id => getMember(id).name).join(' & ');
+              const [, , da] = ev.date.split('-');
+              const monthLabel = new Date(ev.date + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'short' });
+              return `
+                <div class="event-row colored-event-row" style="--ev-color:${ev.color}; cursor:pointer" onclick="openEditEventModal('${ev.sourceId}')">
+                  <div class="date-chip"><b>${da}</b>${monthLabel}</div>
+                  <div class="row-main">
+                    <strong>${esc(ev.title)}</strong>
+                    <small>${esc(names)} · ${esc(ev.time || '')}</small>
+                  </div>
+                  <span class="tag">${formatShortDate(ev.date)}</span>
+                </div>
+              `;
+            }).join('') : '<div class="empty">Aucun rendez-vous à venir.</div>'}
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🎂 Anniversaires à venir</h3>
+              <button type="button" class="btn small" onclick="go('birthdays')">Carnet ↗</button>
+            </div>
+            ${birthdaysUpcoming.length ? birthdaysUpcoming.map(b => `
+              <div class="event-row">
+                <span style="font-size:24px">🎂</span>
+                <div class="row-main">
+                  <strong>${esc(b.name)}</strong>
+                  <small>${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}</small>
+                </div>
+                <span class="tag teal">${formatShortDate(b.date)}</span>
+              </div>
+            `).join('') : '<div class="empty">Aucun anniversaire à venir.</div>'}
+          </section>
+        </div>
+
+        <div class="home-grid">
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🧭 Nouvelle quêtes</h3>
+              <button type="button" class="btn small" onclick="go('quests')">Quêtes ↗</button>
+            </div>
+            ${recentTodos.length ? recentTodos.map(q => `
+              <div class="list-row">
+                <span>${q.done ? '✅' : '▫️'}</span>
+                <div class="row-main">
+                  <strong style="${q.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(q.text)}</strong>
+                </div>
+              </div>
+            `).join('') : '<div class="empty">Aucune nouvelle quête.</div>'}
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🔮 Derniers artefacts</h3>
+              <button type="button" class="btn small" onclick="go('artifacts')">Artefacts ↗</button>
+            </div>
+            ${recentArtifacts.length ? recentArtifacts.map(w => `
+              <div class="gift-row">
+                <span>🔮</span>
+                <div class="row-main">
+                  <strong>${esc(w.title)}</strong>
+                  <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
+                </div>
+                ${w.budget !== '' && w.budget !== undefined ? `<span class="amount">${esc(formatEuro(w.budget))}</span>` : ''}
+              </div>
+            `).join('') : '<div class="empty">Aucun dernier artefact.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. CALENDRIER INFINI
+    // =========================================================================
+    function calendarView() {
+      const today = todayStr();
+      const allEvents = getAllUnifiedEvents(null, true).filter(e =>
+        selectedCalendarMember === 'all' || e.memberIds.includes(selectedCalendarMember)
+      );
+
+      const now = new Date();
+      let monthsHtml = '';
+
+      for (let offset = 0; offset < calendarMonthsLoaded; offset++) {
+        const dt = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const yr = dt.getFullYear();
+        const mo = dt.getMonth() + 1;
+        const daysInMonth = new Date(yr, mo, 0).getDate();
+        const startOffset = (dt.getDay() + 6) % 7;
+        const title = dt.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) cells += `<div></div>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dStr = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayEvs = allEvents.filter(e => e.date === dStr);
+          const isSel = selectedDate === dStr;
+          const isToday = today === dStr;
+          const colors = [...new Set(dayEvs.map(e => e.color || getEventColor(e)))];
+
+          cells += `
+            <button type="button" onclick="onCalendarDayClick('${dStr}')"
+              class="cal-cell ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}">
+              <span class="cal-cell-num">${day}</span>
+              <div class="cal-dots">
+                ${colors.slice(0, 4).map(c => `<span class="cal-dot" style="background:${c}"></span>`).join('')}
+              </div>
+            </button>
+          `;
+        }
+
+        const monthEvents = allEvents
+          .filter(e => e.date.startsWith(`${yr}-${String(mo).padStart(2, '0')}`))
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+        monthsHtml += `
+          <div class="panel panel-pad cal-month-block">
+            <div class="cal-month-title">
+              <span>${title}</span>
+              <span class="tiny">${monthEvents.length} entrée(s)</span>
+            </div>
+            <div class="cal-weekdays">
+              <div>LUN</div><div>MAR</div><div>MER</div><div>JEU</div><div>VEN</div><div>SAM</div><div>DIM</div>
+            </div>
+            <div class="cal-grid">${cells}</div>
+
+            ${monthEvents.length ? `
+              <div style="margin-top:12px">
+                ${monthEvents.map(ev => {
+                  const namesLabel = ev.memberIds.map(id => getMember(id).name).join(' & ');
+                  const recLabel = ev.recurrence && ev.recurrence !== 'none' ? ` · 🔁 ${recurrenceLabel(ev.recurrence)}` : '';
+                  const isEditable = !ev.isBirthday && !ev.isHolidayOrFeast;
+                  const clickAction = ev.isBirthday ? `go('birthdays')` : (isEditable ? `openEditEventModal('${ev.sourceId}')` : '');
+                  return `
+                    <div class="event-row colored-event-row" style="--ev-color:${ev.color}; ${clickAction ? 'cursor:pointer' : ''}" ${clickAction ? `onclick="${clickAction}"` : ''}>
+                      <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+                      <div class="row-main">
+                        <strong>${ev.isBirthday ? '🎂 ' : (ev.isHolidayOrFeast ? '✨ ' : '')}${esc(ev.title)}</strong>
+                        <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')} · ${esc(namesLabel)}${esc(recLabel)}`}</small>
+                      </div>
+                      <span class="tiny">${ev.isBirthday ? 'Anniv.' : (ev.isHolidayOrFeast ? 'Repère' : '✏️')}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Journal de bord</div>
+            <h2>Calendrier continu</h2>
+            <p class="sub">Rendez-vous, anniversaires, fêtes et jours fériés en France.</p>
+          </div>
+          <div class="toolbar" style="margin:0">
+            <button type="button" class="btn small ${selectedCalendarMember === 'all' ? 'primary' : ''}" onclick="setCalendarFilter('all')">Tous</button>
+            ${sharedData.members.map(m => `
+              <button type="button" class="btn small ${selectedCalendarMember === m.id ? 'primary' : ''}" onclick="setCalendarFilter('${m.id}')">
+                ${m.avatar} ${esc(m.name)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div id="infinite-calendar-container">${monthsHtml}</div>
+
+        <div style="text-align:center;padding:10px">
+          <button type="button" class="btn" onclick="loadMoreCalendarMonths()">Charger les mois suivants ↓</button>
+        </div>
+      `;
+    }
+
+    function recurrenceLabel(rec) {
+      if (rec === 'weekly') return 'Hebdomadaire';
+      if (rec === 'monthly') return 'Mensuel';
+      if (rec === 'yearly') return 'Annuel';
+      return '';
+    }
+
+    function onCalendarDayClick(dateStr) {
+      selectedDate = dateStr;
+      render(false);
+      const defaultColor = getMember(activeUserId).color || '#e9a86c';
+
+      openModal(`🗓️ Événement le ${formatFullDate(dateStr)}`, `
+        <form onsubmit="createCalendarEventFromModal(event, '${dateStr}')" class="form-grid">
+          <div class="field full">
+            <label>Titre de l'événement</label>
+            <input id="modal-ev-title" required autofocus placeholder="Ex: Sortie vélo, dentiste..." />
+          </div>
+          <div class="field">
+            <label>Heure</label>
+            <input id="modal-ev-time" type="time" value="18:00" />
+          </div>
+          <div class="field">
+            <label>Périodicité</label>
+            <select id="modal-ev-rec">
+              <option value="none">Aucune (ponctuel)</option>
+              <option value="weekly">Toutes les semaines</option>
+              <option value="monthly">Tous les mois</option>
+              <option value="yearly">Tous les ans</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Couleur de l'événement (par défaut : profil)</label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <input id="modal-ev-color" type="color" value="${defaultColor}" style="width:46px;height:36px;padding:2px;border-radius:8px;border:1px solid var(--line);background:#0e1b24" />
+              ${COLOR_PRESETS.map(c => `<button type="button" onclick="$('#modal-ev-color').value='${c}'" style="width:24px;height:24px;border-radius:50%;border:2px solid #0d1821;background:${c}"></button>`).join('')}
+            </div>
+          </div>
+          <div class="field full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+            <button type="button" class="btn" onclick="closeModal(true)">Annuler</button>
+            <button type="submit" class="btn primary">Ajouter</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function createCalendarEventFromModal(e, dateStr) {
+      e.preventDefault();
+      const title = $('#modal-ev-title').value.trim();
+      const time = $('#modal-ev-time').value || '12:00';
+      const recurrence = $('#modal-ev-rec').value || 'none';
+      const color = $('#modal-ev-color').value || getMember(activeUserId).color || '#e9a86c';
+      if (!title) return;
+
+      sharedData.events.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date: dateStr,
+        time,
+        memberIds: [activeUserId],
+        color,
+        recurrence
+      });
+      closeModal(true);
+      render(false);
+      toast('Événement ajouté');
+      await pushToSupabase();
+    }
+
+    window.addEventListener('scroll', () => {
+      if (route !== 'calendar') return;
+      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 280) {
+        calendarMonthsLoaded += 2;
+        render(false);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 3. QUÊTES & 4. PROVISIONS
+    // =========================================================================
+    function questsView() {
+      const todos = sharedData.todos || [];
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Missions</div>
+            <h2>Quêtes</h2>
+            <p class="sub">Tâches et objectifs de l’équipage.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad">
+          <form onsubmit="addTodoItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
+            <input id="todo-input" class="search" required placeholder="Ajouter une quête..." autocomplete="off" />
+            <button type="submit" class="btn primary">+ Ajouter</button>
+          </form>
+
+          ${todos.length ? todos.map(t => `
+            <div class="list-row">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <div class="row-main">
+                <strong style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.text)}</strong>
+              </div>
+              <button type="button" class="btn small danger" onclick="deleteTodoItem('${t.id}')">×</button>
+            </div>
+          `).join('') : '<div class="empty">🧭<br>Aucune quête en cours.</div>'}
+        </section>
+      `;
+    }
+
+    async function addTodoItem(e) {
+      e.preventDefault();
+      const input = $('#todo-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      sharedData.todos.unshift({ id: 'td_' + Date.now(), text, done: false, createdAt: Date.now() });
+      render(false);
+      const nextInput = $('#todo-input');
+      if (nextInput) {
+        nextInput.value = '';
+        nextInput.focus();
+      }
+      await pushToSupabase();
+    }
+
+    async function toggleTodoItem(id) {
+      const it = sharedData.todos.find(t => t.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteTodoItem(id) {
+      sharedData.todos = sharedData.todos.filter(t => t.id !== id);
+      render(false);
+      await pushToSupabase();
+    }
+
+    function provisionsView() {
+      const groceries = sharedData.groceries || [];
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Liste de courses</div>
+            <h2>Provisions</h2>
+            <p class="sub">Ce qu'il faut ramener pour le campement.</p>
+          </div>
+        </div>
+
+        <section class="panel panel-pad">
+          <form onsubmit="addProvisionItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
+            <input id="prov-input" class="search" required placeholder="Ajouter un article aux provisions..." autocomplete="off" />
+            <button type="submit" class="btn primary">+ Ajouter</button>
+          </form>
+
+          ${groceries.length ? groceries.map(g => `
+            <div class="list-row">
+              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleQuestItem('${g.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <div class="row-main">
+                <strong style="${g.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(g.text)}</strong>
+              </div>
+              <button type="button" class="btn small danger" onclick="deleteQuestItem('${g.id}')">×</button>
+            </div>
+          `).join('') : '<div class="empty">🧺<br>Aucune provision notée pour le moment.</div>'}
+        </section>
+      `;
+    }
+
+    async function addProvisionItem(e) {
+      e.preventDefault();
+      const input = $('#prov-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      sharedData.groceries.unshift({ id: 'g_' + Date.now(), text, done: false, createdAt: Date.now() });
+      render(false);
+      const nextInput = $('#prov-input');
+      if (nextInput) {
+        nextInput.value = '';
+        nextInput.focus();
+      }
+      await pushToSupabase();
+    }
+
+    // =========================================================================
+    // 5. ARTEFACTS
+    // =========================================================================
+    function artifactsView() {
+      const peopleNames = [...new Set([
+        ...sharedData.members.map(m => m.name),
+        ...sharedData.wishlist.map(w => w.forMember).filter(Boolean)
+      ])];
+
+      const filtered = sharedData.wishlist.filter(w =>
+        selectedArtifactPerson === 'all' || (w.forMember || '').toLowerCase() === selectedArtifactPerson.toLowerCase()
+      );
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Reliques & Souhaits</div>
+            <h2>Artefacts recherchés</h2>
+            <p class="sub">Filtrez par personne pour retrouver les idées rapidement.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn small ${selectedArtifactPerson === 'all' ? 'primary' : ''}" onclick="setArtifactPerson('all')">Tous</button>
+          ${peopleNames.map(name => `
+            <button type="button" class="btn small ${selectedArtifactPerson === name ? 'primary' : ''}" onclick="setArtifactPerson('${esc(name)}')">
+              ${esc(name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>🔮 Nouvel artefact</h3></div>
+            <form onsubmit="addArtifact(event)" class="form-grid">
+              <div class="field full">
+                <label>Nom de l'artefact</label>
+                <input id="art-title" required placeholder="Ex: Télescope, livre..." />
+              </div>
+              <div class="field">
+                <label>Pour qui ?</label>
+                <input id="art-for" list="art-people-list" required placeholder="Prénom..." />
+                <datalist id="art-people-list">
+                  ${peopleNames.map(n => `<option value="${esc(n)}"></option>`).join('')}
+                </datalist>
+              </div>
+              <div class="field">
+                <label>Estimation (€)</label>
+                <input id="art-budget" type="number" step="0.01" min="0" placeholder="Ex: 45" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter l'artefact</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Liste des artefacts (${filtered.length})</h3></div>
+            ${filtered.length ? filtered.map(w => {
+              const formattedBudget = w.budget !== '' && w.budget !== undefined ? formatEuro(w.budget) : '';
+              return `
+                <div class="gift-row">
+                  <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+                  <div class="row-main">
+                    <strong style="${w.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(w.title)}</strong>
+                    <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
+                  </div>
+                  ${formattedBudget ? `<span class="amount">${esc(formattedBudget)}</span>` : ''}
+                  <button type="button" class="btn small danger" onclick="deleteArtifact('${w.id}')">×</button>
+                </div>
+              `;
+            }).join('') : '<div class="empty">🔮<br>Aucun artefact pour cette personne.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. RADIO EN FENÊTRE VOLANTE
+    // =========================================================================
+    function buildRadioModalBodyHtml() {
+      return `
+        <div class="radio-stream">
+          ${sharedData.messages.length ? sharedData.messages.map(m => {
+            const isMine = m.memberId === activeUserId;
+            const sender = getMember(m.memberId);
+            return `
+              <div class="radio-msg ${isMine ? 'mine' : 'other'}">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                  <span>${sender.avatar}</span>
+                  <strong style="font-size:12px;color:${sender.color}">${esc(sender.name)}</strong>
+                  <span class="tiny">· ${esc(m.time)}</span>
+                  <button type="button" class="btn small danger" onclick="deleteRadioMsg('${m.id}')" title="Supprimer le message" style="margin-left:auto;padding:2px 7px;font-size:11px">×</button>
+                </div>
+                <div style="font-size:13px;line-height:1.35">${esc(m.text)}</div>
+              </div>
+            `;
+          }).join('') : '<div class="empty">📻<br>Aucune transmission sur la fréquence.</div>'}
+        </div>
+
+        <form onsubmit="sendRadioMsg(event)" style="display:flex;gap:9px;margin-top:12px">
+          <input id="radio-input" class="search" required placeholder="Écrire un message..." />
+          <button type="submit" class="btn primary">Envoyer ↗</button>
+        </form>
+      `;
+    }
+
+    function openRadioModal(keepInput = false) {
+      const prevText = keepInput ? ($('#radio-input')?.value || '') : '';
+      openModal('📻 Radio du campement', buildRadioModalBodyHtml(), true);
+      if (keepInput && $('#radio-input')) {
+        $('#radio-input').value = prevText;
+      }
+    }
+
+    async function deleteRadioMsg(id) {
+      sharedData.messages = (sharedData.messages || []).filter(m => m.id !== id);
+      lastReadMsgCount = sharedData.messages.length;
+      localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+      render(false);
+      openRadioModal(false);
+      toast('Message supprimé');
+      await pushToSupabase();
+    }
+
+    // =========================================================================
+    // 7. VUES SECONDAIRES
+    // =========================================================================
+    function eventsView() {
+      const sorted = [...sharedData.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const defaultColor = getMember(activeUserId).color || '#e9a86c';
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Agenda</div>
+            <h2>Événements & Rendez-vous</h2>
+            <p class="sub">Ajoutez, modifiez ou supprimez des événements.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>➕ Ajouter un événement</h3></div>
+            <form onsubmit="addEventFromPage(event)" class="form-grid">
+              <div class="field full">
+                <label>Titre</label>
+                <input id="new-ev-title" required placeholder="Ex: RDV médical, sortie..." />
+              </div>
+              <div class="field">
+                <label>Date</label>
+                <input id="new-ev-date" type="date" value="${todayStr()}" required />
+              </div>
+              <div class="field">
+                <label>Heure</label>
+                <input id="new-ev-time" type="time" value="18:00" />
+              </div>
+              <div class="field">
+                <label>Périodicité</label>
+                <select id="new-ev-rec">
+                  <option value="none">Aucune (ponctuel)</option>
+                  <option value="weekly">Toutes les semaines</option>
+                  <option value="monthly">Tous les mois</option>
+                  <option value="yearly">Tous les ans</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Couleur</label>
+                <input id="new-ev-color" type="color" value="${defaultColor}" style="width:100%;height:38px;padding:2px" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter l'événement</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Liste chronologique (${sorted.length})</h3></div>
+            ${sorted.length ? sorted.map(ev => {
+              const names = normalizeEventMembers(ev).map(id => getMember(id).name).join(' & ');
+              const col = getEventColor(ev);
+              return `
+                <div class="event-row colored-event-row" style="--ev-color:${col}; cursor:pointer" onclick="openEditEventModal('${ev.id}')">
+                  <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+                  <div class="row-main">
+                    <strong>${esc(ev.title)}</strong>
+                    <small>${formatFullDate(ev.date)} · ${esc(ev.time || '')} · ${esc(names)}</small>
+                  </div>
+                  <span class="tiny">✏️</span>
+                </div>
+              `;
+            }).join('') : '<div class="empty">Aucun événement planifié.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    async function addEventFromPage(e) {
+      e.preventDefault();
+      const title = $('#new-ev-title').value.trim();
+      const date = $('#new-ev-date').value;
+      const time = $('#new-ev-time').value || '12:00';
+      const recurrence = $('#new-ev-rec').value || 'none';
+      const color = $('#new-ev-color').value || getMember(activeUserId).color || '#e9a86c';
+      if (!title || !date) return;
+
+      sharedData.events.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date,
+        time,
+        memberIds: [activeUserId],
+        color,
+        recurrence
+      });
+      render(false);
+      toast('Événement ajouté');
+      await pushToSupabase();
+    }
+
+    function birthdaysView() {
+      const combined = [
+        ...(sharedData.members || []).filter(m => m.birthday).map(m => ({ id: m.id, name: m.name, date: m.birthday, isMember: true, days: daysUntilBirthday(m.birthday) })),
+        ...(sharedData.birthdays || []).map(b => ({ id: b.id, name: b.name, date: b.date, isMember: false, days: daysUntilBirthday(b.date) }))
+      ].sort((a, b) => a.days - b.days);
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Constellation</div>
+            <h2>Anniversaires</h2>
+            <p class="sub">Classés par ordre chronologique.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>🎂 Ajouter un anniversaire</h3></div>
+            <form onsubmit="addBirthday(event)" class="form-grid">
+              <div class="field">
+                <label>Prénom</label>
+                <input id="bd-name" required placeholder="Ex: Chloé" />
+              </div>
+              <div class="field">
+                <label>Date de naissance</label>
+                <input id="bd-date" type="date" required />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Ajouter</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Ordre chronologique</h3></div>
+            ${combined.length ? combined.map(b => `
+              <div class="event-row">
+                <span style="font-size:24px">🎂</span>
+                <div class="row-main">
+                  <strong>${esc(b.name)}</strong>
+                  <small>${formatFullDate(b.date)} · ${formatFrenchLongDay(nextBirthdayOccurrenceDate(b.date))}</small>
+                </div>
+                <span class="tag teal">${b.days === 0 ? "Aujourd'hui !" : `J-${b.days}`}</span>
+                ${!b.isMember
+                  ? `<button type="button" class="btn small danger" onclick="deleteBirthday('${b.id}')" title="Supprimer">×</button>`
+                  : `<button type="button" class="btn small danger" onclick="clearMemberBirthday('${b.id}')" title="Retirer la date">×</button>`}
+              </div>
+            `).join('') : '<div class="empty">Aucun anniversaire enregistré.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function profilesView() {
+      const me = getMember(activeUserId);
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Équipage</div>
+            <h2>Gestion des profils</h2>
+            <p class="sub">Modifiez, ajoutez ou supprimez un voyageur.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Modifier ${esc(me.name)}</h3></div>
+            <form onsubmit="saveProfile(event)" class="form-grid">
+              <div class="field"><label>Prénom</label><input id="prof-name" required value="${esc(me.name)}" /></div>
+              <div class="field"><label>Date d'anniversaire</label><input id="prof-bday" type="date" value="${esc(me.birthday || '')}" /></div>
+              <div class="field full">
+                <label>Avatar</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  <input id="prof-avatar" maxlength="4" value="${esc(me.avatar)}" style="width:54px;text-align:center;font-size:18px" />
+                  ${AVATAR_PRESETS.map(av => `<button type="button" class="btn small" onclick="$('#prof-avatar').value='${av}'">${av}</button>`).join('')}
+                </div>
+              </div>
+              <div class="field full">
+                <label>Couleur</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                  <input id="prof-color" type="color" value="${me.color}" style="width:48px;height:36px;padding:2px" />
+                  ${COLOR_PRESETS.map(c => `<button type="button" onclick="$('#prof-color').value='${c}'" style="width:26px;height:26px;border-radius:50%;border:2px solid #0d1821;background:${c}"></button>`).join('')}
+                </div>
+              </div>
+              <div class="field full"><button type="submit" class="btn primary">Enregistrer le profil</button></div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Membres du campement</h3></div>
+            ${sharedData.members.map(m => `
+              <div class="event-row">
+                <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+                <div class="row-main">
+                  <strong style="color:${m.color}">${esc(m.name)}</strong>
+                  <small>${m.birthday ? '🎂 ' + formatFullDate(m.birthday) : 'Anniversaire non renseigné'}</small>
+                </div>
+                <button type="button" class="btn small ${m.id === activeUserId ? 'primary' : ''}" onclick="switchActiveUser('${m.id}')">
+                  ${m.id === activeUserId ? 'Actif' : 'Choisir'}
+                </button>
+                ${sharedData.members.length > 1
+                  ? `<button type="button" class="btn small danger" onclick="confirmDeleteMemberStep1('${m.id}')" title="Supprimer le profil">×</button>`
+                  : ''}
+              </div>
+            `).join('')}
+
+            <form onsubmit="addNewMember(event)" style="display:flex;gap:8px;margin-top:16px">
+              <input id="new-mem-av" class="search" value="🔭" maxlength="4" style="width:54px;text-align:center" />
+              <input id="new-mem-name" class="search" required placeholder="Nouveau membre..." />
+              <button type="submit" class="btn primary">+ Ajouter</button>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    function confirmDeleteMemberStep1(memberId) {
+      const target = getMember(memberId);
+      openModal('🕳️ Suppression de profil (1/2)', `
+        <p style="font-size:14px;line-height:1.5;margin-top:0">
+          Attention : supprimer le profil de <strong>${esc(target.name)}</strong> l'enverra directement dans le <strong>trou noir</strong>.
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn" onclick="closeModal(true)">Garder le profil</button>
+          <button type="button" class="btn danger" onclick="confirmDeleteMemberStep2('${memberId}')">Continuer</button>
+        </div>
+      `);
+    }
+
+    function confirmDeleteMemberStep2(memberId) {
+      const target = getMember(memberId);
+      openModal('🕳️ Dernier avertissement (2/2)', `
+        <p style="font-size:14px;line-height:1.5;color:var(--red);margin-top:0">
+          Dernière confirmation : <strong>${esc(target.name)}</strong> va disparaître dans le trou noir de manière définitive. Confirmer ?
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn" onclick="closeModal(true)">Annuler</button>
+          <button type="button" class="btn primary" onclick="executeDeleteMember('${memberId}')">Oui, vers le trou noir</button>
+        </div>
+      `);
+    }
+
+    async function executeDeleteMember(memberId) {
+      const removed = getMember(memberId);
+      sharedData.members = sharedData.members.filter(m => m.id !== memberId);
+      if (activeUserId === memberId) {
+        activeUserId = sharedData.members[0]?.id || 'm1';
+        localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
+      }
+      closeModal(true);
+      render(false);
+      toast(`${removed.name} a rejoint le trou noir`);
+      await pushToSupabase();
+    }
+
+    function budgetView() {
+      const limit = Number(sharedData.budget?.limit || 1800);
+      const items = sharedData.budget?.items || [];
+      const spent = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Réserve du campement</div>
+            <h2>Budget familial</h2>
+          </div>
+          <button type="button" class="btn small" onclick="editBudgetLimit()">Plafond : ${formatEuro(limit)}</button>
+        </div>
+
+        <div class="grid3" style="margin-bottom:16px">
+          <div class="panel panel-pad"><span class="tiny">Plafond prévu</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(limit)}</div></div>
+          <div class="panel panel-pad"><span class="tiny">Dépensé</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(spent)}</div></div>
+          <div class="panel panel-pad">
+            <span class="tiny">Disponible</span>
+            <div class="amount" style="font-size:22px;margin-top:6px;color:${spent > limit ? 'var(--red)' : 'var(--teal)'}">${formatEuro(limit - spent)}</div>
+            <div class="progress" style="margin-top:8px"><span style="width:${Math.min(100, spent / (limit || 1) * 100)}%"></span></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad" style="height:fit-content">
+            <div class="panel-title"><h3>Ajouter une dépense</h3></div>
+            <form onsubmit="addBudgetItem(event)" class="form-grid">
+              <div class="field full"><label>Libellé</label><input id="bu-label" required placeholder="Ex: Courses..." /></div>
+              <div class="field"><label>Montant (€)</label><input id="bu-amount" type="number" step="0.01" required /></div>
+              <div class="field"><label>Catégorie</label><input id="bu-cat" value="Quotidien" /></div>
+              <div class="field full"><button type="submit" class="btn primary" style="width:100%">Enregistrer</button></div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>Opérations</h3></div>
+            ${items.length ? items.slice().reverse().map(x => `
+              <div class="expense-row">
+                <div class="row-main"><strong>${esc(x.label)}</strong><small>${esc(x.category)} · ${formatShortDate(x.date)}</small></div>
+                <span class="amount">${formatEuro(x.amount)}</span>
+                <button type="button" class="btn small danger" onclick="deleteBudgetItem('${x.id}')">×</button>
+              </div>
+            `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function computeSettlements(balances) {
+      const debtors = [];
+      const creditors = [];
+      Object.entries(balances).forEach(([person, val]) => {
+        if (val < -0.01) debtors.push({ person, amount: Math.abs(val) });
+        else if (val > 0.01) creditors.push({ person, amount: val });
+      });
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        transfers.push({ from: debtors[i].person, to: creditors[j].person, amount: pay });
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.01) i++;
+        if (creditors[j].amount <= 0.01) j++;
+      }
+      return transfers;
+    }
+
+    function tripsView() {
+      const trips = sharedData.trips || [];
+      const trip = trips.find(t => t.id === activeTripId) || trips[0];
+
+      if (!trip) {
+        return `
+          <div class="page-head">
+            <div><div class="eyebrow">Tricount</div><h2>Expéditions entre potes</h2></div>
+            <button type="button" class="btn primary" onclick="openNewTripModal()">+ Nouvelle expédition</button>
+          </div>
+          <div class="panel empty">Aucune expédition en cours.</div>
+        `;
+      }
+
+      const balances = {};
+      trip.participants.forEach(p => { balances[p] = 0; });
+      trip.expenses.forEach(ex => {
+        const split = ex.split?.length ? ex.split : trip.participants;
+        const share = Number(ex.amount || 0) / split.length;
+        balances[ex.payer] = (balances[ex.payer] || 0) + Number(ex.amount || 0);
+        split.forEach(p => { balances[p] = (balances[p] || 0) - share; });
+      });
+
+      const transfers = computeSettlements(balances);
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Tricount</div>
+            <h2>Expéditions entre potes</h2>
+            <p class="sub">Qui doit combien et à qui, avec ajout d'amis extérieurs.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" onclick="openNewTripModal()">+ Nouvelle expédition</button>
+            <button type="button" class="btn danger" onclick="deleteTrip('${trip.id}')">Supprimer le voyage</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          ${trips.map(t => `<button type="button" class="btn small ${t.id === trip.id ? 'primary' : ''}" onclick="activeTripId='${t.id}';render(false)">${esc(t.name)}</button>`).join('')}
+        </div>
+
+        <section class="panel panel-pad" style="margin-bottom:16px">
+          <div class="panel-title">
+            <h3>👥 Voyageurs (${trip.participants.length})</h3>
+            <form onsubmit="addExternalTripFriend(event, '${trip.id}')" style="display:flex;gap:7px">
+              <input id="ext-friend-name" class="search" required placeholder="Prénom ami(e)..." style="padding:7px 10px;max-width:165px" />
+              <button type="submit" class="btn small primary">+ Ajouter</button>
+            </form>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            ${trip.participants.map(p => `
+              <span class="tag teal">
+                ${esc(p)}
+                ${trip.participants.length > 1 ? `<button type="button" onclick="removeTripParticipant('${trip.id}','${esc(p)}')" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px">×</button>` : ''}
+              </span>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>⚖️ Qui doit combien et à qui ?</h3></div>
+            ${transfers.length ? transfers.map(tr => `
+              <div class="expense-row">
+                <div class="row-main">
+                  <strong>${esc(tr.from)} → ${esc(tr.to)}</strong>
+                  <small>${esc(tr.from)} doit rembourser ${esc(tr.to)}</small>
+                </div>
+                <span class="amount" style="color:var(--teal)">${formatEuro(tr.amount)}</span>
+              </div>
+            `).join('') : '<div class="empty">Tous les comptes sont à l’équilibre !</div>'}
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🧾 Dépenses</h3>
+              <button type="button" class="btn small primary" onclick="openTripExpenseModal('${trip.id}')">+ Dépense</button>
+            </div>
+            ${trip.expenses.length ? trip.expenses.slice().reverse().map(ex => `
+              <div class="expense-row">
+                <div class="row-main">
+                  <strong>${esc(ex.label)}</strong>
+                  <small>Payé par ${esc(ex.payer)} · Partagé (${(ex.split || trip.participants).length})</small>
+                </div>
+                <span class="amount">${formatEuro(ex.amount)}</span>
+                <button type="button" class="btn small danger" onclick="deleteTripExpense('${trip.id}','${ex.id}')">×</button>
+              </div>
+            `).join('') : '<div class="empty">Aucune dépense enregistrée.</div>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function settingsView() {
+      const st = sharedData.settings || {};
+      const listDays = Number(st.recentListDays ?? 5);
+      const artDays = Number(st.recentArtifactDays ?? 15);
+      const evDays = Number(st.eventLookaheadDays ?? 14);
+      const bdayDays = Number(st.birthdayLookaheadDays ?? 40);
+
+      const bottomTabs = getConfiguredBottomTabs();
+      const moreTabs = getConfiguredMoreTabs();
+
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Configuration</div>
+            <h2>Paramètres & Personnalisation</h2>
+            <p class="sub">Durées d'affichage, anticipation et organisation tactile des onglets.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel panel-pad">
+            <div class="panel-title"><h3>⏱️ Durées d'affichage & Anticipation</h3></div>
+            <form onsubmit="saveDisplaySettings(event)" class="form-grid">
+              <div class="field">
+                <label>Ajouts Quêtes / Provisions récents (jours)</label>
+                <input id="set-list-days" type="number" min="1" max="90" value="${listDays}" required />
+              </div>
+              <div class="field">
+                <label>Ajouts Artefacts récents (jours)</label>
+                <input id="set-art-days" type="number" min="1" max="180" value="${artDays}" required />
+              </div>
+
+              <div class="field full">
+                <label>Voir les événements à l'avance : <strong id="lbl-ev-days">${evDays} jours</strong></label>
+                <input id="set-ev-days" type="range" min="1" max="90" value="${evDays}" oninput="$('#lbl-ev-days').textContent = this.value + ' jours'" />
+              </div>
+
+              <div class="field full">
+                <label>Voir les anniversaires à l'avance : <strong id="lbl-bday-days">${bdayDays} jours</strong></label>
+                <input id="set-bday-days" type="range" min="1" max="180" value="${bdayDays}" oninput="$('#lbl-bday-days').textContent = this.value + ' jours'" />
+              </div>
+
+              <div class="field full">
+                <button type="submit" class="btn primary" style="width:100%">Enregistrer les durées</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel panel-pad">
+            <div class="panel-title">
+              <h3>🧭 Onglets du bas & Menu "Plus"</h3>
+              <button type="button" class="btn small" onclick="resetTabsSettings()">Réinitialiser</button>
+            </div>
+            <p class="tiny" style="margin-top:0;margin-bottom:12px">Appuyez sur un onglet pour le déplacer entre la barre du bas (max 4) et « Plus ».</p>
+
+            <div style="margin-bottom:16px">
+              <div class="tiny" style="margin-bottom:8px">Dans la barre du bas (${bottomTabs.length}/4) :</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${bottomTabs.map(id => {
+                  const mod = ALL_MODULES.find(m => m.id === id);
+                  return `
+                    <button type="button" class="tab-chip-btn active-bar" onclick="toggleTabPlacement('${id}')">
+                      <span>${mod.ico}</span>
+                      <span>${esc(mod.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="tiny" style="margin-bottom:8px">Dans le menu "Plus" :</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${moreTabs.map(id => {
+                  const mod = ALL_MODULES.find(m => m.id === id);
+                  return `
+                    <button type="button" class="tab-chip-btn in-more" onclick="toggleTabPlacement('${id}')">
+                      <span>${mod.ico}</span>
+                      <span>${esc(mod.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel panel-pad" style="max-width:560px;margin-top:16px">
+          <div class="panel-title"><h3>🔐 Session familiale Supabase</h3></div>
+          <p class="sub" style="margin-bottom:14px">
+            Connecté en tant que <strong>${esc(currentUserEmail || 'Membre famille')}</strong>.
+          </p>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button type="button" class="btn primary" onclick="pullFromSupabase(true)">Synchroniser maintenant</button>
+            <button type="button" class="btn danger" onclick="signOutSupabase()">Se déconnecter</button>
+          </div>
+        </section>
+      `;
+    }
+
+    async function saveDisplaySettings(e) {
+      e.preventDefault();
+      sharedData.settings = {
+        ...sharedData.settings,
+        recentListDays: Math.max(1, Number($('#set-list-days').value) || 5),
+        recentArtifactDays: Math.max(1, Number($('#set-art-days').value) || 15),
+        eventLookaheadDays: Math.max(1, Number($('#set-ev-days').value) || 14),
+        birthdayLookaheadDays: Math.max(1, Number($('#set-bday-days').value) || 40)
+      };
+      render(false);
+      toast('Paramètres enregistrés');
+      await pushToSupabase();
+    }
+
+    async function toggleTabPlacement(id) {
+      const bottom = getConfiguredBottomTabs();
+      const more = getConfiguredMoreTabs();
+
+      if (bottom.includes(id)) {
+        if (bottom.length <= 1) {
+          toast('Gardez au moins 1 onglet dans la barre');
+          return;
+        }
+        sharedData.settings.bottomTabs = bottom.filter(x => x !== id);
+        sharedData.settings.moreTabs = [...more.filter(x => x !== id), id];
+      } else {
+        if (bottom.length >= 4) {
+          toast('Barre du bas pleine (4 onglets max) — retirez-en un d’abord');
+          return;
+        }
+        sharedData.settings.bottomTabs = [...bottom, id];
+        sharedData.settings.moreTabs = more.filter(x => x !== id);
+      }
+
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function resetTabsSettings() {
+      sharedData.settings.bottomTabs = [...DEFAULT_BOTTOM_TABS];
+      sharedData.settings.moreTabs = [...DEFAULT_MORE_TABS];
+      render(false);
+      toast('Onglets réinitialisés');
+      await pushToSupabase();
+    }
+
+    // =========================================================================
+    // MODALE "PLUS" AVEC RÉORDONNANCEMENT PAR APPUI LONG
+    // =========================================================================
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let reorderingTabId = null;
+
+    function renderMoreModalContent() {
+      const ids = getConfiguredMoreTabs();
+      const items = ids.map(id => ALL_MODULES.find(m => m.id === id)).filter(Boolean);
+
+      return `
+        <p class="tiny" style="margin-top:0;margin-bottom:10px">
+          ${reorderingTabId
+            ? `Déplacement de <strong>${esc(ALL_MODULES.find(m => m.id === reorderingTabId)?.fullLabel || '')}</strong> : touchez un autre onglet pour échanger sa place.`
+            : 'Appui long sur un onglet pour le déplacer dans l’ordre souhaité.'}
+        </p>
+        <div class="more-grid" id="moreTilesGrid">
+          ${items.map(it => {
+            const isSelectedForMove = reorderingTabId === it.id;
+            return `
+              <button type="button" class="more-tile ${isSelectedForMove ? 'reordering' : ''}" data-more-id="${it.id}">
+                <span class="more-tile-ico">${it.ico}</span>
+                <div>
+                  <strong>${esc(it.fullLabel)}</strong>
+                  <small>${esc(it.desc)}</small>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${reorderingTabId ? `
+          <div style="margin-top:12px;text-align:right">
+            <button type="button" class="btn small" onclick="reorderingTabId=null; refreshMoreModal();">Terminer le déplacement</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function refreshMoreModal() {
+      openModal('✨ Plus', renderMoreModalContent(), false);
+      bindMoreTilesLongPress();
+    }
+
+    async function swapMoreTabsOrder(targetId) {
+      if (!reorderingTabId || reorderingTabId === targetId) {
+        reorderingTabId = null;
+        refreshMoreModal();
+        return;
+      }
+      const order = [...getConfiguredMoreTabs()];
+      const fromIdx = order.indexOf(reorderingTabId);
+      const toIdx = order.indexOf(targetId);
+      if (fromIdx !== -1 && toIdx !== -1) {
+        const [moved] = order.splice(fromIdx, 1);
+        order.splice(toIdx, 0, moved);
+        sharedData.settings.moreTabs = order;
+      }
+      reorderingTabId = null;
+      refreshMoreModal();
+      await pushToSupabase();
+    }
+
+    function bindMoreTilesLongPress() {
+      const tiles = document.querySelectorAll('#moreTilesGrid .more-tile');
+      tiles.forEach(tile => {
+        const tabId = tile.getAttribute('data-more-id');
+
+        const startPress = () => {
+          longPressTriggered = false;
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            reorderingTabId = tabId;
+            if (navigator.vibrate) navigator.vibrate(25);
+            refreshMoreModal();
+          }, 450);
+        };
+
+        const cancelPress = () => {
+          clearTimeout(longPressTimer);
+        };
+
+        tile.addEventListener('pointerdown', startPress);
+        tile.addEventListener('pointerup', cancelPress);
+        tile.addEventListener('pointerleave', cancelPress);
+        tile.addEventListener('pointercancel', cancelPress);
+
+        tile.addEventListener('click', (e) => {
+          if (longPressTriggered) {
+            e.preventDefault();
+            longPressTriggered = false;
+            return;
+          }
+          if (reorderingTabId) {
+            swapMoreTabsOrder(tabId);
+            return;
+          }
+          closeModal(true);
+          go(tabId);
+        });
+      });
+    }
+
+    function openMoreModal() {
+      reorderingTabId = null;
+      openModal('✨ Plus', renderMoreModalContent(), false);
+      bindMoreTilesLongPress();
+    }
+
+    function openProfilePicker() {
+      openModal('🧑‍🚀 Qui prend la parole ?', `
+        <div style="display:grid;gap:8px">
+          ${sharedData.members.map(m => `
+            <button type="button" class="profile-pill" onclick="switchActiveUser('${m.id}'); closeModal(true);">
+              <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
+              <span><b style="color:${m.color}">${esc(m.name)}</b></span>
+              ${m.id === activeUserId ? '<span class="tag" style="margin-left:auto">Actif</span>' : ''}
+            </button>
+          `).join('')}
+          <button type="button" class="btn" style="margin-top:6px" onclick="closeModal(true); go('profiles');">
+            ⚙️ Gérer les profils
+          </button>
+        </div>
+      `);
+    }
+
+    function openEditEventModal(eventId) {
+      const ev = sharedData.events.find(e => e.id === eventId);
+      if (!ev) return;
+      const curColor = getEventColor(ev);
+      const curRec = ev.recurrence || 'none';
+
+      openModal('✏️ Modifier l’événement', `
+        <form onsubmit="saveEditedEvent(event, '${ev.id}')" class="form-grid">
+          <div class="field full"><label>Titre</label><input id="ed-ev-title" required value="${esc(ev.title)}" /></div>
+          <div class="field"><label>Date</label><input id="ed-ev-date" type="date" required value="${esc(ev.date)}" /></div>
+          <div class="field"><label>Heure</label><input id="ed-ev-time" type="time" value="${esc(ev.time || '12:00')}" /></div>
+          <div class="field">
+            <label>Périodicité</label>
+            <select id="ed-ev-rec">
+              <option value="none" ${curRec === 'none' ? 'selected' : ''}>Aucune</option>
+              <option value="weekly" ${curRec === 'weekly' ? 'selected' : ''}>Toutes les semaines</option>
+              <option value="monthly" ${curRec === 'monthly' ? 'selected' : ''}>Tous les mois</option>
+              <option value="yearly" ${curRec === 'yearly' ? 'selected' : ''}>Tous les ans</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Couleur</label>
+            <input id="ed-ev-color" type="color" value="${curColor}" style="width:100%;height:38px;padding:2px" />
+          </div>
+          <div class="field full" style="display:flex;justify-content:space-between;margin-top:8px">
+            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}'); closeModal(true);">Supprimer</button>
+            <button type="submit" class="btn primary">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function switchActiveUser(memberId) {
+      activeUserId = memberId;
+      localStorage.setItem(DEVICE_PROFILE_KEY, memberId);
+      render(false);
+    }
+
+    function setCalendarFilter(memberId) {
+      selectedCalendarMember = memberId;
+      render(false);
+    }
+
+    function loadMoreCalendarMonths() {
+      calendarMonthsLoaded += 3;
+      render(false);
+    }
+
+    async function saveEditedEvent(e, id) {
+      e.preventDefault();
+      const idx = sharedData.events.findIndex(ev => ev.id === id);
+      if (idx === -1) return;
+      sharedData.events[idx] = {
+        ...sharedData.events[idx],
+        title: $('#ed-ev-title').value.trim(),
+        date: $('#ed-ev-date').value,
+        time: $('#ed-ev-time').value || '12:00',
+        recurrence: $('#ed-ev-rec').value || 'none',
+        color: $('#ed-ev-color').value || getEventColor(sharedData.events[idx])
+      };
+      closeModal(true);
+      render(false);
+      toast('Événement modifié');
+      await pushToSupabase();
+    }
+
+    async function deleteEvent(id) {
+      sharedData.events = sharedData.events.filter(ev => ev.id !== id);
+      render(false);
+      toast('Événement supprimé');
+      await pushToSupabase();
+    }
+
+    async function addBirthday(e) {
+      e.preventDefault();
+      const name = $('#bd-name').value.trim();
+      const date = $('#bd-date').value;
+      if (!name || !date) return;
+      sharedData.birthdays.push({ id: 'b_' + Date.now(), name, date });
+      render(false);
+      toast('Anniversaire ajouté');
+      await pushToSupabase();
+    }
+
+    async function deleteBirthday(id) {
+      sharedData.birthdays = sharedData.birthdays.filter(b => b.id !== id);
+      render(false);
+      toast('Anniversaire supprimé');
+      await pushToSupabase();
+    }
+
+    async function clearMemberBirthday(memberId) {
+      const m = sharedData.members.find(x => x.id === memberId);
+      if (m) m.birthday = '';
+      render(false);
+      toast('Date retirée');
+      await pushToSupabase();
+    }
+
+    async function toggleQuestItem(id) {
+      const it = sharedData.groceries.find(g => g.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteQuestItem(id) {
+      sharedData.groceries = sharedData.groceries.filter(g => g.id !== id);
+      render(false);
+      await pushToSupabase();
+    }
+
+    function setArtifactPerson(person) {
+      selectedArtifactPerson = person;
+      render(false);
+    }
+
+    async function addArtifact(e) {
+      e.preventDefault();
+      const title = $('#art-title').value.trim();
+      const forMember = $('#art-for').value.trim();
+      const rawBudget = $('#art-budget').value.trim();
+      const budget = rawBudget === '' ? '' : Number(rawBudget);
+      if (!title) return;
+      sharedData.wishlist.unshift({ id: 'w_' + Date.now(), title, forMember, budget, done: false, createdAt: Date.now() });
+      render(false);
+      toast('Artefact ajouté');
+      await pushToSupabase();
+    }
+
+    async function toggleArtifact(id) {
+      const it = sharedData.wishlist.find(w => w.id === id);
+      if (it) it.done = !it.done;
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteArtifact(id) {
+      sharedData.wishlist = sharedData.wishlist.filter(w => w.id !== id);
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function sendRadioMsg(e) {
+      e.preventDefault();
+      const input = $('#radio-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: activeUserId, text, time });
+      lastReadMsgCount = sharedData.messages.length;
+      localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+      render(false);
+      openRadioModal(false);
+      await pushToSupabase();
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const idx = sharedData.members.findIndex(m => m.id === activeUserId);
+      if (idx === -1) return;
+      sharedData.members[idx] = {
+        ...sharedData.members[idx],
+        name: $('#prof-name').value.trim() || sharedData.members[idx].name,
+        birthday: $('#prof-bday').value || '',
+        avatar: $('#prof-avatar').value.trim() || '🧑‍🚀',
+        color: $('#prof-color').value || '#e9a86c'
+      };
+      render(false);
+      toast('Profil synchronisé');
+      await pushToSupabase();
+    }
+
+    async function addNewMember(e) {
+      e.preventDefault();
+      const avatar = $('#new-mem-av').value.trim() || '🔭';
+      const name = $('#new-mem-name').value.trim();
+      if (!name) return;
+      sharedData.members.push({
+        id: 'm_' + Date.now(),
+        name,
+        avatar,
+        color: COLOR_PRESETS[sharedData.members.length % COLOR_PRESETS.length],
+        birthday: ''
+      });
+      render(false);
+      toast('Nouveau membre ajouté');
+      await pushToSupabase();
+    }
+
+    async function addBudgetItem(e) {
+      e.preventDefault();
+      const label = $('#bu-label').value.trim();
+      const amount = Number($('#bu-amount').value);
+      const category = $('#bu-cat').value.trim() || 'Quotidien';
+      if (!label || Number.isNaN(amount)) return;
+      sharedData.budget.items.push({ id: 'bu_' + Date.now(), label, amount, category, date: todayStr() });
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteBudgetItem(id) {
+      sharedData.budget.items = sharedData.budget.items.filter(x => x.id !== id);
+      render(false);
+      await pushToSupabase();
+    }
+
+    function editBudgetLimit() {
+      openModal('Plafond mensuel (€)', `
+        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(true); render(false); pushToSupabase();" class="form-grid">
+          <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" value="${sharedData.budget.limit}" required /></div>
+          <div class="field full"><button type="submit" class="btn primary">Enregistrer</button></div>
+        </form>
+      `);
+    }
+
+    function openNewTripModal() {
+      const defaultNames = sharedData.members.map(m => m.name).join(', ');
+      openModal('🛸 Nouvelle expédition', `
+        <form onsubmit="createNewTrip(event)" class="form-grid">
+          <div class="field full"><label>Nom de l'expédition</label><input id="tr-name" required placeholder="Ex: Vacances été..." /></div>
+          <div class="field full"><label>Participants (séparés par virgules)</label><input id="tr-people" required value="${esc(defaultNames)}" /></div>
+          <div class="field full"><button type="submit" class="btn primary">Créer</button></div>
+        </form>
+      `);
+    }
+
+    async function createNewTrip(e) {
+      e.preventDefault();
+      const name = $('#tr-name').value.trim();
+      const participants = $('#tr-people').value.split(',').map(x => x.trim()).filter(Boolean);
+      if (!name || !participants.length) return;
+      const id = 't_' + Date.now();
+      sharedData.trips.push({ id, name, participants, expenses: [] });
+      activeTripId = id;
+      closeModal(true);
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteTrip(tripId) {
+      sharedData.trips = sharedData.trips.filter(t => t.id !== tripId);
+      activeTripId = sharedData.trips[0]?.id || '';
+      render(false);
+      toast('Expédition supprimée');
+      await pushToSupabase();
+    }
+
+    async function addExternalTripFriend(e, tripId) {
+      e.preventDefault();
+      const name = $('#ext-friend-name').value.trim();
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!name || !trip || trip.participants.includes(name)) return;
+      trip.participants.push(name);
+      render(false);
+      toast(`${name} ajouté`);
+      await pushToSupabase();
+    }
+
+    async function removeTripParticipant(tripId, name) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      trip.participants = trip.participants.filter(p => p !== name);
+      render(false);
+      await pushToSupabase();
+    }
+
+    function openTripExpenseModal(tripId) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      openModal('🧾 Ajouter une dépense partagée', `
+        <form onsubmit="saveTripExpense(event, '${tripId}')" class="form-grid">
+          <div class="field"><label>Intitulé</label><input id="tx-label" required placeholder="Ex: Essence, restaurant..." /></div>
+          <div class="field"><label>Montant (€)</label><input id="tx-amount" type="number" step="0.01" min="0.01" required /></div>
+          <div class="field full">
+            <label>Payé par</label>
+            <select id="tx-payer">${trip.participants.map(p => `<option>${esc(p)}</option>`).join('')}</select>
+          </div>
+          <div class="field full">
+            <label>Partager entre</label>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              ${trip.participants.map(p => `<label class="tiny"><input type="checkbox" name="tx-split" value="${esc(p)}" checked /> ${esc(p)}</label>`).join('')}
+            </div>
+          </div>
+          <div class="field full"><button type="submit" class="btn primary">Ajouter</button></div>
+        </form>
+      `);
+    }
+
+    async function saveTripExpense(e, tripId) {
+      e.preventDefault();
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      const split = [...document.querySelectorAll('[name="tx-split"]:checked')].map(el => el.value);
+      if (!trip || !split.length) return;
+      trip.expenses.push({
+        id: 'x_' + Date.now(),
+        label: $('#tx-label').value.trim(),
+        amount: Number($('#tx-amount').value),
+        payer: $('#tx-payer').value,
+        split
+      });
+      closeModal(true);
+      render(false);
+      await pushToSupabase();
+    }
+
+    async function deleteTripExpense(tripId, expId) {
+      const trip = sharedData.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      trip.expenses = trip.expenses.filter(x => x.id !== expId);
+      render(false);
+      await pushToSupabase();
+    }
+
+    const formattedHeaderDate = new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    $('#mobileHeaderDate').textContent = formattedHeaderDate;
+    $('#sideHeaderDate').textContent = formattedHeaderDate;
+  </script>
+
+  <!-- Client Supabase Auth + Temps réel + Synchronisation -->
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://wgwvwwrcjkurmulaydrl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_o4ztwjOld51WJGoETUcJpQ_1jpypSr7';
+    const ROOM_ID = 'famille-atrebois';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let isPulling = false;
+    let lastHash = '';
+    let realtimeChannel = null;
+
+    async function pullFromSupabase(manual = false) {
+      if (isPulling) return;
+      isPulling = true;
+      try {
+        const { data, error } = await supabase
+          .from('campfire_state')
+          .select('id, payload')
+          .eq('room_id', ROOM_ID)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          const initialPayload = window.INITIAL_DATA();
+          const { data: inserted, error: insErr } = await supabase
+            .from('campfire_state')
+            .insert({ room_id: ROOM_ID, payload: initialPayload })
+            .select('id, payload')
+            .single();
+          if (insErr) throw insErr;
+          lastHash = JSON.stringify(inserted.payload);
+          window.onRemoteCampfireUpdate(inserted.payload);
+        } else {
+          const incomingHash = JSON.stringify(data.payload);
+          if (incomingHash !== lastHash) {
+            lastHash = incomingHash;
+            window.onRemoteCampfireUpdate(data.payload);
+          }
+        }
+
+        window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
+        if (manual) toast('Synchronisé avec Supabase');
+      } catch (err) {
+        window.setSupabaseSyncStatus(false, 'SUPABASE HORS-LIGNE');
+        if (manual) toast('Erreur Supabase : ' + (err.message || 'connexion'));
+      } finally {
+        isPulling = false;
+      }
+    }
+
+    async function pushToSupabase(nextPayload) {
+      const serialized = JSON.stringify(nextPayload);
+      lastHash = serialized;
+      try {
+        const { error } = await supabase
+          .from('campfire_state')
+          .update({ payload: nextPayload, updated_at: new Date().toISOString() })
+          .eq('room_id', ROOM_ID);
+
+        if (error) throw error;
+        window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
+      } catch {
+        window.setSupabaseSyncStatus(false, 'ERREUR SAUVEGARDE');
+      }
+    }
+
+    function startRealtime() {
+      if (realtimeChannel) return;
+      realtimeChannel = supabase
+        .channel('campfire-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'campfire_state', filter: `room_id=eq.${ROOM_ID}` },
+          (payload) => {
+            if (payload.new?.payload) {
+              const incomingHash = JSON.stringify(payload.new.payload);
+              if (incomingHash !== lastHash) {
+                lastHash = incomingHash;
+                window.onRemoteCampfireUpdate(payload.new.payload);
+              }
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    window._supabasePull = pullFromSupabase;
+    window._supabasePush = pushToSupabase;
+    window._supabaseSignOut = async () => {
+      await supabase.auth.signOut();
+    };
+
+    const authScreen = document.getElementById('auth-screen');
+    const loginForm = document.getElementById('login-form');
+    const authError = document.getElementById('auth-error');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.textContent = '';
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Connexion...';
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = 'Se connecter';
+
+      if (error) {
+        authError.textContent = 'Identifiants invalides ou accès refusé (' + error.message + ')';
+      }
+    });
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session && session.user) {
+        currentUserEmail = session.user.email || '';
+        authScreen.style.display = 'none';
+        render(false);
+        await pullFromSupabase(false);
+        startRealtime();
+      } else {
+        currentUserEmail = '';
+        authScreen.style.display = 'flex';
+      }
+    });
+
+    setInterval(() => {
+      if (authScreen.style.display === 'none') {
+        pullFromSupabase(false);
+      }
+    }, 5000);
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+  </script>
+</body>
+</html>
