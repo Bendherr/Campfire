@@ -1327,6 +1327,7 @@
 
     window.INITIAL_DATA = INITIAL_DATA;
     window.__campfireState = () => sharedData;
+    window.__normalize = (raw) => normalizeData(raw);
 
     const cleanAvatar = (a) => String(a ?? '').replace(/[<>&"'`\\]/g, '').slice(0, 16) || '🙂';
     const cleanColor = (c, fallback = '#e9a86c') => (/^#[0-9a-f]{3,8}$/i.test(String(c)) ? String(c) : fallback);
@@ -4299,6 +4300,21 @@
     let pushQueued = false;
     let pushLatest = null;
     let pushFailed = false;
+    // Dernière version CONNUE du serveur : sert à ne renvoyer que les sections modifiées ici
+    let serverSnapshot = null;
+    let rpcMissing = false;      // la fonction campfire_patch n'existe pas encore côté Supabase
+    let realtimeOk = false;
+
+    const normalizeLocal = (raw) => (window.__normalize ? window.__normalize(raw) : raw);
+    // Sections (clés de premier niveau) qui ont changé ici par rapport au serveur
+    function diffSections(local) {
+      const base = serverSnapshot ? normalizeLocal(serverSnapshot) : {};
+      const patch = {};
+      for (const k of Object.keys(local)) {
+        if (stable(local[k]) !== stable(base[k])) patch[k] = local[k];
+      }
+      return patch;
+    }
 
     // Représentation texte STABLE (clés triées) : Postgres (jsonb) ne renvoie pas les clés dans
     // l'ordre où on les a envoyées. Avec JSON.stringify, chaque écriture était donc vue comme une
@@ -4339,9 +4355,11 @@
             .single();
           if (insErr) throw insErr;
           lastHash = stable(inserted.payload);
+          serverSnapshot = inserted.payload;
           window.onRemoteCampfireUpdate(inserted.payload);
         } else {
           const incomingHash = stable(data.payload);
+          serverSnapshot = data.payload;
           if (incomingHash !== lastHash) {
             lastHash = incomingHash;
             window.onRemoteCampfireUpdate(data.payload);
@@ -4370,11 +4388,34 @@
           pushQueued = false;
           // On envoie toujours la version la plus récente de l'état local, pas celle d'il y a une seconde
           const payload = (window.__campfireState && window.__campfireState()) || pushLatest;
-          lastHash = stable(payload);
-          const { error } = await supabase
-            .from('campfire_state')
-            .update({ payload, updated_at: new Date().toISOString() })
-            .eq('room_id', ROOM_ID);
+          const patch = diffSections(payload);
+          if (!Object.keys(patch).length) continue;   // rien n'a changé : rien à envoyer
+
+          let error = null;
+          if (!rpcMissing) {
+            // Fonction côté serveur : fusionne UNIQUEMENT les sections modifiées, en une opération atomique.
+            // Deux personnes qui modifient deux sections différentes ne s'écrasent donc plus.
+            const res = await supabase.rpc('campfire_patch', { p_room: ROOM_ID, p_patch: patch });
+            if (res.error && (res.error.code === 'PGRST202' || /campfire_patch/.test(res.error.message || ''))) {
+              rpcMissing = true;          // script SQL pas encore installé : ancien mode
+            } else if (res.error) {
+              error = res.error;
+            } else if (res.data && typeof res.data === 'object') {
+              const expected = { ...(serverSnapshot || {}), ...patch };
+              // Si personne d'autre n'a rien changé entre-temps, on évite de se re-télécharger soi-même
+              if (stable(expected) === stable(res.data)) lastHash = stable(res.data);
+              serverSnapshot = res.data;
+            }
+          }
+          if (rpcMissing) {
+            lastHash = stable(payload);
+            const r = await supabase
+              .from('campfire_state')
+              .update({ payload, updated_at: new Date().toISOString() })
+              .eq('room_id', ROOM_ID);
+            error = r.error;
+            if (!error) serverSnapshot = payload;
+          }
           if (error) throw error;
         }
         pushFailed = false;
@@ -4397,6 +4438,7 @@
           (payload) => {
             if (payload.new?.payload) {
               const incomingHash = stable(payload.new.payload);
+              serverSnapshot = payload.new.payload;
               if (incomingHash !== lastHash) {
                 lastHash = incomingHash;
                 window.onRemoteCampfireUpdate(payload.new.payload);
@@ -4404,7 +4446,10 @@
             }
           }
         )
-        .subscribe();
+        .subscribe((status) => {
+          realtimeOk = status === 'SUBSCRIBED';
+          if (realtimeOk) pullFromSupabase(false);   // rattrape ce qui a pu arriver pendant la coupure
+        });
     }
 
     window._supabasePull = pullFromSupabase;
@@ -4445,16 +4490,21 @@
         startRealtime();
       } else {
         currentUserEmail = '';
+        serverSnapshot = null;
         authScreen.style.display = 'flex';
         // Déconnexion volontaire : on n'oublie pas de vider la copie locale des données de la famille
         if (_event === 'SIGNED_OUT') { try { localStorage.removeItem('campfire_data_cache_v1'); } catch {} }
       }
     });
 
+    // Le temps réel prévient tout de suite ; la relecture périodique n'est qu'un filet de sécurité
+    // (toutes les 5 s s'il est coupé, toutes les 45 s sinon : moins de batterie et de requêtes).
+    let lastPoll = 0;
     setInterval(() => {
-      if (!document.hidden && authScreen.style.display === 'none') {
-        pullFromSupabase(false);
-      }
+      if (document.hidden || authScreen.style.display !== 'none') return;
+      if (Date.now() - lastPoll < (realtimeOk ? 45000 : 5000) - 500) return;
+      lastPoll = Date.now();
+      pullFromSupabase(false);
     }, 5000);
 
     // Au retour dans l'appli (réveil du téléphone, changement d'appli), on resynchronise tout de suite
