@@ -1518,9 +1518,7 @@
       }, 150);
     });
 
-    window.onRemoteCampfireUpdate = (payload) => {
-      if (!payload) return;
-      sharedData = normalizeData(payload);
+    function rerenderAfterRemote() {
       saveLocalCache();
       syncIdentityUI();
       if (isTypingInView()) {
@@ -1532,6 +1530,20 @@
       if (radioModalOpen) {
         openRadioModal(true);
       }
+    }
+
+    window.onRemoteCampfireUpdate = (payload) => {
+      if (!payload) return;
+      // Quand les événements ont leur propre tableau, la copie qui traîne dans le bloc général est ignorée
+      const keepEvents = window.__eventsTableMode ? sharedData.events : null;
+      sharedData = normalizeData(payload);
+      if (keepEvents) sharedData.events = keepEvents;
+      rerenderAfterRemote();
+    };
+
+    window.onRemoteEventsUpdate = (events) => {
+      sharedData.events = Array.isArray(events) ? events : [];
+      rerenderAfterRemote();
     };
 
     window.setSupabaseSyncStatus = (ok, label = '') => {
@@ -4431,12 +4443,53 @@
     let rpcMissing = false;      // la fonction campfire_patch n'existe pas encore côté Supabase
     let realtimeOk = false;
 
+    // ---- Événements : un tableau à eux (campfire_events), une ligne par événement ----
+    // Si le tableau n'existe pas encore côté Supabase, l'appli reste en ancien mode (événements dans le bloc général).
+    let eventsTableMode = false;
+    let eventsSnapshot = null;          // Map id -> signature de la ligne telle que connue du serveur
+    let eventsHash = '';
+    let eventsRefreshing = false;
+    let eventsRefreshTimer = null;
+    const setEventsMode = (v) => { eventsTableMode = v; window.__eventsTableMode = v; };
+
+    const evToRow = (ev) => ({
+      id: String(ev.id),
+      room_id: ROOM_ID,
+      title: String(ev.title || '').slice(0, 200),
+      ev_date: ev.date,
+      ev_time: ev.time || '12:00',
+      member_ids: Array.isArray(ev.memberIds) ? ev.memberIds : (ev.memberId ? [ev.memberId] : []),
+      color: ev.color || null,
+      recurrence: ev.recurrence || 'none'
+    });
+    const rowToEv = (r) => ({
+      id: r.id, title: r.title, date: r.ev_date, time: r.ev_time,
+      memberIds: Array.isArray(r.member_ids) ? r.member_ids : [], color: r.color || undefined,
+      recurrence: r.recurrence || 'none'
+    });
+    const canonRow = (r) => evToRow(rowToEv(r));
+    const rowsHash = (rows) => stable(rows.map(canonRow).sort((a, b) => a.id < b.id ? -1 : 1));
+
+    // Ce qui diffère entre les événements d'ici et ceux du serveur
+    function diffEvents(localEvents) {
+      const upserts = [], seen = new Set();
+      for (const ev of localEvents || []) {
+        if (!ev || !ev.id || !ev.date) continue;
+        const row = evToRow(ev), sig = stable(row);
+        seen.add(row.id);
+        if (eventsSnapshot.get(row.id) !== sig) upserts.push({ id: row.id, row, sig });
+      }
+      const deletes = [...eventsSnapshot.keys()].filter(id => !seen.has(id));
+      return { upserts, deletes };
+    }
+
     const normalizeLocal = (raw) => (window.__normalize ? window.__normalize(raw) : raw);
     // Sections (clés de premier niveau) qui ont changé ici par rapport au serveur
     function diffSections(local) {
       const base = serverSnapshot ? normalizeLocal(serverSnapshot) : {};
       const patch = {};
       for (const k of Object.keys(local)) {
+        if (k === 'events' && eventsTableMode) continue;      // gérés dans leur propre tableau
         if (stable(local[k]) !== stable(base[k])) patch[k] = local[k];
       }
       return patch;
@@ -4452,6 +4505,43 @@
           .map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
       }
       return JSON.stringify(v);
+    }
+
+    async function pullEvents() {
+      if (eventsRefreshing) return;
+      eventsRefreshing = true;
+      try {
+        const { data, error } = await supabase.from('campfire_events').select('*').eq('room_id', ROOM_ID);
+        if (error) {
+          if (/does not exist|schema cache|PGRST205|42P01/.test((error.code || '') + ' ' + (error.message || ''))) {
+            setEventsMode(false);          // le script SQL des événements n'est pas encore passé
+            return;
+          }
+          throw error;
+        }
+        setEventsMode(true);
+        const hash = rowsHash(data);
+        const snap = new Map(data.map(r => [r.id, stable(canonRow(r))]));
+        const first = eventsSnapshot === null;
+        // Des modifications d'ici pas encore envoyées ? On ne les écrase pas : elles partent d'abord.
+        if (!first && !pushInFlight) {
+          const local = (window.__campfireState && window.__campfireState().events) || [];
+          const d = diffEvents(local);
+          if (d.upserts.length || d.deletes.length) { pushToSupabase(window.__campfireState()); return; }
+        }
+        if (pushInFlight && !first) return;
+        eventsSnapshot = snap;
+        if (first || hash !== eventsHash) {
+          eventsHash = hash;
+          window.onRemoteEventsUpdate(data.map(rowToEv));
+        }
+      } finally {
+        eventsRefreshing = false;
+      }
+    }
+    function scheduleEventsRefresh() {
+      clearTimeout(eventsRefreshTimer);
+      eventsRefreshTimer = setTimeout(() => { pullEvents().catch(() => {}); }, 250);
     }
 
     async function pullFromSupabase(manual = false) {
@@ -4492,6 +4582,8 @@
           }
         }
 
+        await pullEvents();
+
         window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
         if (manual) toast('Synchronisé avec Supabase');
       } catch (err) {
@@ -4515,10 +4607,9 @@
           // On envoie toujours la version la plus récente de l'état local, pas celle d'il y a une seconde
           const payload = (window.__campfireState && window.__campfireState()) || pushLatest;
           const patch = diffSections(payload);
-          if (!Object.keys(patch).length) continue;   // rien n'a changé : rien à envoyer
 
           let error = null;
-          if (!rpcMissing) {
+          if (Object.keys(patch).length && !rpcMissing) {
             // Fonction côté serveur : fusionne UNIQUEMENT les sections modifiées, en une opération atomique.
             // Deux personnes qui modifient deux sections différentes ne s'écrasent donc plus.
             const res = await supabase.rpc('campfire_patch', { p_room: ROOM_ID, p_patch: patch });
@@ -4533,7 +4624,7 @@
               serverSnapshot = res.data;
             }
           }
-          if (rpcMissing) {
+          if (Object.keys(patch).length && rpcMissing) {
             lastHash = stable(payload);
             const r = await supabase
               .from('campfire_state')
@@ -4543,6 +4634,24 @@
             if (!error) serverSnapshot = payload;
           }
           if (error) throw error;
+
+          // Événements : on n'envoie que ceux qui ont été ajoutés, modifiés ou supprimés ici
+          if (eventsTableMode && eventsSnapshot) {
+            const d = diffEvents(payload.events);
+            if (d.upserts.length) {
+              const r = await supabase.from('campfire_events').upsert(d.upserts.map(u => u.row), { onConflict: 'id' });
+              if (r.error) throw r.error;
+              d.upserts.forEach(u => eventsSnapshot.set(u.id, u.sig));
+            }
+            if (d.deletes.length) {
+              const r = await supabase.from('campfire_events').delete().in('id', d.deletes).eq('room_id', ROOM_ID);
+              if (r.error) throw r.error;
+              d.deletes.forEach(id => eventsSnapshot.delete(id));
+            }
+            if (d.upserts.length || d.deletes.length) {
+              eventsHash = rowsHash((payload.events || []).filter(e => e && e.id && e.date).map(evToRow));
+            }
+          }
         }
         pushFailed = false;
         window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
@@ -4571,7 +4680,12 @@
             }
           }
         }
-      ).subscribe((status) => {
+      );
+      if (eventsTableMode) {
+        // Sans filtre : Supabase ne sait pas filtrer les suppressions. Chaque signal relit simplement la liste.
+        ch.on('postgres_changes', { event: '*', schema: 'public', table: 'campfire_events' }, scheduleEventsRefresh);
+      }
+      ch.subscribe((status) => {
         if (ch !== realtimeChannel) return;          // ancien canal déjà remplacé
         realtimeOk = status === 'SUBSCRIBED';
         if (realtimeOk) pullFromSupabase(false);     // rattrape ce qui a pu arriver pendant la coupure
@@ -4628,6 +4742,7 @@
       } else {
         currentUserEmail = '';
         serverSnapshot = null;
+        eventsSnapshot = null; eventsHash = ''; setEventsMode(false);
         authScreen.style.display = 'flex';
         // Déconnexion volontaire : on n'oublie pas de vider la copie locale des données de la famille
         if (_event === 'SIGNED_OUT') { try { localStorage.removeItem('campfire_data_cache_v1'); } catch {} }
