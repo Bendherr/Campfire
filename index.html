@@ -35,7 +35,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     /* Les swipes gauche/droite sont à nous : on empêche le navigateur de les prendre pour « page précédente »
        (le défilement vertical et le tirer-pour-actualiser restent normaux). */
-    html, body { overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+    html, body { overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
     html { background: var(--bg); }
     /* Le fond est une couche FIXE : il ne dépend plus de la hauteur de la page. Avant, la lueur
        du haut était étirée avec le corps de page, et « sautait » quand la hauteur changeait
@@ -255,11 +255,6 @@
       overflow: hidden;
       visibility: hidden;
     }
-    @keyframes enterLeft {
-      from { opacity: 0; transform: translate3d(-16%, 0, 0); }
-      to { opacity: 1; transform: none; }
-    }
-    .carousel-slide.enter-left { animation: enterLeft .3s cubic-bezier(.22, 1, .36, 1) both; }
     .carousel-slide {
       flex: 0 0 100%;
       width: 100%;
@@ -462,9 +457,43 @@
       animation: owFlicker 2.3s ease-in-out infinite;
     }
 
+    /* Feu plus vivant : flamme irrégulière, lueur qui respire de façon inégale, étincelles qui montent */
     @keyframes owFlicker {
-      0%, 100% { transform: scale(0.97, 1.02) rotate(-1.5deg); }
-      50% { transform: scale(1.03, 0.98) rotate(1.5deg); }
+      0%   { transform: scale(0.97, 1.02) rotate(-1.5deg); }
+      14%  { transform: scale(1.02, 1.05) rotate(0.8deg); }
+      31%  { transform: scale(0.99, 0.97) rotate(2deg); }
+      47%  { transform: scale(1.04, 1.03) rotate(-0.6deg); }
+      63%  { transform: scale(0.96, 1.06) rotate(-2deg); }
+      81%  { transform: scale(1.03, 0.99) rotate(1.2deg); }
+      100% { transform: scale(0.97, 1.02) rotate(-1.5deg); }
+    }
+    @keyframes owGlow {
+      0%   { transform: scale(1);    opacity: .85; }
+      18%  { transform: scale(1.07); opacity: 1; }
+      35%  { transform: scale(.98);  opacity: .8; }
+      58%  { transform: scale(1.1);  opacity: .95; }
+      80%  { transform: scale(1.02); opacity: .82; }
+      100% { transform: scale(1);    opacity: .85; }
+    }
+    .fire-glow { animation: owGlow 2.6s ease-in-out infinite; }
+    .fire-svg-hero .flame-anim { animation-duration: 1.9s; }
+    .spark {
+      position: absolute; left: 50%; bottom: 44%;
+      width: 3px; height: 3px; border-radius: 50%;
+      background: #ffc46b; box-shadow: 0 0 6px 1px #ff9e44;
+      opacity: 0; pointer-events: none;
+      animation: sparkRise var(--d, 3s) linear var(--del, 0s) infinite;
+    }
+    @keyframes sparkRise {
+      0%   { opacity: 0; transform: translate(var(--x0, 0px), 0) scale(1); }
+      12%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--x1, 12px), -150px) scale(.3); }
+    }
+    @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
+    .scene-tools { display: flex; align-items: center; gap: 10px; }
+    .sound-btn {
+      pointer-events: auto; border: 1px solid #ffffff22; background: #0b141a99; color: #f4d9a8;
+      width: 34px; height: 34px; border-radius: 50%; font-size: 16px; line-height: 1; padding: 0;
     }
 
     .member-orbit { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -980,8 +1009,8 @@
           <small>Accès privé famille</small>
         </div>
       </div>
-      <h2>Rejoindre le feu</h2>
-      <p class="sub" style="margin-bottom:16px">Connectez-vous avec votre compte familial Supabase.</p>
+      <h2>Rejoindre le feu familial</h2>
+      <p class="sub" style="margin-bottom:16px">Connectez-vous avec le compte créé pour vous.</p>
       <form id="login-form" class="form-grid" style="grid-template-columns:1fr">
         <div class="field">
           <label>Adresse e-mail</label>
@@ -1129,10 +1158,10 @@
       { id: 'camp', ico: '🔥', label: 'Camp', fullLabel: 'Le feu de camp', desc: 'Feu de camp & résumés' },
       { id: 'calendar', ico: '🪐', label: 'Calendrier', fullLabel: 'Calendrier', desc: 'Agenda, fêtes & jours fériés' },
       { id: 'quests', ico: '🧭', label: 'Quêtes', fullLabel: 'Quêtes', desc: 'To-Do liste et missions' },
-      { id: 'provisions', ico: '🧺', label: 'Ravito', fullLabel: 'Ravitaillement', desc: 'Liste de courses partagée' },
+      { id: 'provisions', ico: '🎒', label: 'Ravito', fullLabel: 'Ravitaillement', desc: 'Liste de courses partagée' },
       { id: 'artifacts', ico: '🔮', label: 'Artefacts', fullLabel: 'Artefacts', desc: 'Souhaits et idées cadeaux' },
       { id: 'birthdays', ico: '🎂', label: 'Anniv.', fullLabel: 'Anniversaires', desc: 'Dates importantes' },
-      { id: 'events', ico: '🗓️', label: 'Escales', fullLabel: 'Escales', desc: 'Ajouter ou gérer des rendez-vous' },
+      { id: 'events', ico: '⏳', label: 'Événements', fullLabel: 'Événements', desc: 'Ajouter ou gérer des rendez-vous' },
       { id: 'profiles', ico: '🧑‍🚀', label: 'Profils', fullLabel: 'Profils', desc: 'Avatars et membres' },
       { id: 'budget', ico: '◈', label: 'Budget', fullLabel: 'Budget familial', desc: 'Réserve et dépenses' },
       { id: 'trips', ico: '🛸', label: 'Expéditions', fullLabel: 'Expédition entre potes', desc: 'Tricount & remboursements' },
@@ -1366,7 +1395,32 @@
 
     let sharedData = normalizeData(loadLocalCache());
     let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
-    let lastReadMsgCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);
+    // Messages non lus : on retient l'IDENTIFIANT du dernier message lu (et non leur nombre),
+    // pour que suppressions et ajouts simultanés ne faussent plus le compteur.
+    const DEVICE_LAST_READ_MSG_ID_KEY = 'campfire_last_read_msg_id_v1';
+    let lastReadMsgId = (() => {
+      try {
+        const saved = localStorage.getItem(DEVICE_LAST_READ_MSG_ID_KEY);
+        if (saved !== null) return saved;
+        const oldCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);   // ancien format
+        return (sharedData.messages || [])[oldCount - 1]?.id || '';
+      } catch { return ''; }
+    })();
+    function markMessagesRead() {
+      const last = (sharedData.messages || []).slice(-1)[0];
+      lastReadMsgId = last ? last.id : '';
+      try { localStorage.setItem(DEVICE_LAST_READ_MSG_ID_KEY, lastReadMsgId); } catch {}
+    }
+    function unreadMessageCount() {
+      const msgs = sharedData.messages || [];
+      let from = 0;
+      if (lastReadMsgId) {
+        const idx = msgs.findIndex(m => m.id === lastReadMsgId);
+        if (idx === -1) { markMessagesRead(); return 0; }   // le dernier message lu a été supprimé
+        from = idx + 1;
+      }
+      return msgs.slice(from).filter(m => m.memberId !== activeUserId).length;
+    }
 
     // On garde la page en cours pour qu'un rafraîchissement ne ramène pas toujours au feu de camp
     const ROUTE_KEY = 'campfire_route_v1';
@@ -1389,8 +1443,7 @@
     function openModal(title, html, isRadio = false) {
       radioModalOpen = isRadio;
       if (isRadio) {
-        lastReadMsgCount = (sharedData.messages || []).length;
-        localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+        markMessagesRead();
         updateRadioBadge();
       }
       $('#modal').innerHTML = `
@@ -1635,12 +1688,9 @@
     }
 
     function updateRadioBadge() {
-      const totalMsgs = (sharedData.messages || []).length;
-      if (radioModalOpen) {
-        lastReadMsgCount = totalMsgs;
-        localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
-      }
-      const hasUnread = !radioModalOpen && totalMsgs > lastReadMsgCount;
+      if (radioModalOpen) markMessagesRead();
+      const unreadCount = radioModalOpen ? 0 : unreadMessageCount();
+      const hasUnread = unreadCount > 0;
       const mDot = $('#mobileRadioDot');
       const dDot = $('#desktopRadioDot');
       if (mDot) mDot.classList.toggle('show', hasUnread);
@@ -1648,7 +1698,6 @@
 
       // Pastille sur l'icône de l'appli installée (Android, iOS 16.4+, ordinateur)
       try {
-        const unreadCount = hasUnread ? totalMsgs - lastReadMsgCount : 0;
         if (unreadCount > 0 && navigator.setAppBadge) navigator.setAppBadge(unreadCount);
         else if (navigator.clearAppBadge) navigator.clearAppBadge();
       } catch {}
@@ -1683,6 +1732,11 @@
       return ordered;
     }
 
+    // Ordre de glissement : onglets de la barre, puis ceux de « Plus » dans l'ordre choisi
+    function getCarouselRoutes() {
+      return [...getConfiguredBottomTabs(), ...getConfiguredMoreTabs()];
+    }
+
     function renderNavigation() {
       $('#sideNav').innerHTML = [
         ...ALL_MODULES.map(mod => `
@@ -1707,7 +1761,7 @@
           const mod = ALL_MODULES.find(m => m.id === id);
           return `<button type="button" data-nav="${mod.id}" class="${route === mod.id ? 'active' : ''}" onclick="go('${mod.id}')"><i>${mod.ico}</i><span>${esc(mod.label)}</span></button>`;
         }),
-        `<button type="button" data-nav="more" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>`
+        `<button type="button" data-nav="more" class="${bottomIds.includes(route) ? '' : 'active'}" onclick="openMoreModal()"><i>✨</i><span>Plus</span></button>`
       ].join('');
 
       const radioBtn = $('#mobileRadioBtn');
@@ -1751,12 +1805,12 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      const wasInBar = getConfiguredBottomTabs().includes(prev);
+      const routes = getCarouselRoutes();
+      const adjacent = Math.abs(routes.indexOf(prev) - routes.indexOf(nextRoute)) === 1;
       route = nextRoute;
       if (nextRoute === 'calendar') calendarMonthsLoaded = 4;
-      render(false, wasInBar);
+      render(false, adjacent);
       showFromTop(prev, y);
-      if (!wasInBar) window.scrollTo(0, 0);
     }
 
     let carouselMovingTimer = null;
@@ -1780,7 +1834,7 @@
 
     // Seuls l'onglet actif et ses deux voisins (visibles pendant un swipe) sont dessinés.
     function hydrateNeighbors() {
-      const tabs = getConfiguredBottomTabs();
+      const tabs = getCarouselRoutes();
       const i = tabs.indexOf(route);
       if (i < 0) return;
       [i - 1, i, i + 1].forEach(k => {
@@ -1803,26 +1857,17 @@
       renderNavigation();
 
       const track = $('#carouselTrack');
-      const bottomTabs = getConfiguredBottomTabs();
-      const activeIdx = bottomTabs.indexOf(route);
+      const routes = getCarouselRoutes();
+      let activeIdx = routes.indexOf(route);
+      if (activeIdx === -1) { route = routes[0]; activeIdx = 0; }
 
-      if (activeIdx !== -1) {
-        track.innerHTML = bottomTabs.map((tabId, i) => {
-          const near = Math.abs(i - activeIdx) <= 1;
-          return `<section class="carousel-slide ${tabId === route ? 'is-active' : ''}" data-slide="${tabId}"${near ? ' data-filled="1"' : ''}>${near ? getViewHtmlByRoute(tabId) : ''}</section>`;
-        }).join('');
+      track.innerHTML = routes.map((tabId, i) => {
+        const near = Math.abs(i - activeIdx) <= 1;
+        return `<section class="carousel-slide ${tabId === route ? 'is-active' : ''}" data-slide="${tabId}"${near ? ' data-filled="1"' : ''}>${near ? getViewHtmlByRoute(tabId) : ''}</section>`;
+      }).join('');
 
-        track.style.transition = animateCarousel ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-        track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
-      } else {
-        track.innerHTML = `
-          <section class="carousel-slide is-active" data-slide="${route}" data-filled="1">
-            ${getViewHtmlByRoute(route)}
-          </section>
-        `;
-        track.style.transition = 'none';
-        track.style.transform = 'translate3d(0, 0, 0)';
-      }
+      track.style.transition = animateCarousel ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
 
       if (draft && route === 'camp') {
         const el = document.getElementById('camp-msg-input');
@@ -1843,24 +1888,12 @@
       if (scrollToTop) window.scrollTo(0, 0);
     }
 
-    // Depuis un onglet du menu « Plus » : glisser vers la droite ramène au camp
-    function backToCamp() {
-      route = 'camp';
-      render(false, false);
-      window.scrollTo(0, 0);
-      const sec = document.querySelector('.carousel-slide.is-active');
-      if (sec) {
-        sec.classList.add('enter-left');
-        setTimeout(() => sec.classList.remove('enter-left'), 340);
-      }
-    }
-
     // =========================================================================
     // SWIPE ENTRE ONGLETS — fonctionne sur TOUTE la surface de l'écran
     // (avant, il n'écoutait que la zone occupée par le contenu : en dessous d'une
     // liste courte, le geste ne faisait rien)
     // =========================================================================
-    const swipe = { on: false, drag: false, locked: false, mode: 'tabs', x0: 0, y0: 0, x: 0, t0: 0, scrollY: 0 };
+    const swipe = { on: false, drag: false, locked: false, x0: 0, y0: 0, x: 0, t0: 0, scrollY: 0 };
     const SWIPE_LOCK_PX = 10;
 
     function swipeBlocked(target) {
@@ -1887,9 +1920,9 @@
       const track = $('#carouselTrack');
       swipe.scrollY = window.scrollY;
       track.style.transition = 'none';
-      if (swipe.mode === 'tabs') setCarouselMoving(true);
+      setCarouselMoving(true);
       // Les pages voisines s'affichent depuis leur HAUT, même si on est descendu dans la page actuelle
-      if (swipe.mode === 'tabs' && swipe.scrollY > 0) {
+      if (swipe.scrollY > 0) {
         track.querySelectorAll('.carousel-slide:not(.is-active)').forEach(s => {
           s.style.transform = `translateY(${swipe.scrollY}px)`;
         });
@@ -1897,16 +1930,11 @@
     }
 
     function swipeMove(dx) {
-      const track = $('#carouselTrack');
-      if (swipe.mode === 'tabs') {
-        const tabs = getConfiguredBottomTabs();
-        const idx = tabs.indexOf(route);
-        let eff = dx;
-        if ((idx === 0 && dx > 0) || (idx === tabs.length - 1 && dx < 0)) eff = dx * 0.28;
-        track.style.transform = `translate3d(${-(idx * swipeWidth()) + eff}px, 0, 0)`;
-      } else {
-        track.style.transform = `translate3d(${Math.max(0, dx)}px, 0, 0)`;
-      }
+      const tabs = getCarouselRoutes();
+      const idx = tabs.indexOf(route);
+      let eff = dx;
+      if ((idx === 0 && dx > 0) || (idx === tabs.length - 1 && dx < 0)) eff = dx * 0.28;
+      $('#carouselTrack').style.transform = `translate3d(${-(idx * swipeWidth()) + eff}px, 0, 0)`;
     }
 
     function swipeEnd() {
@@ -1923,36 +1951,27 @@
       const flick = Math.abs(dx) > 36 && Math.abs(dx) / dt > 0.45; // geste rapide : pas besoin d'aller loin
       const settle = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
 
-      if (swipe.mode === 'tabs') {
-        const tabs = getConfiguredBottomTabs();
-        const idx = tabs.indexOf(route);
-        let next = idx;
-        if ((dx < -threshold || (flick && dx < 0)) && idx < tabs.length - 1) next = idx + 1;
-        else if ((dx > threshold || (flick && dx > 0)) && idx > 0) next = idx - 1;
+      const tabs = getCarouselRoutes();
+      const idx = tabs.indexOf(route);
+      let next = idx;
+      if ((dx < -threshold || (flick && dx < 0)) && idx < tabs.length - 1) next = idx + 1;
+      else if ((dx > threshold || (flick && dx > 0)) && idx > 0) next = idx - 1;
 
-        track.style.transition = settle;
-        track.style.transform = `translate3d(-${next * 100}%, 0, 0)`;
-        setCarouselMoving(false, 340);
+      track.style.transition = settle;
+      track.style.transform = `translate3d(-${next * 100}%, 0, 0)`;
+      setCarouselMoving(false, 340);
 
-        if (next !== idx) {
-          const prev = route;
-          route = tabs[next];
-          markActiveSlide();
-          if (route === 'calendar') calendarMonthsLoaded = 4;
-          hydrateNeighbors();
-          syncIdentityUI();
-          renderNavigation();
-          if (route === 'camp') startCampBubbles();
-          else stopCampBubbles();
-          showFromTop(prev, swipe.scrollY);
-        }
-      } else if (dx > threshold || (flick && dx > 0)) {
-        track.style.transition = 'transform 0.18s ease-out';
-        track.style.transform = 'translate3d(100%, 0, 0)';
-        setTimeout(backToCamp, 170);
-      } else {
-        track.style.transition = settle;
-        track.style.transform = 'translate3d(0, 0, 0)';
+      if (next !== idx) {
+        const prev = route;
+        route = tabs[next];
+        markActiveSlide();
+        if (route === 'calendar') calendarMonthsLoaded = 4;
+        hydrateNeighbors();
+        syncIdentityUI();
+        renderNavigation();
+        if (route === 'camp') startCampBubbles();
+        else stopCampBubbles();
+        showFromTop(prev, swipe.scrollY);
       }
     }
 
@@ -1961,7 +1980,6 @@
       swipe.drag = false;
       swipe.locked = false;
       if (e.touches.length !== 1 || swipeBlocked(e.target)) return;
-      swipe.mode = getConfiguredBottomTabs().includes(route) ? 'tabs' : 'back';
       swipe.on = true;
       swipe.x0 = swipe.x = e.touches[0].clientX;
       swipe.y0 = e.touches[0].clientY;
@@ -1978,7 +1996,6 @@
       if (!swipe.drag) {
         if (Math.abs(dy) > SWIPE_LOCK_PX && Math.abs(dy) > Math.abs(dx)) { swipe.locked = true; return; } // défilement vertical
         if (Math.abs(dx) <= SWIPE_LOCK_PX || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        if (swipe.mode === 'back' && dx < 0) { swipe.locked = true; return; }
         swipe.drag = true;
         swipeBegin();
       }
@@ -2515,6 +2532,7 @@
     }
 
     function startCampBubbles() {
+      FireSound.sync();
       clearTimeout(campChat.timer);
       campChat.gen++;
       campChat.bubbles.forEach(b => campDismiss(b, true));
@@ -2525,6 +2543,7 @@
     }
 
     function stopCampBubbles() {
+      FireSound.sync();
       clearTimeout(campChat.timer);
       campChat.gen++;
       campChat.bubbles.forEach(b => campDismiss(b, true));
@@ -2544,6 +2563,96 @@
         campChat.bubbles = [];
       }, 150);
     });
+
+    function sparksHtml() {
+      let h = '';
+      for (let i = 0; i < 9; i++) {
+        const x0 = (Math.random() * 30 - 15).toFixed(0);
+        const x1 = (Number(x0) + Math.random() * 40 - 20).toFixed(0);
+        h += `<span class="spark" style="--x0:${x0}px;--x1:${x1}px;--d:${(2.2 + Math.random() * 2.4).toFixed(1)}s;--del:${(Math.random() * 4).toFixed(1)}s"></span>`;
+      }
+      return h;
+    }
+
+    // Crépitement du feu, fabriqué en direct (aucun fichier son) : grondement sourd + petits claquements.
+    // Désactivé par défaut ; le choix est retenu sur chaque appareil.
+    const FireSound = (() => {
+      const KEY = 'campfire_sound_v1';
+      let ctx = null, master = null, noise = null, timer = null, gen = 0, playing = false;
+      let want = false;
+      try { want = localStorage.getItem(KEY) === '1'; } catch {}
+
+      function ensure() {
+        if (ctx) return true;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+        const len = ctx.sampleRate * 2;
+        noise = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        // grondement : bruit filtré vers les graves
+        const rumble = ctx.createBufferSource(); rumble.buffer = noise; rumble.loop = true;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+        const g = ctx.createGain(); g.gain.value = 0.10;
+        rumble.connect(lp); lp.connect(g); g.connect(master); rumble.start();
+        return true;
+      }
+      function pop() {
+        const t = ctx.currentTime;
+        const src = ctx.createBufferSource(); src.buffer = noise;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.value = 700 + Math.random() * 3800; bp.Q.value = 0.8 + Math.random() * 2.5;
+        const g = ctx.createGain();
+        const dur = 0.012 + Math.random() * 0.05;
+        g.gain.setValueAtTime(0.25 + Math.random() * 0.6, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(bp); bp.connect(g); g.connect(master);
+        src.start(t, Math.random() * 1.5, dur + 0.02);
+      }
+      function loop(myGen) {
+        if (myGen !== gen || !playing) return;
+        const burst = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 3) : 1;
+        for (let i = 0; i < burst; i++) setTimeout(() => { if (myGen === gen && playing) pop(); }, i * (15 + Math.random() * 50));
+        timer = setTimeout(() => loop(myGen), 90 + Math.random() * 750);
+      }
+      function start() {
+        if (playing || !ensure()) return;
+        playing = true; gen++;
+        try { ctx.resume(); } catch {}
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
+        loop(gen);
+      }
+      function stop() {
+        if (!playing) return;
+        playing = false; gen++; clearTimeout(timer);
+        try { master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); } catch {}
+      }
+      function sync() {
+        const should = want && route === 'camp' && !document.hidden;
+        if (should) {
+          if (!ctx) armOnGesture(); else start();
+        } else stop();
+      }
+      // Les navigateurs exigent un geste de l'utilisateur avant tout son : on démarre au premier toucher
+      let armed = false;
+      function armOnGesture() {
+        if (armed) return; armed = true;
+        const go = () => { armed = false; window.removeEventListener('pointerdown', go, true); if (want && route === 'camp') start(); };
+        window.addEventListener('pointerdown', go, true);
+      }
+      function toggle() {
+        want = !want;
+        try { localStorage.setItem(KEY, want ? '1' : '0'); } catch {}
+        if (want) start(); else stop();
+        document.querySelectorAll('.sound-btn').forEach(b => { b.textContent = want ? '🔊' : '🔇'; });
+      }
+      document.addEventListener('visibilitychange', sync);
+      return { toggle, sync, isOn: () => want };
+    })();
+    function toggleFireSound() { FireSound.toggle(); }
 
     function campView() {
       const members = sharedData.members || [];
@@ -2568,7 +2677,8 @@
         .filter(b => b.days >= 0 && b.days <= bdayDays)
         .sort((a, b) => a.days - b.days);
 
-      const recentTodos = (sharedData.todos || []).filter(t => daysAgoFromMs(t.createdAt || Date.now()) <= listDays);
+      // Une quête cochée disparaît du camp (elle reste dans l'onglet Quêtes)
+      const recentTodos = (sharedData.todos || []).filter(t => !t.done && daysAgoFromMs(t.createdAt || Date.now()) <= listDays);
       const recentArtifacts = (sharedData.wishlist || []).filter(w => daysAgoFromMs(w.createdAt || Date.now()) <= artDays);
 
       const seatedHtml = members.map((m, idx) => {
@@ -2593,11 +2703,15 @@
               <h3>Le feu de camp</h3>
               <p>Cliquez autour du feu pour faire parler l'équipage.</p>
             </div>
-            <span class="moon">☾</span>
+            <div class="scene-tools">
+              <button type="button" class="sound-btn" aria-label="Son du feu" onclick="event.stopPropagation(); toggleFireSound()">${FireSound.isOn() ? '🔊' : '🔇'}</button>
+              <span class="moon">☾</span>
+            </div>
           </div>
 
           <div class="fire-wrap">
             <div class="fire-glow"></div>
+            ${sparksHtml()}
             <div class="fire-svg-hero">${campfireSvg()}</div>
           </div>
 
@@ -2655,17 +2769,17 @@
         <div class="home-grid">
           <section class="panel panel-pad">
             <div class="panel-title">
-              <h3>🧭 Nouvelle quêtes</h3>
+              <h3>🧭 Quêtes en cours</h3>
               <button type="button" class="btn small" onclick="go('quests')">Quêtes ↗</button>
             </div>
             ${recentTodos.length ? recentTodos.map(q => `
-              <div class="list-row">
-                <span>${q.done ? '✅' : '▫️'}</span>
+              <label class="list-row" style="cursor:pointer">
+                <input type="checkbox" aria-label="Terminer la quête" onchange="toggleTodoItem('${q.id}')" />
                 <div class="row-main">
-                  <strong style="${q.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(q.text)}</strong>
+                  <strong>${esc(q.text)}</strong>
                 </div>
-              </div>
-            `).join('') : '<div class="empty">Aucune nouvelle quête.</div>'}
+              </label>
+            `).join('') : '<div class="empty">Aucune quête en cours.</div>'}
           </section>
 
           <section class="panel panel-pad">
@@ -2971,7 +3085,7 @@
               </div>
               <button type="button" class="btn small danger" onclick="deleteQuestItem('${g.id}')">×</button>
             </div>
-          `).join('') : '<div class="empty">🧺<br>Soute vide : rien à rapporter pour le moment.</div>'}
+          `).join('') : '<div class="empty">🎒<br>Soute vide : rien à rapporter pour le moment.</div>'}
         </section>
       `;
     }
@@ -3107,11 +3221,7 @@
     }
 
     async function deleteRadioMsg(id) {
-      const delIdx = (sharedData.messages || []).findIndex(m => m.id === id);
       sharedData.messages = (sharedData.messages || []).filter(m => m.id !== id);
-      if (delIdx >= 0 && delIdx < lastReadMsgCount) lastReadMsgCount = Math.max(0, lastReadMsgCount - 1);
-      lastReadMsgCount = Math.min(lastReadMsgCount, sharedData.messages.length);
-      localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
       render(false);
       openRadioModal(false);
       toast('Message supprimé');
@@ -3129,7 +3239,7 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Agenda</div>
-            <h2>Escales & Rendez-vous</h2>
+            <h2>Événements & Rendez-vous</h2>
             <p class="sub">Ajoutez, modifiez ou supprimez des événements.</p>
           </div>
         </div>
@@ -4055,8 +4165,7 @@
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: activeUserId, text, time });
-      lastReadMsgCount = sharedData.messages.length;
-      try { localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount)); } catch {}
+      markMessagesRead();
       input.value = '';
       updateRadioBadge();
       campSpeakNow({ key: 'msg:mine', lines: [{ memberId: activeUserId, text: `📻 ${campClean(text, 110)}` }] });
@@ -4071,20 +4180,37 @@
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: activeUserId, text, time });
-      lastReadMsgCount = sharedData.messages.length;
-      localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
+      markMessagesRead();
       render(false);
       openRadioModal(false);
       await pushToSupabase();
+    }
+
+    // Les souhaits et les voyages mémorisent les prénoms en texte : on les met à jour avec le profil
+    function renameEverywhere(oldName, newName) {
+      const same = (x) => String(x || '').toLowerCase() === oldName.toLowerCase();
+      (sharedData.wishlist || []).forEach(w => { if (same(w.forMember)) w.forMember = newName; });
+      (sharedData.trips || []).forEach(t => {
+        t.participants = (t.participants || []).map(p => same(p) ? newName : p)
+          .filter((p, i, a) => a.findIndex(q => String(q).toLowerCase() === String(p).toLowerCase()) === i);
+        (t.expenses || []).forEach(ex => {
+          if (same(ex.payer)) ex.payer = newName;
+          if (Array.isArray(ex.split)) ex.split = ex.split.map(p => same(p) ? newName : p)
+            .filter((p, i, a) => a.indexOf(p) === i);
+        });
+      });
     }
 
     async function saveProfile(e) {
       e.preventDefault();
       const idx = sharedData.members.findIndex(m => m.id === activeUserId);
       if (idx === -1) return;
+      const oldName = sharedData.members[idx].name;
+      const newName = $('#prof-name').value.trim() || oldName;
+      if (newName !== oldName) renameEverywhere(oldName, newName);
       sharedData.members[idx] = {
         ...sharedData.members[idx],
-        name: $('#prof-name').value.trim() || sharedData.members[idx].name,
+        name: newName,
         birthday: $('#prof-bday').value || '',
         avatar: $('#prof-avatar').value.trim() || '🧑‍🚀',
         color: $('#prof-color').value || '#e9a86c'
@@ -4430,26 +4556,37 @@
 
     function startRealtime() {
       if (realtimeChannel) return;
-      realtimeChannel = supabase
-        .channel('campfire-realtime')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'campfire_state', filter: `room_id=eq.${ROOM_ID}` },
-          (payload) => {
-            if (payload.new?.payload) {
-              const incomingHash = stable(payload.new.payload);
-              serverSnapshot = payload.new.payload;
-              if (incomingHash !== lastHash) {
-                lastHash = incomingHash;
-                window.onRemoteCampfireUpdate(payload.new.payload);
-              }
+      const ch = supabase.channel('campfire-realtime');
+      realtimeChannel = ch;
+      ch.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'campfire_state', filter: `room_id=eq.${ROOM_ID}` },
+        (payload) => {
+          if (payload.new?.payload) {
+            const incomingHash = stable(payload.new.payload);
+            serverSnapshot = payload.new.payload;
+            if (incomingHash !== lastHash) {
+              lastHash = incomingHash;
+              window.onRemoteCampfireUpdate(payload.new.payload);
             }
           }
-        )
-        .subscribe((status) => {
-          realtimeOk = status === 'SUBSCRIBED';
-          if (realtimeOk) pullFromSupabase(false);   // rattrape ce qui a pu arriver pendant la coupure
-        });
+        }
+      ).subscribe((status) => {
+        if (ch !== realtimeChannel) return;          // ancien canal déjà remplacé
+        realtimeOk = status === 'SUBSCRIBED';
+        if (realtimeOk) pullFromSupabase(false);     // rattrape ce qui a pu arriver pendant la coupure
+        else setTimeout(() => { if (ch === realtimeChannel && !realtimeOk) restartRealtime(); }, 4000);
+      });
+    }
+
+    // Sur téléphone, la connexion temps réel est coupée quand l'appli passe en arrière-plan :
+    // on la reconstruit proprement au retour (c'est ce qui manquait pour voir les changements sans actualiser).
+    async function restartRealtime() {
+      const old = realtimeChannel;
+      realtimeChannel = null;
+      realtimeOk = false;
+      try { if (old) await supabase.removeChannel(old); } catch {}
+      startRealtime();
     }
 
     window._supabasePull = pullFromSupabase;
@@ -4509,7 +4646,9 @@
 
     // Au retour dans l'appli (réveil du téléphone, changement d'appli), on resynchronise tout de suite
     const resyncNow = () => {
-      if (!document.hidden && authScreen.style.display === 'none') pullFromSupabase(false);
+      if (document.hidden || authScreen.style.display !== 'none') return;
+      if (!realtimeOk && realtimeChannel) restartRealtime();
+      pullFromSupabase(false);
     };
     document.addEventListener('visibilitychange', resyncNow);
     window.addEventListener('focus', resyncNow);
