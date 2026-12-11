@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#101b25">
+  <meta name="mobile-web-app-capable" content="yes">
 
   <title>Campfire — Notre petite constellation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,10 +33,24 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
+    /* Les swipes gauche/droite sont à nous : on empêche le navigateur de les prendre pour « page précédente »
+       (le défilement vertical et le tirer-pour-actualiser restent normaux). */
+    html, body { overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+    html { background: var(--bg); }
+    /* Le fond est une couche FIXE : il ne dépend plus de la hauteur de la page. Avant, la lueur
+       du haut était étirée avec le corps de page, et « sautait » quand la hauteur changeait
+       au moment d'arriver sur un onglet. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% -15%, #284453 0%, var(--bg) 55%);
+    }
     body {
       margin: 0;
-      background: radial-gradient(ellipse at 50% -15%, #284453 0%, var(--bg) 55%);
+      background: transparent;
       color: var(--text);
       font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
@@ -241,6 +255,11 @@
       overflow: hidden;
       visibility: hidden;
     }
+    @keyframes enterLeft {
+      from { opacity: 0; transform: translate3d(-16%, 0, 0); }
+      to { opacity: 1; transform: none; }
+    }
+    .carousel-slide.enter-left { animation: enterLeft .3s cubic-bezier(.22, 1, .36, 1) both; }
     .carousel-slide {
       flex: 0 0 100%;
       width: 100%;
@@ -368,9 +387,7 @@
       flex-wrap: wrap;
     }
     .panel-title h3 { font: 600 16px 'Space Grotesk', sans-serif; margin: 0; }
-    .muted { color: var(--muted); }
     .tiny { font-size: 11px; color: var(--muted); }
-    .mono { font-family: 'DM Mono', monospace; }
 
     /* Scène Feu de camp Outer Wilds */
     .camp-scene {
@@ -580,14 +597,14 @@
       gap: 16px;
       margin-top: 16px;
     }
-    .event-row, .feed-row, .list-row, .gift-row, .expense-row {
+    .event-row, .list-row, .gift-row, .expense-row {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
       border-bottom: 1px solid #ffffff10;
     }
-    .event-row:last-child, .feed-row:last-child, .list-row:last-child, .gift-row:last-child, .expense-row:last-child { border-bottom: 0; }
+    .event-row:last-child, .list-row:last-child, .gift-row:last-child, .expense-row:last-child { border-bottom: 0; }
 
     .colored-event-row {
       border-radius: 12px;
@@ -667,6 +684,44 @@
       accent-color: var(--gold);
       width: 100%;
     }
+
+    /* Cases à cocher : une petite braise qui s'allume quand c'est fait */
+    input[type="checkbox"] {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 2px solid #5f7a86;
+      border-radius: 50%;
+      background: #0e1b24;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, box-shadow .25s, transform .15s;
+    }
+    input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 6px;
+      height: 11px;
+      border: solid #2a1608;
+      border-width: 0 2.6px 2.6px 0;
+      border-radius: 1px;
+      transform: translate(-50%, -50%) rotate(45deg) scale(0);
+      transition: transform .22s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    input[type="checkbox"]:hover { border-color: var(--gold); }
+    input[type="checkbox"]:active { transform: scale(.9); }
+    input[type="checkbox"]:checked {
+      border-color: #f4a85a;
+      background: radial-gradient(circle at 35% 28%, #ffe2a0 0%, #f6a64f 52%, #e0702f 100%);
+      box-shadow: 0 0 0 4px #f18a4b1f, 0 0 14px #f18a4b66;
+    }
+    input[type="checkbox"]:checked::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
+    input[type="checkbox"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
     .tag {
       display: inline-flex;
@@ -830,12 +885,6 @@
       cursor: grabbing;
     }
     .more-tile.no-anim { transition: none !important; }
-    .more-tile.reordering {
-      border-color: var(--orange);
-      background: #243744;
-      box-shadow: 0 0 0 2px #f18a4b55;
-      transform: scale(1.03);
-    }
     .more-tile-ico { font-size: 22px; line-height: 1; }
     .more-tile strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .more-tile small { display: block; font-size: 11px; color: var(--muted); }
@@ -850,7 +899,7 @@
       background: #0d1821f2;
       backdrop-filter: blur(15px);
       border-top: 1px solid #ffffff18;
-      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       grid-template-columns: repeat(5, 1fr);
     }
     .mobile-nav button {
@@ -859,13 +908,28 @@
       color: #91a5aa;
       display: grid;
       justify-items: center;
-      gap: 3px;
-      font-size: 10px;
+      align-content: center;
+      gap: 4px;
+      min-width: 0;
+      min-height: 52px;
+      font-size: 10.5px;
       font-weight: 500;
-      padding: 4px 2px;
+      padding: 4px 1px;
+      border-radius: 14px;
+      transition: color .2s, background .2s;
     }
-    .mobile-nav button.active { color: var(--gold); }
-    .mobile-nav i { font-style: normal; font-size: 19px; line-height: 1.1; }
+    .mobile-nav button span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mobile-nav button.active { color: var(--gold); background: #e8b86d14; }
+    .mobile-nav i { font-style: normal; font-size: 22px; line-height: 1.1; transition: transform .2s; }
+    .mobile-nav button.active i { transform: translateY(-1px) scale(1.08); }
+    /* 6 colonnes (5 onglets + Plus) : on resserre un peu pour que tout tienne */
+    .mobile-nav.dense button { font-size: 10px; }
+    .mobile-nav.dense i { font-size: 20px; }
 
     .toast {
       position: fixed;
@@ -887,7 +951,7 @@
       aside { display: none; }
       .mobile-top { display: flex; }
       .mobile-nav { display: grid; }
-      .carousel-slide { padding: 16px 14px 92px; }
+      .carousel-slide { padding: 16px 14px 104px; }
       .home-grid { grid-template-columns: 1fr; }
       .camp-scene { min-height: 490px; }
     }
@@ -1065,16 +1129,17 @@
       { id: 'camp', ico: '🔥', label: 'Camp', fullLabel: 'Le feu de camp', desc: 'Feu de camp & résumés' },
       { id: 'calendar', ico: '🪐', label: 'Calendrier', fullLabel: 'Calendrier', desc: 'Agenda, fêtes & jours fériés' },
       { id: 'quests', ico: '🧭', label: 'Quêtes', fullLabel: 'Quêtes', desc: 'To-Do liste et missions' },
-      { id: 'provisions', ico: '🧺', label: 'Provisions', fullLabel: 'Provisions', desc: 'Liste de courses partagée' },
+      { id: 'provisions', ico: '🧺', label: 'Ravito', fullLabel: 'Ravitaillement', desc: 'Liste de courses partagée' },
       { id: 'artifacts', ico: '🔮', label: 'Artefacts', fullLabel: 'Artefacts', desc: 'Souhaits et idées cadeaux' },
       { id: 'birthdays', ico: '🎂', label: 'Anniv.', fullLabel: 'Anniversaires', desc: 'Dates importantes' },
-      { id: 'events', ico: '🗓️', label: 'Événements', fullLabel: 'Événements', desc: 'Ajouter ou gérer des rendez-vous' },
+      { id: 'events', ico: '🗓️', label: 'Escales', fullLabel: 'Escales', desc: 'Ajouter ou gérer des rendez-vous' },
       { id: 'profiles', ico: '🧑‍🚀', label: 'Profils', fullLabel: 'Profils', desc: 'Avatars et membres' },
       { id: 'budget', ico: '◈', label: 'Budget', fullLabel: 'Budget familial', desc: 'Réserve et dépenses' },
       { id: 'trips', ico: '🛸', label: 'Expéditions', fullLabel: 'Expédition entre potes', desc: 'Tricount & remboursements' },
       { id: 'settings', ico: '⚙️', label: 'Réglages', fullLabel: 'Paramètres', desc: 'Durées, onglets & compte' }
     ];
 
+    const MAX_BOTTOM_TABS = 5;
     const DEFAULT_BOTTOM_TABS = ['camp', 'calendar', 'quests', 'provisions'];
     const DEFAULT_MORE_TABS = ['artifacts', 'birthdays', 'events', 'profiles', 'budget', 'trips', 'settings'];
 
@@ -1125,7 +1190,7 @@
       const now = new Date();
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let next = new Date(now.getFullYear(), m - 1, d);
-      if (next < base) next.setFullYear(next.getFullYear() + 1);
+      if (next < base) next = new Date(now.getFullYear() + 1, m - 1, d);
       return Math.round((next - base) / 86400000);
     }
 
@@ -1134,8 +1199,8 @@
       const now = new Date();
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let next = new Date(now.getFullYear(), m - 1, d);
-      if (next < base) next.setFullYear(next.getFullYear() + 1);
-      return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+      if (next < base) next = new Date(now.getFullYear() + 1, m - 1, d);
+      return toIsoDate(next);
     }
 
     function daysAgoFromMs(ms) {
@@ -1261,12 +1326,18 @@
     });
 
     window.INITIAL_DATA = INITIAL_DATA;
+    window.__campfireState = () => sharedData;
+
+    const cleanAvatar = (a) => String(a ?? '').replace(/[<>&"'`\\]/g, '').slice(0, 16) || '🙂';
+    const cleanColor = (c, fallback = '#e9a86c') => (/^#[0-9a-f]{3,8}$/i.test(String(c)) ? String(c) : fallback);
 
     function normalizeData(raw) {
       const base = INITIAL_DATA();
       return {
         ...base,
         ...(raw || {}),
+        members: (Array.isArray(raw?.members) && raw.members.length ? raw.members : base.members)
+          .map(m => ({ ...m, avatar: cleanAvatar(m.avatar), color: cleanColor(m.color) })),
         todos: Array.isArray(raw?.todos) ? raw.todos : base.todos,
         groceries: Array.isArray(raw?.groceries) ? raw.groceries : base.groceries,
         settings: {
@@ -1282,7 +1353,17 @@
       };
     }
 
-    let sharedData = INITIAL_DATA();
+    // Copie locale des dernières données : affichage immédiat au lancement (au lieu des données de
+    // démonstration pendant la synchro) et consultation possible sans réseau.
+    const DATA_CACHE_KEY = 'campfire_data_cache_v1';
+    function loadLocalCache() {
+      try { return JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || 'null'); } catch { return null; }
+    }
+    function saveLocalCache() {
+      try { localStorage.setItem(DATA_CACHE_KEY, JSON.stringify(sharedData)); } catch {}
+    }
+
+    let sharedData = normalizeData(loadLocalCache());
     let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
     let lastReadMsgCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);
 
@@ -1301,9 +1382,6 @@
     let selectedArtifactPerson = 'all';
     let activeTripId = 't1';
     let currentUserEmail = '';
-
-    let bubbleTimer = null;
-    let bubbleIndex = 0;
 
     // Gestion du bouton Retour téléphone pour fermer modale / radio volante
     let modalPushedHistory = false;
@@ -1351,6 +1429,7 @@
     });
 
     async function pushToSupabase() {
+      saveLocalCache();
       if (typeof window._supabasePush === 'function') {
         await window._supabasePush(sharedData);
       }
@@ -1368,11 +1447,34 @@
       }
     }
 
+    // Si quelqu'un tape dans un champ de la page, on attend qu'il ait fini avant de redessiner
+    // (sinon un ajout fait par un autre membre effaçait la saisie en cours).
+    let pendingRemoteRender = false;
+    function isTypingInView() {
+      const a = document.activeElement;
+      return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'camp-msg-input' && a.closest('#carouselTrack'));
+    }
+    document.addEventListener('focusout', () => {
+      if (!pendingRemoteRender) return;
+      setTimeout(() => {
+        if (pendingRemoteRender && !isTypingInView()) {
+          pendingRemoteRender = false;
+          render(false);
+        }
+      }, 150);
+    });
+
     window.onRemoteCampfireUpdate = (payload) => {
       if (!payload) return;
       sharedData = normalizeData(payload);
+      saveLocalCache();
       syncIdentityUI();
-      render(false);
+      if (isTypingInView()) {
+        pendingRemoteRender = true;
+        renderNavigation();
+      } else {
+        render(false);
+      }
       if (radioModalOpen) {
         openRadioModal(true);
       }
@@ -1392,7 +1494,7 @@
     }
 
     function getEventColor(ev) {
-      if (ev.color) return ev.color;
+      if (ev.color && /^#[0-9a-f]{3,8}$/i.test(String(ev.color))) return ev.color;
       const firstId = normalizeEventMembers(ev)[0];
       return getMember(firstId).color || '#e9a86c';
     }
@@ -1415,30 +1517,59 @@
         return [{ ...ev, occurrenceDate: ev.date, sourceId: ev.id }];
       }
 
-      const out = [];
       const [sy, sm, sd] = ev.date.split('-').map(Number);
-      let cur = new Date(sy, sm - 1, sd);
       const [ey, em, ed] = horizonEndDate.split('-').map(Number);
       const limit = new Date(ey, em - 1, ed);
-      let count = 0;
+      const now = new Date();
+      const windowStart = new Date(now.getFullYear(), now.getMonth() - 1, 1); // le calendrier ne remonte pas plus loin
 
-      while (cur <= limit && count < 120) {
-        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-        out.push({ ...ev, occurrenceDate: iso, sourceId: ev.id });
-        count++;
-        if (rec === 'weekly') cur.setDate(cur.getDate() + 7);
-        else if (rec === 'monthly') cur.setMonth(cur.getMonth() + 1);
-        else if (rec === 'yearly') cur.setFullYear(cur.getFullYear() + 1);
-        else break;
+      // k-ième occurrence calculée depuis la date d'origine (un 31 janvier reste un 31, ou le dernier jour du mois)
+      const nth = (k) => {
+        if (rec === 'weekly') return new Date(sy, sm - 1, sd + 7 * k);
+        const total = (sm - 1) + (rec === 'monthly' ? k : 12 * k);
+        const y = sy + Math.floor(total / 12);
+        const m = ((total % 12) + 12) % 12;
+        return new Date(y, m, Math.min(sd, new Date(y, m + 1, 0).getDate()));
+      };
+
+      // On saute directement jusqu'à la fenêtre utile
+      let k = 0;
+      const first = new Date(sy, sm - 1, sd);
+      if (first < windowStart) {
+        if (rec === 'weekly') k = Math.floor((windowStart - first) / (7 * 86400000));
+        else {
+          const months = (windowStart.getFullYear() - sy) * 12 + (windowStart.getMonth() - (sm - 1));
+          k = Math.max(0, rec === 'monthly' ? months : Math.floor(months / 12));
+        }
+      }
+
+      const out = [];
+      for (let guard = 0; guard < 600; guard++, k++) {
+        const cur = nth(k);
+        if (cur > limit) break;
+        if (cur < windowStart) continue;
+        out.push({ ...ev, occurrenceDate: toIsoDate(cur), sourceId: ev.id });
       }
       return out;
     }
 
+    // La liste est utilisée par plusieurs vues dans le même rendu : on la calcule une fois par rendu.
+    let eventsEpoch = 0;
+    const eventsCache = new Map();
     function getAllUnifiedEvents(horizonEndDate = null, includeHolidays = true) {
+      const cacheKey = `${eventsEpoch}|${horizonEndDate}|${includeHolidays}`;
+      if (eventsCache.has(cacheKey)) return eventsCache.get(cacheKey);
+      if (eventsCache.size > 6) eventsCache.clear();
+      const list = computeAllUnifiedEvents(horizonEndDate, includeHolidays);
+      eventsCache.set(cacheKey, list);
+      return list;
+    }
+
+    function computeAllUnifiedEvents(horizonEndDate, includeHolidays) {
       const horizon = horizonEndDate || (() => {
         const d = new Date();
-        d.setFullYear(d.getFullYear() + 2);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        d.setFullYear(d.getFullYear() + 3);
+        return toIsoDate(d);
       })();
 
       const list = [];
@@ -1450,7 +1581,7 @@
       });
 
       const nowY = new Date().getFullYear();
-      const years = [nowY, nowY + 1, nowY + 2];
+      const years = [nowY, nowY + 1, nowY + 2, nowY + 3];
 
       if (includeHolidays) {
         years.forEach(yr => {
@@ -1468,7 +1599,7 @@
             sourceId: `mbday_${m.id}`,
             title: `Anniversaire de ${m.name}`,
             personName: m.name,
-            date: `${yr}-${parts[1]}-${parts[2]}`,
+            date: toIsoDate(new Date(yr, Number(parts[1]) - 1, Number(parts[2]))),
             time: '09:00',
             memberIds: [m.id],
             color: m.color || '#7fc7bb',
@@ -1488,9 +1619,10 @@
             sourceId: `ebday_${b.id}`,
             title: `Anniversaire de ${b.name}`,
             personName: b.name,
-            date: `${yr}-${parts[1]}-${parts[2]}`,
+            date: toIsoDate(new Date(yr, Number(parts[1]) - 1, Number(parts[2]))),
             time: '09:00',
-            memberIds: [sharedData.members[0]?.id || 'm1'],
+            memberIds: [],
+            isExternalBirthday: true,
             color: '#7fc7bb',
             isBirthday: true,
             recurrence: 'none'
@@ -1537,7 +1669,7 @@
 
     function getConfiguredBottomTabs() {
       const raw = sharedData.settings?.bottomTabs || DEFAULT_BOTTOM_TABS;
-      return raw.filter(id => ALL_MODULES.some(m => m.id === id)).slice(0, 4);
+      return raw.filter(id => ALL_MODULES.some(m => m.id === id)).slice(0, MAX_BOTTOM_TABS);
     }
 
     function getConfiguredMoreTabs() {
@@ -1567,7 +1699,8 @@
 
       const bottomIds = getConfiguredBottomTabs();
       const mNav = $('#mobileNav');
-      mNav.style.gridTemplateColumns = `repeat(${bottomIds.length + 1}, 1fr)`;
+      mNav.style.gridTemplateColumns = `repeat(${bottomIds.length + 1}, minmax(0, 1fr))`;
+      mNav.classList.toggle('dense', bottomIds.length >= 5);
       mNav.innerHTML = [
         ...bottomIds.map(id => {
           const mod = ALL_MODULES.find(m => m.id === id);
@@ -1598,26 +1731,70 @@
       return (viewMap[r] || campView)();
     }
 
+    // Navigation : on arrive TOUT EN HAUT du nouvel onglet, sans qu'on voie la page "remonter".
+    // On remonte tout de suite, et la page qui sort est décalée du même nombre de pixels
+    // pour ne pas sauter pendant son animation de sortie.
+    function showFromTop(prevRoute, y) {
+      const track = $('#carouselTrack');
+      track.querySelectorAll('.carousel-slide').forEach(s => { s.style.transform = ''; });
+      if (!(y > 0)) return;
+      window.scrollTo(0, 0);
+      const old = track.querySelector(`.carousel-slide[data-slide="${prevRoute}"]`);
+      if (old && !old.classList.contains('is-active')) old.style.transform = `translateY(${-y}px)`;
+    }
+
     function go(nextRoute) {
+      const prev = route;
+      const y = window.scrollY;
+      if (nextRoute === prev) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const wasInBar = getConfiguredBottomTabs().includes(prev);
       route = nextRoute;
       if (nextRoute === 'calendar') calendarMonthsLoaded = 4;
-      render(true, true);
+      render(false, wasInBar);
+      showFromTop(prev, y);
+      if (!wasInBar) window.scrollTo(0, 0);
     }
 
     let carouselMovingTimer = null;
+    // "moving" = toutes les pages sont dépliées (pendant un swipe ou une animation).
+    // Au repos, seule la page active compte pour la hauteur de la page.
     function setCarouselMoving(on, holdMs = 0) {
       const t = $('#carouselTrack');
       if (!t) return;
       clearTimeout(carouselMovingTimer);
-      if (on) t.classList.add('moving');
-      else carouselMovingTimer = setTimeout(() => t.classList.remove('moving'), holdMs);
+      if (on) { t.classList.add('moving'); return; }
+      carouselMovingTimer = setTimeout(() => {
+        t.classList.remove('moving');
+        t.querySelectorAll('.carousel-slide').forEach(s => { s.style.transform = ''; });
+      }, holdMs);
     }
+
     function markActiveSlide() {
       try { sessionStorage.setItem(ROUTE_KEY, route); } catch {}
       document.querySelectorAll('.carousel-slide').forEach(s => s.classList.toggle('is-active', s.dataset.slide === route));
     }
 
+    // Seuls l'onglet actif et ses deux voisins (visibles pendant un swipe) sont dessinés.
+    function hydrateNeighbors() {
+      const tabs = getConfiguredBottomTabs();
+      const i = tabs.indexOf(route);
+      if (i < 0) return;
+      [i - 1, i, i + 1].forEach(k => {
+        const id = tabs[k];
+        const sec = id && document.querySelector(`.carousel-slide[data-slide="${id}"]`);
+        if (sec && !sec.dataset.filled) {
+          sec.innerHTML = getViewHtmlByRoute(id);
+          sec.dataset.filled = '1';
+        }
+      });
+    }
+
     function render(scrollToTop = false, animateCarousel = false) {
+      eventsEpoch++;
+      updateHeaderDate();
       try { sessionStorage.setItem(ROUTE_KEY, route); } catch {}
       const draftEl = document.getElementById('camp-msg-input');
       const draft = draftEl ? { value: draftEl.value, focus: document.activeElement === draftEl } : null;
@@ -1629,17 +1806,16 @@
       const activeIdx = bottomTabs.indexOf(route);
 
       if (activeIdx !== -1) {
-        track.innerHTML = bottomTabs.map(tabId => `
-          <section class="carousel-slide ${tabId === route ? 'is-active' : ''}" data-slide="${tabId}">
-            ${getViewHtmlByRoute(tabId)}
-          </section>
-        `).join('');
+        track.innerHTML = bottomTabs.map((tabId, i) => {
+          const near = Math.abs(i - activeIdx) <= 1;
+          return `<section class="carousel-slide ${tabId === route ? 'is-active' : ''}" data-slide="${tabId}"${near ? ' data-filled="1"' : ''}>${near ? getViewHtmlByRoute(tabId) : ''}</section>`;
+        }).join('');
 
         track.style.transition = animateCarousel ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
         track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
       } else {
         track.innerHTML = `
-          <section class="carousel-slide is-active" data-slide="${route}">
+          <section class="carousel-slide is-active" data-slide="${route}" data-filled="1">
             ${getViewHtmlByRoute(route)}
           </section>
         `;
@@ -1655,6 +1831,7 @@
         }
       }
       if (animateCarousel) { setCarouselMoving(true); setCarouselMoving(false, 340); }
+      else if (!swipe.drag) setCarouselMoving(false, 340);
 
       if (route === 'camp') {
         startCampBubbles();
@@ -1662,100 +1839,154 @@
         stopCampBubbles();
       }
 
-      if (scrollToTop) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (scrollToTop) window.scrollTo(0, 0);
+    }
+
+    // Depuis un onglet du menu « Plus » : glisser vers la droite ramène au camp
+    function backToCamp() {
+      route = 'camp';
+      render(false, false);
+      window.scrollTo(0, 0);
+      const sec = document.querySelector('.carousel-slide.is-active');
+      if (sec) {
+        sec.classList.add('enter-left');
+        setTimeout(() => sec.classList.remove('enter-left'), 340);
       }
     }
 
-    // Carrousel swipe 1:1 au doigt
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let dragCurrentX = 0;
-    let isDraggingCarousel = false;
-    let isScrollLocked = false;
+    // =========================================================================
+    // SWIPE ENTRE ONGLETS — fonctionne sur TOUTE la surface de l'écran
+    // (avant, il n'écoutait que la zone occupée par le contenu : en dessous d'une
+    // liste courte, le geste ne faisait rien)
+    // =========================================================================
+    const swipe = { on: false, drag: false, locked: false, mode: 'tabs', x0: 0, y0: 0, x: 0, t0: 0, scrollY: 0 };
+    const SWIPE_LOCK_PX = 10;
 
-    const shell = $('#viewportShell');
-    shell.addEventListener('touchstart', (e) => {
-      if ($('#backdrop')?.classList.contains('show')) return;
-      if (e.target.closest('input, textarea, select, [type="range"]')) return;
-      const bottomTabs = getConfiguredBottomTabs();
-      if (!bottomTabs.includes(route)) return;
-
-      dragStartX = e.touches[0].clientX;
-      dragStartY = e.touches[0].clientY;
-      dragCurrentX = dragStartX;
-      isDraggingCarousel = false;
-      isScrollLocked = false;
-    }, { passive: true });
-
-    shell.addEventListener('touchmove', (e) => {
-      if ($('#backdrop')?.classList.contains('show') || isScrollLocked) return;
-      const bottomTabs = getConfiguredBottomTabs();
-      const activeIdx = bottomTabs.indexOf(route);
-      if (activeIdx === -1) return;
-
-      const x = e.touches[0].clientX;
-      const y = e.touches[0].clientY;
-      const dx = x - dragStartX;
-      const dy = y - dragStartY;
-
-      if (!isDraggingCarousel) {
-        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
-          isScrollLocked = true;
-          return;
-        }
-        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
-          isDraggingCarousel = true;
-        }
+    function swipeBlocked(target) {
+      if ($('#backdrop')?.classList.contains('show')) return true;
+      if (typeof moreDnd !== 'undefined' && (moreDnd.press || moreDnd.drag)) return true;
+      if (!(target instanceof Element)) return false;
+      if (target.closest('[data-no-swipe], input[type="range"]')) return true;
+      // Un champ non sélectionné n'est pas une zone morte ; seul celui qu'on est en train de remplir garde ses gestes
+      const field = target.closest('input, textarea, select');
+      if (field && document.activeElement === field) return true;
+      // Une zone qui défile horizontalement garde son geste
+      for (let n = target; n && n !== document.body; n = n.parentElement) {
+        const ox = getComputedStyle(n).overflowX;
+        if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
       }
+      return false;
+    }
 
-      if (isDraggingCarousel) {
-        setCarouselMoving(true);
-        dragCurrentX = x;
-        const track = $('#carouselTrack');
-        const width = shell.offsetWidth || window.innerWidth;
-        let effectiveDx = dx;
-        if ((activeIdx === 0 && dx > 0) || (activeIdx === bottomTabs.length - 1 && dx < 0)) {
-          effectiveDx = dx * 0.28;
-        }
-        const offsetPx = -(activeIdx * width) + effectiveDx;
-        track.style.transition = 'none';
-        track.style.transform = `translate3d(${offsetPx}px, 0, 0)`;
-      }
-    }, { passive: true });
+    function swipeWidth() {
+      return $('#viewportShell')?.offsetWidth || window.innerWidth;
+    }
 
-    shell.addEventListener('touchend', () => {
-      if (!isDraggingCarousel) return;
-      const bottomTabs = getConfiguredBottomTabs();
-      const activeIdx = bottomTabs.indexOf(route);
-      const dx = dragCurrentX - dragStartX;
-      const width = shell.offsetWidth || window.innerWidth;
-      const threshold = Math.min(85, width * 0.22);
-
-      let nextIdx = activeIdx;
-      if (dx < -threshold && activeIdx < bottomTabs.length - 1) {
-        nextIdx = activeIdx + 1;
-      } else if (dx > threshold && activeIdx > 0) {
-        nextIdx = activeIdx - 1;
-      }
-
-      isDraggingCarousel = false;
+    function swipeBegin() {
       const track = $('#carouselTrack');
-      track.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-      track.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
-      setCarouselMoving(false, 340);
-
-      if (nextIdx !== activeIdx) {
-        route = bottomTabs[nextIdx];
-        markActiveSlide();
-        if (route === 'calendar') calendarMonthsLoaded = 4;
-        syncIdentityUI();
-        renderNavigation();
-        if (route === 'camp') startCampBubbles();
-        else stopCampBubbles();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      swipe.scrollY = window.scrollY;
+      track.style.transition = 'none';
+      if (swipe.mode === 'tabs') setCarouselMoving(true);
+      // Les pages voisines s'affichent depuis leur HAUT, même si on est descendu dans la page actuelle
+      if (swipe.mode === 'tabs' && swipe.scrollY > 0) {
+        track.querySelectorAll('.carousel-slide:not(.is-active)').forEach(s => {
+          s.style.transform = `translateY(${swipe.scrollY}px)`;
+        });
       }
+    }
+
+    function swipeMove(dx) {
+      const track = $('#carouselTrack');
+      if (swipe.mode === 'tabs') {
+        const tabs = getConfiguredBottomTabs();
+        const idx = tabs.indexOf(route);
+        let eff = dx;
+        if ((idx === 0 && dx > 0) || (idx === tabs.length - 1 && dx < 0)) eff = dx * 0.28;
+        track.style.transform = `translate3d(${-(idx * swipeWidth()) + eff}px, 0, 0)`;
+      } else {
+        track.style.transform = `translate3d(${Math.max(0, dx)}px, 0, 0)`;
+      }
+    }
+
+    function swipeEnd() {
+      if (!swipe.on) return;
+      const wasDrag = swipe.drag;
+      swipe.on = false;
+      swipe.drag = false;
+      if (!wasDrag) return;
+
+      const track = $('#carouselTrack');
+      const dx = swipe.x - swipe.x0;
+      const dt = Math.max(1, performance.now() - swipe.t0);
+      const threshold = Math.min(85, swipeWidth() * 0.22);
+      const flick = Math.abs(dx) > 36 && Math.abs(dx) / dt > 0.45; // geste rapide : pas besoin d'aller loin
+      const settle = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+
+      if (swipe.mode === 'tabs') {
+        const tabs = getConfiguredBottomTabs();
+        const idx = tabs.indexOf(route);
+        let next = idx;
+        if ((dx < -threshold || (flick && dx < 0)) && idx < tabs.length - 1) next = idx + 1;
+        else if ((dx > threshold || (flick && dx > 0)) && idx > 0) next = idx - 1;
+
+        track.style.transition = settle;
+        track.style.transform = `translate3d(-${next * 100}%, 0, 0)`;
+        setCarouselMoving(false, 340);
+
+        if (next !== idx) {
+          const prev = route;
+          route = tabs[next];
+          markActiveSlide();
+          if (route === 'calendar') calendarMonthsLoaded = 4;
+          hydrateNeighbors();
+          syncIdentityUI();
+          renderNavigation();
+          if (route === 'camp') startCampBubbles();
+          else stopCampBubbles();
+          showFromTop(prev, swipe.scrollY);
+        }
+      } else if (dx > threshold || (flick && dx > 0)) {
+        track.style.transition = 'transform 0.18s ease-out';
+        track.style.transform = 'translate3d(100%, 0, 0)';
+        setTimeout(backToCamp, 170);
+      } else {
+        track.style.transition = settle;
+        track.style.transform = 'translate3d(0, 0, 0)';
+      }
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      swipe.on = false;
+      swipe.drag = false;
+      swipe.locked = false;
+      if (e.touches.length !== 1 || swipeBlocked(e.target)) return;
+      swipe.mode = getConfiguredBottomTabs().includes(route) ? 'tabs' : 'back';
+      swipe.on = true;
+      swipe.x0 = swipe.x = e.touches[0].clientX;
+      swipe.y0 = e.touches[0].clientY;
+      swipe.t0 = performance.now();
     }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!swipe.on || swipe.locked) return;
+      if (e.touches.length !== 1) { swipe.x = swipe.x0; swipeEnd(); return; }
+      const x = e.touches[0].clientX;
+      const dx = x - swipe.x0;
+      const dy = e.touches[0].clientY - swipe.y0;
+
+      if (!swipe.drag) {
+        if (Math.abs(dy) > SWIPE_LOCK_PX && Math.abs(dy) > Math.abs(dx)) { swipe.locked = true; return; } // défilement vertical
+        if (Math.abs(dx) <= SWIPE_LOCK_PX || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        if (swipe.mode === 'back' && dx < 0) { swipe.locked = true; return; }
+        swipe.drag = true;
+        swipeBegin();
+      }
+      swipe.x = x;
+      swipeMove(dx);
+    }, { passive: true });
+
+    document.addEventListener('touchend', swipeEnd, { passive: true });
+    document.addEventListener('touchcancel', () => { swipe.x = swipe.x0; swipeEnd(); }, { passive: true });
 
     // =========================================================================
     // 1. VUE CAMPEMENT — conversations autour du feu
@@ -2461,9 +2692,15 @@
     // =========================================================================
     function calendarView() {
       const today = todayStr();
+      // Jours fériés et anniversaires d'amis restent visibles quel que soit le membre choisi
       const allEvents = getAllUnifiedEvents(null, true).filter(e =>
-        selectedCalendarMember === 'all' || e.memberIds.includes(selectedCalendarMember)
+        selectedCalendarMember === 'all' || e.isHolidayOrFeast || e.isExternalBirthday || e.memberIds.includes(selectedCalendarMember)
       );
+      const eventsByDate = new Map();
+      allEvents.forEach(e => {
+        if (!eventsByDate.has(e.date)) eventsByDate.set(e.date, []);
+        eventsByDate.get(e.date).push(e);
+      });
 
       const now = new Date();
       let monthsHtml = '';
@@ -2481,7 +2718,7 @@
 
         for (let day = 1; day <= daysInMonth; day++) {
           const dStr = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const dayEvs = allEvents.filter(e => e.date === dStr);
+          const dayEvs = eventsByDate.get(dStr) || [];
           const isSel = selectedDate === dStr;
           const isToday = today === dStr;
           const colors = [...new Set(dayEvs.map(e => e.color || getEventColor(e)))];
@@ -2524,7 +2761,7 @@
                       <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
                       <div class="row-main">
                         <strong>${ev.isBirthday ? '🎂 ' : (ev.isHolidayOrFeast ? '✨ ' : '')}${esc(ev.title)}</strong>
-                        <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')} · ${esc(namesLabel)}${esc(recLabel)}`}</small>
+                        <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')}${namesLabel ? ' · ' + esc(namesLabel) : ''}${esc(recLabel)}`}</small>
                       </div>
                       <span class="tiny">${ev.isBirthday ? 'Anniv.' : (ev.isHolidayOrFeast ? 'Repère' : '✏️')}</span>
                     </div>
@@ -2630,12 +2867,21 @@
       await pushToSupabase();
     }
 
+    const CALENDAR_MAX_MONTHS = 36;
+    let calendarScrollTick = false;
     window.addEventListener('scroll', () => {
-      if (route !== 'calendar') return;
-      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 280) {
-        calendarMonthsLoaded += 2;
-        render(false);
-      }
+      if (route !== 'calendar' || calendarMonthsLoaded >= CALENDAR_MAX_MONTHS || calendarScrollTick) return;
+      calendarScrollTick = true;
+      requestAnimationFrame(() => {
+        calendarScrollTick = false;
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 280) {
+          calendarMonthsLoaded = Math.min(CALENDAR_MAX_MONTHS, calendarMonthsLoaded + 2);
+          // Seule la page du calendrier est redessinée (avant : toute l'appli, à chaque défilement)
+          eventsEpoch++;
+          const sec = document.querySelector('.carousel-slide[data-slide="calendar"]');
+          if (sec) sec.innerHTML = calendarView();
+        }
+      });
     }, { passive: true });
 
     // =========================================================================
@@ -2660,7 +2906,7 @@
 
           ${todos.length ? todos.map(t => `
             <div class="list-row">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}')" />
               <div class="row-main">
                 <strong style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.text)}</strong>
               </div>
@@ -2705,26 +2951,26 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Liste de courses</div>
-            <h2>Provisions</h2>
+            <h2>Ravitaillement</h2>
             <p class="sub">Ce qu'il faut ramener pour le campement.</p>
           </div>
         </div>
 
         <section class="panel panel-pad">
           <form onsubmit="addProvisionItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
-            <input id="prov-input" class="search" required placeholder="Ajouter un article aux provisions..." autocomplete="off" />
+            <input id="prov-input" class="search" required placeholder="Ajouter un article à rapporter..." autocomplete="off" />
             <button type="submit" class="btn primary">+ Ajouter</button>
           </form>
 
           ${groceries.length ? groceries.map(g => `
             <div class="list-row">
-              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleQuestItem('${g.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleQuestItem('${g.id}')" />
               <div class="row-main">
                 <strong style="${g.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(g.text)}</strong>
               </div>
               <button type="button" class="btn small danger" onclick="deleteQuestItem('${g.id}')">×</button>
             </div>
-          `).join('') : '<div class="empty">🧺<br>Aucune provision notée pour le moment.</div>'}
+          `).join('') : '<div class="empty">🧺<br>Soute vide : rien à rapporter pour le moment.</div>'}
         </section>
       `;
     }
@@ -2769,7 +3015,7 @@
         <div class="toolbar">
           <button type="button" class="btn small ${selectedArtifactPerson === 'all' ? 'primary' : ''}" onclick="setArtifactPerson('all')">Tous</button>
           ${peopleNames.map(name => `
-            <button type="button" class="btn small ${selectedArtifactPerson === name ? 'primary' : ''}" onclick="setArtifactPerson('${esc(name)}')">
+            <button type="button" class="btn small ${selectedArtifactPerson === name ? 'primary' : ''}" data-person="${esc(name)}" onclick="setArtifactPerson(this.dataset.person)">
               ${esc(name)}
             </button>
           `).join('')}
@@ -2806,7 +3052,7 @@
               const formattedBudget = w.budget !== '' && w.budget !== undefined ? formatEuro(w.budget) : '';
               return `
                 <div class="gift-row">
-                  <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" style="width:18px;height:18px;accent-color:var(--gold)" />
+                  <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleArtifact('${w.id}')" />
                   <div class="row-main">
                     <strong style="${w.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(w.title)}</strong>
                     <small>Pour ${esc(w.forMember || 'l’équipage')}</small>
@@ -2860,8 +3106,10 @@
     }
 
     async function deleteRadioMsg(id) {
+      const delIdx = (sharedData.messages || []).findIndex(m => m.id === id);
       sharedData.messages = (sharedData.messages || []).filter(m => m.id !== id);
-      lastReadMsgCount = sharedData.messages.length;
+      if (delIdx >= 0 && delIdx < lastReadMsgCount) lastReadMsgCount = Math.max(0, lastReadMsgCount - 1);
+      lastReadMsgCount = Math.min(lastReadMsgCount, sharedData.messages.length);
       localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount));
       render(false);
       openRadioModal(false);
@@ -2880,7 +3128,7 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Agenda</div>
-            <h2>Événements & Rendez-vous</h2>
+            <h2>Escales & Rendez-vous</h2>
             <p class="sub">Ajoutez, modifiez ou supprimez des événements.</p>
           </div>
         </div>
@@ -3037,7 +3285,7 @@
               <div class="field full">
                 <label>Avatar</label>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                  <input id="prof-avatar" maxlength="4" value="${esc(me.avatar)}" style="width:54px;text-align:center;font-size:18px" />
+                  <input id="prof-avatar" maxlength="12" value="${esc(me.avatar)}" style="width:54px;text-align:center;font-size:18px" />
                   ${AVATAR_PRESETS.map(av => `<button type="button" class="btn small" onclick="$('#prof-avatar').value='${av}'">${av}</button>`).join('')}
                 </div>
               </div>
@@ -3071,7 +3319,7 @@
             `).join('')}
 
             <form onsubmit="addNewMember(event)" style="display:flex;gap:8px;margin-top:16px">
-              <input id="new-mem-av" class="search" value="🔭" maxlength="4" style="width:54px;text-align:center" />
+              <input id="new-mem-av" class="search" value="🔭" maxlength="12" style="width:54px;text-align:center" />
               <input id="new-mem-name" class="search" required placeholder="Nouveau membre..." />
               <button type="submit" class="btn primary">+ Ajouter</button>
             </form>
@@ -3122,7 +3370,8 @@
     function budgetView() {
       const limit = Number(sharedData.budget?.limit || 1800);
       const items = sharedData.budget?.items || [];
-      const spent = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const monthPrefix = todayStr().slice(0, 7);
+      const spent = items.filter(x => String(x.date || '').startsWith(monthPrefix)).reduce((s, x) => s + Number(x.amount || 0), 0);
 
       return `
         <div class="page-head">
@@ -3135,7 +3384,7 @@
 
         <div class="grid3" style="margin-bottom:16px">
           <div class="panel panel-pad"><span class="tiny">Plafond prévu</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(limit)}</div></div>
-          <div class="panel panel-pad"><span class="tiny">Dépensé</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(spent)}</div></div>
+          <div class="panel panel-pad"><span class="tiny">Dépensé ce mois-ci</span><div class="amount" style="font-size:22px;margin-top:6px">${formatEuro(spent)}</div></div>
           <div class="panel panel-pad">
             <span class="tiny">Disponible</span>
             <div class="amount" style="font-size:22px;margin-top:6px;color:${spent > limit ? 'var(--red)' : 'var(--teal)'}">${formatEuro(limit - spent)}</div>
@@ -3172,8 +3421,8 @@
       const debtors = [];
       const creditors = [];
       Object.entries(balances).forEach(([person, val]) => {
-        if (val < -0.01) debtors.push({ person, amount: Math.abs(val) });
-        else if (val > 0.01) creditors.push({ person, amount: val });
+        if (val < 0) debtors.push({ person, amount: Math.abs(val) });
+        else if (val > 0) creditors.push({ person, amount: val });
       });
 
       const transfers = [];
@@ -3183,8 +3432,8 @@
         transfers.push({ from: debtors[i].person, to: creditors[j].person, amount: pay });
         debtors[i].amount -= pay;
         creditors[j].amount -= pay;
-        if (debtors[i].amount <= 0.01) i++;
-        if (creditors[j].amount <= 0.01) j++;
+        if (debtors[i].amount <= 0) i++;
+        if (creditors[j].amount <= 0) j++;
       }
       return transfers;
     }
@@ -3203,13 +3452,17 @@
         `;
       }
 
+      // Tout est calculé en CENTIMES entiers : les parts s'additionnent exactement au montant
+      // (100 € à trois = 33,34 + 33,33 + 33,33), sans centime perdu.
       const balances = {};
       trip.participants.forEach(p => { balances[p] = 0; });
       trip.expenses.forEach(ex => {
         const split = ex.split?.length ? ex.split : trip.participants;
-        const share = Number(ex.amount || 0) / split.length;
-        balances[ex.payer] = (balances[ex.payer] || 0) + Number(ex.amount || 0);
-        split.forEach(p => { balances[p] = (balances[p] || 0) - share; });
+        const cents = Math.round(Number(ex.amount || 0) * 100);
+        const base = Math.floor(cents / split.length);
+        const extra = cents - base * split.length;
+        balances[ex.payer] = (balances[ex.payer] || 0) + cents;
+        split.forEach((p, i) => { balances[p] = (balances[p] || 0) - (base + (i < extra ? 1 : 0)); });
       });
 
       const transfers = computeSettlements(balances);
@@ -3243,7 +3496,7 @@
             ${trip.participants.map(p => `
               <span class="tag teal">
                 ${esc(p)}
-                ${trip.participants.length > 1 ? `<button type="button" onclick="removeTripParticipant('${trip.id}','${esc(p)}')" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px">×</button>` : ''}
+                ${trip.participants.length > 1 ? `<button type="button" data-name="${esc(p)}" onclick="removeTripParticipant('${trip.id}', this.dataset.name)" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px">×</button>` : ''}
               </span>
             `).join('')}
           </div>
@@ -3258,7 +3511,7 @@
                   <strong>${esc(tr.from)} → ${esc(tr.to)}</strong>
                   <small>${esc(tr.from)} doit rembourser ${esc(tr.to)}</small>
                 </div>
-                <span class="amount" style="color:var(--teal)">${formatEuro(tr.amount)}</span>
+                <span class="amount" style="color:var(--teal)">${formatEuro(tr.amount / 100)}</span>
               </div>
             `).join('') : '<div class="empty">Tous les comptes sont à l’équilibre !</div>'}
           </section>
@@ -3307,7 +3560,7 @@
             <div class="panel-title"><h3>⏱️ Durées d'affichage & Anticipation</h3></div>
             <form onsubmit="saveDisplaySettings(event)" class="form-grid">
               <div class="field">
-                <label>Ajouts Quêtes / Provisions récents (jours)</label>
+                <label>Ajouts Quêtes / Ravitaillement récents (jours)</label>
                 <input id="set-list-days" type="number" min="1" max="90" value="${listDays}" required />
               </div>
               <div class="field">
@@ -3336,10 +3589,10 @@
               <h3>🧭 Onglets du bas & Menu "Plus"</h3>
               <button type="button" class="btn small" onclick="resetTabsSettings()">Réinitialiser</button>
             </div>
-            <p class="tiny" style="margin-top:0;margin-bottom:12px">Appuyez sur un onglet pour le déplacer entre la barre du bas (max 4) et « Plus ».</p>
+            <p class="tiny" style="margin-top:0;margin-bottom:12px">Appuyez sur un onglet pour le déplacer entre la barre du bas (max ${MAX_BOTTOM_TABS}) et « Plus ».</p>
 
             <div style="margin-bottom:16px">
-              <div class="tiny" style="margin-bottom:8px">Dans la barre du bas (${bottomTabs.length}/4) :</div>
+              <div class="tiny" style="margin-bottom:8px">Dans la barre du bas (${bottomTabs.length}/${MAX_BOTTOM_TABS}) :</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px">
                 ${bottomTabs.map(id => {
                   const mod = ALL_MODULES.find(m => m.id === id);
@@ -3409,8 +3662,8 @@
         sharedData.settings.bottomTabs = bottom.filter(x => x !== id);
         sharedData.settings.moreTabs = [...more.filter(x => x !== id), id];
       } else {
-        if (bottom.length >= 4) {
-          toast('Barre du bas pleine (4 onglets max) — retirez-en un d’abord');
+        if (bottom.length >= MAX_BOTTOM_TABS) {
+          toast(`Barre du bas pleine (${MAX_BOTTOM_TABS} onglets max) — retirez-en un d’abord`);
           return;
         }
         sharedData.settings.bottomTabs = [...bottom, id];
@@ -3452,11 +3705,6 @@
           `).join('')}
         </div>
       `;
-    }
-
-    function refreshMoreModal() {
-      openModal('✨ Plus', renderMoreModalContent(), false);
-      bindMoreTilesLongPress();
     }
 
     // --- Appui long puis glisser : l'onglet suit le doigt, les autres se décalent en douceur ---
@@ -3594,7 +3842,7 @@
     document.addEventListener('pointerup', () => { clearTimeout(moreDnd.press && moreDnd.press.timer); moreDnd.press = null; moreDndFinish(false); });
     document.addEventListener('pointercancel', () => { clearTimeout(moreDnd.press && moreDnd.press.timer); moreDnd.press = null; moreDndFinish(true); });
     // Pendant le glissé, on empêche la page de défiler sous le doigt
-    document.addEventListener('touchmove', (e) => { if (moreDnd.drag) e.preventDefault(); }, { passive: false });
+    $('#modal').addEventListener('touchmove', (e) => { if (moreDnd.drag && e.cancelable) e.preventDefault(); }, { passive: false });
 
     function bindMoreTilesLongPress() {
       const grid = $('#moreTilesGrid');
@@ -3674,7 +3922,7 @@
             <input id="ed-ev-color" type="color" value="${curColor}" style="width:100%;height:38px;padding:2px" />
           </div>
           <div class="field full" style="display:flex;justify-content:space-between;margin-top:8px">
-            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}'); closeModal(true);">Supprimer</button>
+            <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}')">Supprimer</button>
             <button type="submit" class="btn primary">Enregistrer</button>
           </div>
         </form>
@@ -3693,7 +3941,7 @@
     }
 
     function loadMoreCalendarMonths() {
-      calendarMonthsLoaded += 3;
+      calendarMonthsLoaded = Math.min(CALENDAR_MAX_MONTHS, calendarMonthsLoaded + 3);
       render(false);
     }
 
@@ -3701,6 +3949,7 @@
       e.preventDefault();
       const idx = sharedData.events.findIndex(ev => ev.id === id);
       if (idx === -1) return;
+      if (!$('#ed-ev-title').value.trim()) { toast('Donnez un titre à l’événement'); return; }
       sharedData.events[idx] = {
         ...sharedData.events[idx],
         title: $('#ed-ev-title').value.trim(),
@@ -3716,7 +3965,11 @@
     }
 
     async function deleteEvent(id) {
-      sharedData.events = sharedData.events.filter(ev => ev.id !== id);
+      const ev = sharedData.events.find(x => x.id === id);
+      const series = ev && ev.recurrence && ev.recurrence !== 'none';
+      if (!confirm(series ? 'Supprimer cet événement et toutes ses répétitions ?' : 'Supprimer cet événement ?')) return;
+      closeModal(true);
+      sharedData.events = sharedData.events.filter(x => x.id !== id);
       render(false);
       toast('Événement supprimé');
       await pushToSupabase();
@@ -3862,7 +4115,7 @@
       const label = $('#bu-label').value.trim();
       const amount = Number($('#bu-amount').value);
       const category = $('#bu-cat').value.trim() || 'Quotidien';
-      if (!label || Number.isNaN(amount)) return;
+      if (!label || !Number.isFinite(amount) || amount === 0) return;
       sharedData.budget.items.push({ id: 'bu_' + Date.now(), label, amount, category, date: todayStr() });
       render(false);
       await pushToSupabase();
@@ -3874,10 +4127,19 @@
       await pushToSupabase();
     }
 
+    async function saveBudgetLimit(e) {
+      e.preventDefault();
+      const v = Number($('#lim-val').value);
+      sharedData.budget.limit = Number.isFinite(v) && v >= 0 ? v : 1800;
+      closeModal(true);
+      render(false);
+      await pushToSupabase();
+    }
+
     function editBudgetLimit() {
       openModal('Plafond mensuel (€)', `
-        <form onsubmit="event.preventDefault(); sharedData.budget.limit=Number($('#lim-val').value)||1800; closeModal(true); render(false); pushToSupabase();" class="form-grid">
-          <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" value="${sharedData.budget.limit}" required /></div>
+        <form onsubmit="saveBudgetLimit(event)" class="form-grid">
+          <div class="field full"><label>Montant (€)</label><input id="lim-val" type="number" step="0.01" min="0" value="${Number(sharedData.budget.limit) || 0}" required /></div>
           <div class="field full"><button type="submit" class="btn primary">Enregistrer</button></div>
         </form>
       `);
@@ -3897,7 +4159,13 @@
     async function createNewTrip(e) {
       e.preventDefault();
       const name = $('#tr-name').value.trim();
-      const participants = $('#tr-people').value.split(',').map(x => x.trim()).filter(Boolean);
+      const seen = new Set();
+      const participants = $('#tr-people').value.split(',').map(x => x.trim()).filter(x => {
+        const key = x.toLowerCase();
+        if (!x || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
       if (!name || !participants.length) return;
       const id = 't_' + Date.now();
       sharedData.trips.push({ id, name, participants, expenses: [] });
@@ -3908,6 +4176,8 @@
     }
 
     async function deleteTrip(tripId) {
+      const t = sharedData.trips.find(x => x.id === tripId);
+      if (!confirm(`Supprimer l'expédition « ${t ? t.name : ''} » et toutes ses dépenses ?`)) return;
       sharedData.trips = sharedData.trips.filter(t => t.id !== tripId);
       activeTripId = sharedData.trips[0]?.id || '';
       render(false);
@@ -3919,7 +4189,8 @@
       e.preventDefault();
       const name = $('#ext-friend-name').value.trim();
       const trip = sharedData.trips.find(t => t.id === tripId);
-      if (!name || !trip || trip.participants.includes(name)) return;
+      if (!name || !trip) return;
+      if (trip.participants.some(p => p.toLowerCase() === name.toLowerCase())) { toast(`${name} est déjà dans l’expédition`); return; }
       trip.participants.push(name);
       render(false);
       toast(`${name} ajouté`);
@@ -3929,6 +4200,10 @@
     async function removeTripParticipant(tripId, name) {
       const trip = sharedData.trips.find(t => t.id === tripId);
       if (!trip) return;
+      if (trip.expenses.some(ex => ex.payer === name || (ex.split || []).includes(name))) {
+        toast(`${name} apparaît dans des dépenses : supprimez-les d’abord`);
+        return;
+      }
       trip.participants = trip.participants.filter(p => p !== name);
       render(false);
       await pushToSupabase();
@@ -3960,11 +4235,13 @@
       e.preventDefault();
       const trip = sharedData.trips.find(t => t.id === tripId);
       const split = [...document.querySelectorAll('[name="tx-split"]:checked')].map(el => el.value);
-      if (!trip || !split.length) return;
+      const label = $('#tx-label').value.trim();
+      const amount = Number($('#tx-amount').value);
+      if (!trip || !split.length || !label || !(amount > 0)) { toast('Intitulé, montant et participants requis'); return; }
       trip.expenses.push({
         id: 'x_' + Date.now(),
-        label: $('#tx-label').value.trim(),
-        amount: Number($('#tx-amount').value),
+        label,
+        amount,
         payer: $('#tx-payer').value,
         split
       });
@@ -3981,11 +4258,28 @@
       await pushToSupabase();
     }
 
-    const formattedHeaderDate = new Date().toLocaleDateString('fr-FR', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    let headerDay = '';
+    function updateHeaderDate() {
+      const today = todayStr();
+      if (today === headerDay) return;
+      headerDay = today;
+      const label = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      $('#mobileHeaderDate').textContent = label;
+      $('#sideHeaderDate').textContent = label;
+    }
+    updateHeaderDate();
+
+    // Appli rouverte le lendemain : on redessine pour que « aujourd'hui » soit le bon jour
+    let lastRenderDay = todayStr();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      const today = todayStr();
+      if (today !== lastRenderDay) {
+        lastRenderDay = today;
+        selectedDate = today;
+        render(false);
+      }
     });
-    $('#mobileHeaderDate').textContent = formattedHeaderDate;
-    $('#sideHeaderDate').textContent = formattedHeaderDate;
   </script>
 
   <!-- Client Supabase Auth + Temps réel + Synchronisation -->
@@ -4001,9 +4295,31 @@
     let isPulling = false;
     let lastHash = '';
     let realtimeChannel = null;
+    let pushInFlight = false;
+    let pushQueued = false;
+    let pushLatest = null;
+    let pushFailed = false;
+
+    // Représentation texte STABLE (clés triées) : Postgres (jsonb) ne renvoie pas les clés dans
+    // l'ordre où on les a envoyées. Avec JSON.stringify, chaque écriture était donc vue comme une
+    // « mise à jour distante » et redessinait toute la page pour rien.
+    function stable(v) {
+      if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+      if (v && typeof v === 'object') {
+        return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort()
+          .map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+      }
+      return JSON.stringify(v);
+    }
 
     async function pullFromSupabase(manual = false) {
       if (isPulling) return;
+      // Une écriture a échoué (réseau coupé) : on la renvoie AVANT de relire, sinon la relecture
+      // écraserait silencieusement la modification faite hors-ligne.
+      if (pushFailed && !pushInFlight) {
+        await pushToSupabase(window.__campfireState ? window.__campfireState() : pushLatest);
+        if (pushFailed) return;
+      }
       isPulling = true;
       try {
         const { data, error } = await supabase
@@ -4022,10 +4338,10 @@
             .select('id, payload')
             .single();
           if (insErr) throw insErr;
-          lastHash = JSON.stringify(inserted.payload);
+          lastHash = stable(inserted.payload);
           window.onRemoteCampfireUpdate(inserted.payload);
         } else {
-          const incomingHash = JSON.stringify(data.payload);
+          const incomingHash = stable(data.payload);
           if (incomingHash !== lastHash) {
             lastHash = incomingHash;
             window.onRemoteCampfireUpdate(data.payload);
@@ -4042,19 +4358,32 @@
       }
     }
 
+    // Écritures en file : une seule à la fois, et seule la DERNIÈRE version compte.
+    // Avant, trois coches rapides lançaient trois envois en parallèle qui pouvaient arriver
+    // dans le désordre et laisser une ancienne version par-dessus la nouvelle.
     async function pushToSupabase(nextPayload) {
-      const serialized = JSON.stringify(nextPayload);
-      lastHash = serialized;
+      if (nextPayload) { pushQueued = true; pushLatest = nextPayload; }
+      if (pushInFlight || !pushQueued) return;
+      pushInFlight = true;
       try {
-        const { error } = await supabase
-          .from('campfire_state')
-          .update({ payload: nextPayload, updated_at: new Date().toISOString() })
-          .eq('room_id', ROOM_ID);
-
-        if (error) throw error;
+        while (pushQueued) {
+          pushQueued = false;
+          // On envoie toujours la version la plus récente de l'état local, pas celle d'il y a une seconde
+          const payload = (window.__campfireState && window.__campfireState()) || pushLatest;
+          lastHash = stable(payload);
+          const { error } = await supabase
+            .from('campfire_state')
+            .update({ payload, updated_at: new Date().toISOString() })
+            .eq('room_id', ROOM_ID);
+          if (error) throw error;
+        }
+        pushFailed = false;
         window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
       } catch {
+        pushFailed = true;
         window.setSupabaseSyncStatus(false, 'ERREUR SAUVEGARDE');
+      } finally {
+        pushInFlight = false;
       }
     }
 
@@ -4067,7 +4396,7 @@
           { event: '*', schema: 'public', table: 'campfire_state', filter: `room_id=eq.${ROOM_ID}` },
           (payload) => {
             if (payload.new?.payload) {
-              const incomingHash = JSON.stringify(payload.new.payload);
+              const incomingHash = stable(payload.new.payload);
               if (incomingHash !== lastHash) {
                 lastHash = incomingHash;
                 window.onRemoteCampfireUpdate(payload.new.payload);
@@ -4117,11 +4446,13 @@
       } else {
         currentUserEmail = '';
         authScreen.style.display = 'flex';
+        // Déconnexion volontaire : on n'oublie pas de vider la copie locale des données de la famille
+        if (_event === 'SIGNED_OUT') { try { localStorage.removeItem('campfire_data_cache_v1'); } catch {} }
       }
     });
 
     setInterval(() => {
-      if (authScreen.style.display === 'none') {
+      if (!document.hidden && authScreen.style.display === 'none') {
         pullFromSupabase(false);
       }
     }, 5000);
