@@ -2,13 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101b25" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#101b25">
 
   <title>Campfire — Notre petite constellation</title>
@@ -38,6 +40,7 @@
       color: var(--text);
       font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
 
@@ -229,6 +232,15 @@
       width: 100%;
       will-change: transform;
     }
+    /* Au repos, seule la page affichée compte pour la hauteur : sinon la page la plus longue
+       (ex. le calendrier) imposait une barre de défilement à toutes les autres. */
+    .carousel-track:not(.moving) .carousel-slide:not(.is-active) {
+      height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
     .carousel-slide {
       flex: 0 0 100%;
       width: 100%;
@@ -243,7 +255,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       background: #0d1821eb;
       backdrop-filter: blur(14px);
       border-bottom: 1px solid #ffffff14;
@@ -363,7 +375,7 @@
     /* Scène Feu de camp Outer Wilds */
     .camp-scene {
       position: relative;
-      min-height: 480px;
+      min-height: 520px;
       overflow: hidden;
       border-radius: 24px;
       border: 1px solid #ffffff18;
@@ -520,11 +532,44 @@
       z-index: 5;
       pointer-events: none;
     }
-    .scene-footer span {
-      font: 10px 'DM Mono', monospace;
-      color: #9eb0b4;
-      letter-spacing: .07em;
+    .scene-msg {
+      pointer-events: auto;
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #0b161ecc;
+      border: 1px solid #ffffff22;
+      border-radius: 16px;
+      padding: 5px 5px 5px 14px;
+      backdrop-filter: blur(8px);
+      cursor: text;
     }
+    .scene-msg:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px #e8b86d22; }
+    .scene-msg input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px; /* 16px : évite le zoom automatique sur iPhone */
+      padding: 7px 0;
+      outline: none;
+    }
+    .scene-msg input::placeholder { color: #8ea2a8; }
+    .scene-msg button {
+      flex: none;
+      width: 38px;
+      height: 34px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #edb86c, #e58b4b);
+      color: #18232a;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .scene-msg button:disabled { opacity: .45; }
 
     @keyframes pulse { 50% { transform: scale(1.15); opacity: .7; } }
     @keyframes pop { from { opacity: 0; transform: translateY(5px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -766,10 +811,25 @@
       display: flex;
       align-items: flex-start;
       gap: 11px;
-      transition: .18s;
-      touch-action: manipulation;
+      transition: transform .22s cubic-bezier(.2, .8, .2, 1), border-color .18s, background .18s, box-shadow .18s;
+      touch-action: pan-y;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    .more-tile:hover { border-color: var(--gold); background: #182b38; transform: translateY(-1px); }
+    .more-tile:hover { border-color: var(--gold); background: #182b38; }
+    .more-grid.is-dragging { touch-action: none; }
+    .more-grid.is-dragging .more-tile { pointer-events: none; }
+    .more-tile.dragging {
+      transition: none;
+      position: relative;
+      z-index: 6;
+      border-color: var(--orange);
+      background: #243744;
+      box-shadow: 0 16px 34px #000a, 0 0 0 2px #f18a4b88;
+      cursor: grabbing;
+    }
+    .more-tile.no-anim { transition: none !important; }
     .more-tile.reordering {
       border-color: var(--orange);
       background: #243744;
@@ -823,17 +883,17 @@
     }
 
     @media (max-width: 900px) {
-      .app { grid-template-columns: 1fr; }
+      .app { grid-template-columns: 1fr; min-height: 0; }
       aside { display: none; }
       .mobile-top { display: flex; }
       .mobile-nav { display: grid; }
       .carousel-slide { padding: 16px 14px 92px; }
       .home-grid { grid-template-columns: 1fr; }
-      .camp-scene { min-height: 440px; }
+      .camp-scene { min-height: 490px; }
     }
 
     @media (max-width: 560px) {
-      .camp-scene { min-height: 410px; border-radius: 20px; }
+      .camp-scene { min-height: 460px; border-radius: 20px; }
       .scene-top { top: 14px; left: 15px; right: 15px; }
       .fire-wrap { transform: translate(-50%, -50%) scale(.88); }
       .member .avatar { width: 44px; height: 44px; font-size: 21px; }
@@ -984,9 +1044,18 @@
       </svg>
     `;
 
+    // Le dessin est inséré à plusieurs endroits (logos + feu central). Chaque copie doit avoir ses
+    // propres identifiants de dégradé : sinon le navigateur utilise toujours le premier, qui peut se
+    // trouver dans une zone masquée (écran de connexion, menu latéral sur téléphone) => flamme invisible.
+    let campfireSvgSeq = 0;
+    function campfireSvg() {
+      const n = ++campfireSvgSeq;
+      return CAMPFIRE_SVG.replace(/(owHearthGlow|owOuterFlame|owCoreFlame)/g, `$1_${n}`);
+    }
+
     ['authBrandLogo', 'mobileBrandLogo', 'sideBrandLogo'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.innerHTML = CAMPFIRE_SVG;
+      if (el) el.innerHTML = campfireSvg();
     });
 
     const AVATAR_PRESETS = ['🧑‍🚀', '🧭', '🔭', '🪐', '🔥', '🚀', '🦊', '🌲', '🛠️', '🏍️', '🎸', '☕', '🌟', '🦉'];
@@ -1217,7 +1286,14 @@
     let activeUserId = localStorage.getItem(DEVICE_PROFILE_KEY) || 'm1';
     let lastReadMsgCount = Number(localStorage.getItem(DEVICE_LAST_READ_MSG_KEY) || 0);
 
-    let route = 'camp';
+    // On garde la page en cours pour qu'un rafraîchissement ne ramène pas toujours au feu de camp
+    const ROUTE_KEY = 'campfire_route_v1';
+    let route = (() => {
+      try {
+        const saved = sessionStorage.getItem(ROUTE_KEY);
+        return saved && ALL_MODULES.some(m => m.id === saved) ? saved : 'camp';
+      } catch { return 'camp'; }
+    })();
     let radioModalOpen = false;
     let selectedDate = todayStr();
     let calendarMonthsLoaded = 4;
@@ -1436,6 +1512,13 @@
       const dDot = $('#desktopRadioDot');
       if (mDot) mDot.classList.toggle('show', hasUnread);
       if (dDot) dDot.style.display = hasUnread ? 'inline-block' : 'none';
+
+      // Pastille sur l'icône de l'appli installée (Android, iOS 16.4+, ordinateur)
+      try {
+        const unreadCount = hasUnread ? totalMsgs - lastReadMsgCount : 0;
+        if (unreadCount > 0 && navigator.setAppBadge) navigator.setAppBadge(unreadCount);
+        else if (navigator.clearAppBadge) navigator.clearAppBadge();
+      } catch {}
     }
 
     function syncIdentityUI() {
@@ -1521,7 +1604,23 @@
       render(true, true);
     }
 
+    let carouselMovingTimer = null;
+    function setCarouselMoving(on, holdMs = 0) {
+      const t = $('#carouselTrack');
+      if (!t) return;
+      clearTimeout(carouselMovingTimer);
+      if (on) t.classList.add('moving');
+      else carouselMovingTimer = setTimeout(() => t.classList.remove('moving'), holdMs);
+    }
+    function markActiveSlide() {
+      try { sessionStorage.setItem(ROUTE_KEY, route); } catch {}
+      document.querySelectorAll('.carousel-slide').forEach(s => s.classList.toggle('is-active', s.dataset.slide === route));
+    }
+
     function render(scrollToTop = false, animateCarousel = false) {
+      try { sessionStorage.setItem(ROUTE_KEY, route); } catch {}
+      const draftEl = document.getElementById('camp-msg-input');
+      const draft = draftEl ? { value: draftEl.value, focus: document.activeElement === draftEl } : null;
       syncIdentityUI();
       renderNavigation();
 
@@ -1531,7 +1630,7 @@
 
       if (activeIdx !== -1) {
         track.innerHTML = bottomTabs.map(tabId => `
-          <section class="carousel-slide" data-slide="${tabId}">
+          <section class="carousel-slide ${tabId === route ? 'is-active' : ''}" data-slide="${tabId}">
             ${getViewHtmlByRoute(tabId)}
           </section>
         `).join('');
@@ -1540,13 +1639,22 @@
         track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
       } else {
         track.innerHTML = `
-          <section class="carousel-slide" data-slide="${route}">
+          <section class="carousel-slide is-active" data-slide="${route}">
             ${getViewHtmlByRoute(route)}
           </section>
         `;
         track.style.transition = 'none';
         track.style.transform = 'translate3d(0, 0, 0)';
       }
+
+      if (draft && route === 'camp') {
+        const el = document.getElementById('camp-msg-input');
+        if (el) {
+          el.value = draft.value;
+          if (draft.focus) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
+        }
+      }
+      if (animateCarousel) { setCarouselMoving(true); setCarouselMoving(false, 340); }
 
       if (route === 'camp') {
         startCampBubbles();
@@ -1602,6 +1710,7 @@
       }
 
       if (isDraggingCarousel) {
+        setCarouselMoving(true);
         dragCurrentX = x;
         const track = $('#carouselTrack');
         const width = shell.offsetWidth || window.innerWidth;
@@ -1634,9 +1743,11 @@
       const track = $('#carouselTrack');
       track.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
       track.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
+      setCarouselMoving(false, 340);
 
       if (nextIdx !== activeIdx) {
         route = bottomTabs[nextIdx];
+        markActiveSlide();
         if (route === 'calendar') calendarMonthsLoaded = 4;
         syncIdentityUI();
         renderNavigation();
@@ -1993,6 +2104,8 @@
 
       // Zones à ne jamais couvrir : tous les profils (avatar + prénom)
       const hard = seats.map(rel);
+      const msgBox = scene.querySelector('.scene-msg');
+      if (msgBox) hard.push(rel(msgBox)); // jamais sur le champ de message
       // Zones à éviter si possible : flamme, titre, lune, légende du bas
       const soft = [];
       const fire = scene.querySelector('.fire-svg-hero');
@@ -2000,7 +2113,7 @@
         const f = rel(fire);
         soft.push({ r: { left: f.left + 14, top: f.top + 6, right: f.right - 14, bottom: f.bottom - 4 }, cost: 160 });
       }
-      scene.querySelectorAll('.scene-top > div, .scene-top .moon, .scene-footer span').forEach(el => soft.push({ r: rel(el), cost: 70 }));
+      scene.querySelectorAll('.scene-top > div, .scene-top .moon').forEach(el => soft.push({ r: rel(el), cost: 70 }));
 
       const lastDeg = campChat.lastDeg[line.memberId];
       const edge = 8;
@@ -2165,7 +2278,7 @@
     }
 
     function onCampSceneClick(e) {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button, input, form')) return;
       showCampBubble();
     }
 
@@ -2253,13 +2366,16 @@
 
           <div class="fire-wrap">
             <div class="fire-glow"></div>
-            <div class="fire-svg-hero">${CAMPFIRE_SVG}</div>
+            <div class="fire-svg-hero">${campfireSvg()}</div>
           </div>
 
           <div class="member-orbit">${seatedHtml}</div>
 
           <div class="scene-footer">
-            <span>✦ CLIC SUR LE FEU = NOUVELLE BULLE</span>
+            <form class="scene-msg" onsubmit="sendCampMsg(event)" onclick="event.stopPropagation()">
+              <input id="camp-msg-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Un message pour le feu…" aria-label="Message radio" />
+              <button type="submit" aria-label="Envoyer">↗</button>
+            </form>
           </div>
         </section>
 
@@ -2424,7 +2540,7 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Journal de bord</div>
-            <h2>Calendrier continu</h2>
+            <h2>Calendrier</h2>
             <p class="sub">Rendez-vous, anniversaires, fêtes et jours fériés en France.</p>
           </div>
           <div class="toolbar" style="margin:0">
@@ -3316,39 +3432,25 @@
     // =========================================================================
     // MODALE "PLUS" AVEC RÉORDONNANCEMENT PAR APPUI LONG
     // =========================================================================
-    let longPressTimer = null;
-    let longPressTriggered = false;
-    let reorderingTabId = null;
-
     function renderMoreModalContent() {
       const ids = getConfiguredMoreTabs();
       const items = ids.map(id => ALL_MODULES.find(m => m.id === id)).filter(Boolean);
 
       return `
         <p class="tiny" style="margin-top:0;margin-bottom:10px">
-          ${reorderingTabId
-            ? `Déplacement de <strong>${esc(ALL_MODULES.find(m => m.id === reorderingTabId)?.fullLabel || '')}</strong> : touchez un autre onglet pour échanger sa place.`
-            : 'Appui long sur un onglet pour le déplacer dans l’ordre souhaité.'}
+          Maintenez un onglet appuyé, puis glissez-le à l’endroit voulu : les autres s’écartent.
         </p>
         <div class="more-grid" id="moreTilesGrid">
-          ${items.map(it => {
-            const isSelectedForMove = reorderingTabId === it.id;
-            return `
-              <button type="button" class="more-tile ${isSelectedForMove ? 'reordering' : ''}" data-more-id="${it.id}">
-                <span class="more-tile-ico">${it.ico}</span>
-                <div>
-                  <strong>${esc(it.fullLabel)}</strong>
-                  <small>${esc(it.desc)}</small>
-                </div>
-              </button>
-            `;
-          }).join('')}
+          ${items.map(it => `
+            <button type="button" class="more-tile" data-more-id="${it.id}">
+              <span class="more-tile-ico">${it.ico}</span>
+              <div>
+                <strong>${esc(it.fullLabel)}</strong>
+                <small>${esc(it.desc)}</small>
+              </div>
+            </button>
+          `).join('')}
         </div>
-        ${reorderingTabId ? `
-          <div style="margin-top:12px;text-align:right">
-            <button type="button" class="btn small" onclick="reorderingTabId=null; refreshMoreModal();">Terminer le déplacement</button>
-          </div>
-        ` : ''}
       `;
     }
 
@@ -3357,68 +3459,175 @@
       bindMoreTilesLongPress();
     }
 
-    async function swapMoreTabsOrder(targetId) {
-      if (!reorderingTabId || reorderingTabId === targetId) {
-        reorderingTabId = null;
-        refreshMoreModal();
-        return;
-      }
-      const order = [...getConfiguredMoreTabs()];
-      const fromIdx = order.indexOf(reorderingTabId);
-      const toIdx = order.indexOf(targetId);
-      if (fromIdx !== -1 && toIdx !== -1) {
-        const [moved] = order.splice(fromIdx, 1);
-        order.splice(toIdx, 0, moved);
-        sharedData.settings.moreTabs = order;
-      }
-      reorderingTabId = null;
-      refreshMoreModal();
-      await pushToSupabase();
+    // --- Appui long puis glisser : l'onglet suit le doigt, les autres se décalent en douceur ---
+    const moreDnd = { press: null, drag: null, suppressClick: false, raf: 0 };
+    const MORE_LONG_PRESS_MS = 380;
+    const MORE_MOVE_SLOP = 9;
+
+    function moreDndLayout() {
+      const d = moreDnd.drag;
+      if (!d) return;
+      const idxs = d.slots.map((_, i) => i).filter(i => i !== d.fromIdx);
+      idxs.splice(d.curIdx, 0, d.fromIdx);
+      d.idxs = idxs;
+      idxs.forEach((elIdx, pos) => {
+        if (elIdx === d.fromIdx) return;
+        const from = d.slots[elIdx];
+        const to = d.slots[pos];
+        d.tilesEls[elIdx].style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px)`;
+      });
     }
 
+    function moreDndUpdate() {
+      const d = moreDnd.drag;
+      if (!d) return;
+      const scroller = $('#modal');
+      const dx = d.px - d.startX;
+      const dy = d.py - d.startY + (scroller.scrollTop - d.sc0);
+      d.tile.style.transform = `translate(${dx}px, ${dy}px) scale(1.04)`;
+      const home = d.slots[d.fromIdx];
+      const cx = home.cx + dx;
+      const cy = home.cy + dy;
+      let best = 0, bestD = Infinity;
+      d.slots.forEach((s, i) => {
+        const dist = (s.cx - cx) ** 2 + (s.cy - cy) ** 2;
+        if (dist < bestD) { bestD = dist; best = i; }
+      });
+      if (best !== d.curIdx) {
+        d.curIdx = best;
+        moreDndLayout();
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+    }
+
+    // Fait défiler la fenêtre quand on approche son bord haut ou bas
+    function moreDndAutoScroll() {
+      const d = moreDnd.drag;
+      if (!d) return;
+      const scroller = $('#modal');
+      const r = scroller.getBoundingClientRect();
+      const edge = 56;
+      let v = 0;
+      if (d.py < r.top + edge) v = -Math.ceil((r.top + edge - d.py) / 6);
+      else if (d.py > r.bottom - edge) v = Math.ceil((d.py - (r.bottom - edge)) / 6);
+      if (v) {
+        scroller.scrollTop += v;
+        moreDndUpdate();
+      }
+      moreDnd.raf = requestAnimationFrame(moreDndAutoScroll);
+    }
+
+    function moreDndStart() {
+      const press = moreDnd.press;
+      const grid = $('#moreTilesGrid');
+      if (!press || !grid) return;
+      const scroller = $('#modal');
+      const tilesEls = [...grid.querySelectorAll('.more-tile')];
+      const fromIdx = tilesEls.indexOf(press.tile);
+      if (fromIdx < 0) return;
+      const sc0 = scroller.scrollTop;
+      const slots = tilesEls.map(el => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, top: r.top + sc0, cx: r.left + r.width / 2, cy: r.top + sc0 + r.height / 2 };
+      });
+      moreDnd.drag = {
+        tile: press.tile, tilesEls, slots, fromIdx, curIdx: fromIdx, idxs: slots.map((_, i) => i),
+        startX: press.x, startY: press.y, px: press.x, py: press.y, sc0
+      };
+      moreDnd.press = null;
+      moreDnd.suppressClick = true;
+      grid.classList.add('is-dragging');
+      press.tile.classList.add('dragging');
+      if (navigator.vibrate) navigator.vibrate(20);
+      moreDndUpdate();
+      moreDnd.raf = requestAnimationFrame(moreDndAutoScroll);
+    }
+
+    function moreDndFinish(cancel = false) {
+      clearTimeout(moreDnd.press && moreDnd.press.timer);
+      moreDnd.press = null;
+      const d = moreDnd.drag;
+      if (!d) return;
+      moreDnd.drag = null;
+      cancelAnimationFrame(moreDnd.raf);
+
+      const target = cancel ? d.slots[d.fromIdx] : d.slots[d.curIdx];
+      const home = d.slots[d.fromIdx];
+      // Le doigt est levé : la tuile glisse doucement jusqu'à sa place
+      d.tile.classList.remove('dragging');
+      d.tile.style.transform = `translate(${target.left - home.left}px, ${target.top - home.top}px)`;
+
+      setTimeout(() => {
+        const grid = $('#moreTilesGrid');
+        if (!grid) return;
+        const order = (cancel ? d.slots.map((_, i) => i) : d.idxs).map(i => d.tilesEls[i]);
+        d.tilesEls.forEach(el => { el.classList.add('no-anim'); el.style.transform = ''; });
+        order.forEach(el => grid.appendChild(el));
+        grid.classList.remove('is-dragging');
+        requestAnimationFrame(() => d.tilesEls.forEach(el => el.classList.remove('no-anim')));
+        setTimeout(() => { moreDnd.suppressClick = false; }, 60);
+
+        const ids = order.map(el => el.dataset.moreId);
+        const before = getConfiguredMoreTabs().join('|');
+        if (!cancel && ids.join('|') !== before) {
+          sharedData.settings.moreTabs = ids;
+          pushToSupabase();
+        }
+      }, 230);
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      const press = moreDnd.press;
+      if (press && !moreDnd.drag) {
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > MORE_MOVE_SLOP) {
+          clearTimeout(press.timer);
+          moreDnd.press = null; // le doigt a bougé avant la fin de l'appui : c'est un défilement
+        }
+        return;
+      }
+      if (moreDnd.drag) {
+        moreDnd.drag.px = e.clientX;
+        moreDnd.drag.py = e.clientY;
+        moreDndUpdate();
+      }
+    });
+    document.addEventListener('pointerup', () => { clearTimeout(moreDnd.press && moreDnd.press.timer); moreDnd.press = null; moreDndFinish(false); });
+    document.addEventListener('pointercancel', () => { clearTimeout(moreDnd.press && moreDnd.press.timer); moreDnd.press = null; moreDndFinish(true); });
+    // Pendant le glissé, on empêche la page de défiler sous le doigt
+    document.addEventListener('touchmove', (e) => { if (moreDnd.drag) e.preventDefault(); }, { passive: false });
+
     function bindMoreTilesLongPress() {
-      const tiles = document.querySelectorAll('#moreTilesGrid .more-tile');
-      tiles.forEach(tile => {
-        const tabId = tile.getAttribute('data-more-id');
+      const grid = $('#moreTilesGrid');
+      if (!grid) return;
 
-        const startPress = () => {
-          longPressTriggered = false;
-          clearTimeout(longPressTimer);
-          longPressTimer = setTimeout(() => {
-            longPressTriggered = true;
-            reorderingTabId = tabId;
-            if (navigator.vibrate) navigator.vibrate(25);
-            refreshMoreModal();
-          }, 450);
+      grid.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      grid.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const tile = e.target.closest('.more-tile');
+        if (!tile || moreDnd.drag) return;
+        clearTimeout(moreDnd.press && moreDnd.press.timer);
+        moreDnd.press = {
+          tile, x: e.clientX, y: e.clientY,
+          timer: setTimeout(moreDndStart, MORE_LONG_PRESS_MS)
         };
+      });
 
-        const cancelPress = () => {
-          clearTimeout(longPressTimer);
-        };
-
-        tile.addEventListener('pointerdown', startPress);
-        tile.addEventListener('pointerup', cancelPress);
-        tile.addEventListener('pointerleave', cancelPress);
-        tile.addEventListener('pointercancel', cancelPress);
-
+      grid.querySelectorAll('.more-tile').forEach(tile => {
         tile.addEventListener('click', (e) => {
-          if (longPressTriggered) {
+          if (moreDnd.suppressClick) {
             e.preventDefault();
-            longPressTriggered = false;
-            return;
-          }
-          if (reorderingTabId) {
-            swapMoreTabsOrder(tabId);
+            e.stopPropagation();
             return;
           }
           closeModal(true);
-          go(tabId);
+          go(tile.getAttribute('data-more-id'));
         });
       });
     }
 
     function openMoreModal() {
-      reorderingTabId = null;
+      moreDndFinish(true);
       openModal('✨ Plus', renderMoreModalContent(), false);
       bindMoreTilesLongPress();
     }
@@ -3580,6 +3789,23 @@
     async function deleteArtifact(id) {
       sharedData.wishlist = sharedData.wishlist.filter(w => w.id !== id);
       render(false);
+      await pushToSupabase();
+    }
+
+    // Message envoyé depuis le feu de camp : il part sur la radio et le profil actif le "dit" à voix haute
+    async function sendCampMsg(e) {
+      e.preventDefault();
+      const input = $('#camp-msg-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sharedData.messages.push({ id: 'msg_' + Date.now(), memberId: activeUserId, text, time });
+      lastReadMsgCount = sharedData.messages.length;
+      try { localStorage.setItem(DEVICE_LAST_READ_MSG_KEY, String(lastReadMsgCount)); } catch {}
+      input.value = '';
+      updateRadioBadge();
+      campSpeakNow({ key: 'msg:mine', lines: [{ memberId: activeUserId, text: `📻 ${campClean(text, 110)}` }] });
       await pushToSupabase();
     }
 
@@ -3899,6 +4125,14 @@
         pullFromSupabase(false);
       }
     }, 5000);
+
+    // Au retour dans l'appli (réveil du téléphone, changement d'appli), on resynchronise tout de suite
+    const resyncNow = () => {
+      if (!document.hidden && authScreen.style.display === 'none') pullFromSupabase(false);
+    };
+    document.addEventListener('visibilitychange', resyncNow);
+    window.addEventListener('focus', resyncNow);
+    window.addEventListener('online', resyncNow);
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {});
