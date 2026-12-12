@@ -3753,6 +3753,7 @@
           </p>
           <div style="display:flex;gap:9px;flex-wrap:wrap">
             <button type="button" class="btn primary" onclick="pullFromSupabase(true)">Synchroniser maintenant</button>
+            <div class="tiny" style="flex:1 1 100%;margin-top:6px;line-height:1.6;opacity:.8">${(window.__syncInfo ? window.__syncInfo() : []).map(esc).join('<br>')}</div>
             <button type="button" class="btn danger" onclick="signOutSupabase()">Se déconnecter</button>
           </div>
         </section>
@@ -4452,6 +4453,18 @@
     let eventsRefreshTimer = null;
     const setEventsMode = (v) => { eventsTableMode = v; window.__eventsTableMode = v; };
 
+    // Informations de diagnostic affichées dans Réglages (utile pour comprendre un souci de synchro)
+    const APP_VERSION = 'v5';
+    let lastEventsPullAt = null, lastSyncError = '';
+    const hhmmss = (d) => d ? d.toLocaleTimeString('fr-FR') : 'jamais';
+    window.__syncInfo = () => [
+      `Version de l'appli : ${APP_VERSION}`,
+      `Événements : ${eventsTableMode ? 'dans leur tableau (nouveau mode)' : 'dans le bloc général (ancien mode)'}`,
+      `Dernière lecture des événements : ${hhmmss(lastEventsPullAt)}`,
+      `Temps réel : ${realtimeOk ? 'connecté' : 'non connecté'}`,
+      `Dernière erreur : ${lastSyncError || 'aucune'}`
+    ];
+
     const evToRow = (ev) => ({
       id: String(ev.id),
       room_id: ROOM_ID,
@@ -4520,6 +4533,7 @@
           throw error;
         }
         setEventsMode(true);
+        lastEventsPullAt = new Date();
         const hash = rowsHash(data);
         const snap = new Map(data.map(r => [r.id, stable(canonRow(r))]));
         const first = eventsSnapshot === null;
@@ -4655,9 +4669,11 @@
         }
         pushFailed = false;
         window.setSupabaseSyncStatus(true, 'SYNCHRO SUPABASE OK');
-      } catch {
+      } catch (err) {
         pushFailed = true;
+        lastSyncError = String(err?.message || err).slice(0, 140);
         window.setSupabaseSyncStatus(false, 'ERREUR SAUVEGARDE');
+        try { window.toast?.('Sauvegarde impossible : ' + lastSyncError); } catch {}
       } finally {
         pushInFlight = false;
       }
