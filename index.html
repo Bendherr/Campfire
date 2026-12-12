@@ -296,11 +296,16 @@
       gap: 6px;
       transition: .18s;
     }
-    .icon-pill:hover, .icon-pill.active {
+    .icon-pill.active {
       border-color: var(--gold);
       background: #e8b86d1f;
       color: var(--gold);
     }
+    /* Le survol n'existe pas au doigt : sur téléphone il restait « collé » après un appui */
+    @media (hover: hover) {
+      .icon-pill:hover { border-color: var(--gold); background: #e8b86d1f; color: var(--gold); }
+    }
+    .icon-pill:focus:not(:focus-visible) { outline: none; }
     .round-profile-btn {
       width: 38px;
       height: 38px;
@@ -490,11 +495,6 @@
       100% { opacity: 0; transform: translate(var(--x1, 12px), -150px) scale(.3); }
     }
     @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
-    .scene-tools { display: flex; align-items: center; gap: 10px; }
-    .sound-btn {
-      pointer-events: auto; border: 1px solid #ffffff22; background: #0b141a99; color: #f4d9a8;
-      width: 34px; height: 34px; border-radius: 50%; font-size: 16px; line-height: 1; padding: 0;
-    }
 
     .member-orbit { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
     .member {
@@ -975,7 +975,33 @@
       animation: pop .2s;
     }
 
+    .toast { display: flex; align-items: center; gap: 12px; }
+    .list-row.quest-leaving strong { text-decoration: line-through; color: var(--muted); transition: color .3s; }
+    .list-row.quest-leaving { animation: questFade 1.3s ease-in forwards; }
+    @keyframes questFade { 0%, 55% { opacity: 1; } 100% { opacity: 0; transform: translateX(10px); } }
+    .cal-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; }
+    .cal-search { position: relative; flex: 1; min-width: 0; }
+    .cal-search span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; opacity: .8; }
+    .cal-search input { width: 100%; padding-left: 36px; }
+    .vis-share { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip-check {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: #ffffff08; font-size: 13px; cursor: pointer;
+    }
+    .chip-check, .field label.chip-check { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; color: var(--text); }
+    .chip-check input[type="radio"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid #ffffff44; background: transparent; margin: 0; display: grid; place-content: center; flex: none; }
+    .chip-check input[type="radio"]::before { content: ''; width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(180deg, #f4b36a, #e0833a); transform: scale(0); transition: transform .15s; }
+    .chip-check input[type="radio"]:checked { border-color: #e8b86d; }
+    .chip-check input[type="radio"]:checked::before { transform: scale(1); }
+    .chip-check input[type="checkbox"] { margin: 0; flex: none; }
+    .toast-undo {
+      border: 0; background: #1c2a30; color: #f4d9a8; font-weight: 700; font-size: 12px;
+      padding: 6px 12px; border-radius: 9px; cursor: pointer;
+    }
     @media (max-width: 900px) {
+      .toast { left: 14px; right: 14px; bottom: 92px; justify-content: space-between; }
       .app { grid-template-columns: 1fr; min-height: 0; }
       aside { display: none; }
       .mobile-top { display: flex; }
@@ -1464,6 +1490,8 @@
       const wasOpen = $('#backdrop').classList.contains('show');
       $('#backdrop').classList.remove('show');
       radioModalOpen = false;
+      const rb = $('#mobileRadioBtn');
+      if (rb) { rb.classList.remove('active'); rb.blur(); }
       updateRadioBadge();
       if (wasOpen && modalPushedHistory) {
         modalPushedHistory = false;
@@ -1569,12 +1597,25 @@
       return sharedData.members.find(m => m.id === id) || sharedData.members[0] || { id: 'm1', name: 'Explorateur', avatar: '🧑‍🚀', color: '#e9a86c' };
     }
 
-    function toast(msg) {
+    // toast('message')  ou  toast('message', { undo: fonction })  → bouton « Annuler » pendant 7 secondes
+    function toast(msg, opts) {
+      const root = $('#toastRoot');
       const el = document.createElement('div');
       el.className = 'toast';
-      el.textContent = msg;
-      $('#toastRoot').appendChild(el);
-      setTimeout(() => el.remove(), 2500);
+      const label = document.createElement('span');
+      label.textContent = msg;
+      el.appendChild(label);
+      if (opts && typeof opts.undo === 'function') {
+        root.innerHTML = '';                       // le bouton Annuler doit rester bien visible
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'toast-undo';
+        b.textContent = 'Annuler';
+        b.onclick = () => { el.remove(); opts.undo(); };
+        el.appendChild(b);
+      }
+      root.appendChild(el);
+      setTimeout(() => el.remove(), opts && opts.undo ? 7000 : 2500);
     }
 
     function expandEventOccurrences(ev, horizonEndDate) {
@@ -1715,7 +1756,29 @@
       } catch {}
     }
 
+    // Profils que ce compte a le droit d'utiliser : le sien, plus ceux pour lesquels il peut agir (ex. Izia)
+    function allowedProfileIds() {
+      const all = (sharedData.members || []).map(m => m.id);
+      const ap = window.__accountProfile;
+      if (!ap) return all;
+      const ok = all.filter(id => id === ap.memberId || (ap.canActFor || []).includes(id));
+      return ok.length ? ok : all;
+    }
+    const myMemberId = () => (window.__accountProfile && window.__accountProfile.memberId) || null;
+    window.onAccountProfile = () => {
+      if (!allowedProfileIds().includes(activeUserId)) {
+        activeUserId = myMemberId() || activeUserId;
+        try { localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId); } catch {}
+      }
+      syncIdentityUI();
+      render(false);
+    };
+
     function syncIdentityUI() {
+      if (!allowedProfileIds().includes(activeUserId)) {
+        activeUserId = allowedProfileIds()[0] || sharedData.members[0]?.id || 'm1';
+        localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
+      }
       if (!sharedData.members.some(m => m.id === activeUserId)) {
         activeUserId = sharedData.members[0]?.id || 'm1';
         localStorage.setItem(DEVICE_PROFILE_KEY, activeUserId);
@@ -2544,7 +2607,6 @@
     }
 
     function startCampBubbles() {
-      FireSound.sync();
       clearTimeout(campChat.timer);
       campChat.gen++;
       campChat.bubbles.forEach(b => campDismiss(b, true));
@@ -2555,7 +2617,6 @@
     }
 
     function stopCampBubbles() {
-      FireSound.sync();
       clearTimeout(campChat.timer);
       campChat.gen++;
       campChat.bubbles.forEach(b => campDismiss(b, true));
@@ -2586,85 +2647,6 @@
       return h;
     }
 
-    // Crépitement du feu, fabriqué en direct (aucun fichier son) : grondement sourd + petits claquements.
-    // Désactivé par défaut ; le choix est retenu sur chaque appareil.
-    const FireSound = (() => {
-      const KEY = 'campfire_sound_v1';
-      let ctx = null, master = null, noise = null, timer = null, gen = 0, playing = false;
-      let want = false;
-      try { want = localStorage.getItem(KEY) === '1'; } catch {}
-
-      function ensure() {
-        if (ctx) return true;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        ctx = new AC();
-        master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-        const len = ctx.sampleRate * 2;
-        noise = ctx.createBuffer(1, len, ctx.sampleRate);
-        const d = noise.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        // grondement : bruit filtré vers les graves
-        const rumble = ctx.createBufferSource(); rumble.buffer = noise; rumble.loop = true;
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
-        const g = ctx.createGain(); g.gain.value = 0.10;
-        rumble.connect(lp); lp.connect(g); g.connect(master); rumble.start();
-        return true;
-      }
-      function pop() {
-        const t = ctx.currentTime;
-        const src = ctx.createBufferSource(); src.buffer = noise;
-        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-        bp.frequency.value = 700 + Math.random() * 3800; bp.Q.value = 0.8 + Math.random() * 2.5;
-        const g = ctx.createGain();
-        const dur = 0.012 + Math.random() * 0.05;
-        g.gain.setValueAtTime(0.25 + Math.random() * 0.6, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        src.connect(bp); bp.connect(g); g.connect(master);
-        src.start(t, Math.random() * 1.5, dur + 0.02);
-      }
-      function loop(myGen) {
-        if (myGen !== gen || !playing) return;
-        const burst = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 3) : 1;
-        for (let i = 0; i < burst; i++) setTimeout(() => { if (myGen === gen && playing) pop(); }, i * (15 + Math.random() * 50));
-        timer = setTimeout(() => loop(myGen), 90 + Math.random() * 750);
-      }
-      function start() {
-        if (playing || !ensure()) return;
-        playing = true; gen++;
-        try { ctx.resume(); } catch {}
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
-        loop(gen);
-      }
-      function stop() {
-        if (!playing) return;
-        playing = false; gen++; clearTimeout(timer);
-        try { master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); } catch {}
-      }
-      function sync() {
-        const should = want && route === 'camp' && !document.hidden;
-        if (should) {
-          if (!ctx) armOnGesture(); else start();
-        } else stop();
-      }
-      // Les navigateurs exigent un geste de l'utilisateur avant tout son : on démarre au premier toucher
-      let armed = false;
-      function armOnGesture() {
-        if (armed) return; armed = true;
-        const go = () => { armed = false; window.removeEventListener('pointerdown', go, true); if (want && route === 'camp') start(); };
-        window.addEventListener('pointerdown', go, true);
-      }
-      function toggle() {
-        want = !want;
-        try { localStorage.setItem(KEY, want ? '1' : '0'); } catch {}
-        if (want) start(); else stop();
-        document.querySelectorAll('.sound-btn').forEach(b => { b.textContent = want ? '🔊' : '🔇'; });
-      }
-      document.addEventListener('visibilitychange', sync);
-      return { toggle, sync, isOn: () => want };
-    })();
-    function toggleFireSound() { FireSound.toggle(); }
 
     function campView() {
       const members = sharedData.members || [];
@@ -2715,10 +2697,7 @@
               <h3>Le feu de camp</h3>
               <p>Cliquez autour du feu pour faire parler l'équipage.</p>
             </div>
-            <div class="scene-tools">
-              <button type="button" class="sound-btn" aria-label="Son du feu" onclick="event.stopPropagation(); toggleFireSound()">${FireSound.isOn() ? '🔊' : '🔇'}</button>
-              <span class="moon">☾</span>
-            </div>
+            <span class="moon">☾</span>
           </div>
 
           <div class="fire-wrap">
@@ -2751,7 +2730,7 @@
                 <div class="event-row colored-event-row" style="--ev-color:${ev.color}; cursor:pointer" onclick="openEditEventModal('${ev.sourceId}')">
                   <div class="date-chip"><b>${da}</b>${monthLabel}</div>
                   <div class="row-main">
-                    <strong>${esc(ev.title)}</strong>
+                    <strong>${visBadge(ev)}${esc(ev.title)}</strong>
                     <small>${esc(names)} · ${esc(ev.time || '')}</small>
                   </div>
                   <span class="tag">${formatShortDate(ev.date)}</span>
@@ -2785,12 +2764,12 @@
               <button type="button" class="btn small" onclick="go('quests')">Quêtes ↗</button>
             </div>
             ${recentTodos.length ? recentTodos.map(q => `
-              <label class="list-row" style="cursor:pointer">
-                <input type="checkbox" aria-label="Terminer la quête" onchange="toggleTodoItem('${q.id}')" />
+              <div class="list-row">
+                <input type="checkbox" aria-label="Terminer la quête" onchange="completeQuestFromCamp('${q.id}', this)" />
                 <div class="row-main">
                   <strong>${esc(q.text)}</strong>
                 </div>
-              </label>
+              </div>
             `).join('') : '<div class="empty">Aucune quête en cours.</div>'}
           </section>
 
@@ -2817,12 +2796,110 @@
     // =========================================================================
     // 2. CALENDRIER INFINI
     // =========================================================================
+    // ----- Recherche et filtres -----
+    let calendarSearch = '';
+    const calFilters = { events: true, birthdays: true, holidays: true, rec: 'all', vis: 'all' };
+    const calNorm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const isRegularEvent = (e) => !e.isBirthday && !e.isHolidayOrFeast && !e.isExternalBirthday;
+    function calendarFilterCount() {
+      return (calFilters.events ? 0 : 1) + (calFilters.birthdays ? 0 : 1) + (calFilters.holidays ? 0 : 1)
+           + (calFilters.rec !== 'all' ? 1 : 0) + (calFilters.vis !== 'all' ? 1 : 0);
+    }
+    function passesCalendarFilters(e) {
+      if (!(selectedCalendarMember === 'all' || e.isHolidayOrFeast || e.isExternalBirthday || e.memberIds.includes(selectedCalendarMember))) return false;
+      if (e.isHolidayOrFeast) return calFilters.holidays && calFilters.rec === 'all' && calFilters.vis === 'all';
+      if (e.isBirthday || e.isExternalBirthday) return calFilters.birthdays && calFilters.rec === 'all' && calFilters.vis === 'all';
+      if (!calFilters.events) return false;
+      if (calFilters.rec === 'once' && e.recurrence && e.recurrence !== 'none') return false;
+      if (calFilters.rec === 'recurring' && (!e.recurrence || e.recurrence === 'none')) return false;
+      if (calFilters.vis === 'private' && e.visibility !== 'private') return false;
+      if (calFilters.vis === 'shared' && e.visibility !== 'members') return false;
+      return true;
+    }
+
+    function calendarEventRowHtml(ev) {
+      const namesLabel = ev.memberIds.map(id => getMember(id).name).join(' & ');
+      const recLabel = ev.recurrence && ev.recurrence !== 'none' ? ` · 🔁 ${recurrenceLabel(ev.recurrence)}` : '';
+      const isEditable = isRegularEvent(ev) && canEditEvent(ev);
+      const clickAction = ev.isBirthday ? `go('birthdays')` : (isEditable ? `openEditEventModal('${ev.sourceId}')` : '');
+      return `
+        <div class="event-row colored-event-row" style="--ev-color:${ev.color}; ${clickAction ? 'cursor:pointer' : ''}" ${clickAction ? `onclick="${clickAction}"` : ''}>
+          <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
+          <div class="row-main">
+            <strong>${visBadge(ev)}${ev.isBirthday ? '🎂 ' : (ev.isHolidayOrFeast ? '✨ ' : '')}${esc(ev.title)}</strong>
+            <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')}${namesLabel ? ' · ' + esc(namesLabel) : ''}${esc(recLabel)}`}</small>
+          </div>
+          <span class="tiny">${ev.isBirthday ? 'Anniv.' : (ev.isHolidayOrFeast ? 'Repère' : (isEditable ? '✏️' : ''))}</span>
+        </div>`;
+    }
+
+    function calendarSearchResultsHtml() {
+      const q = calNorm(calendarSearch.trim());
+      if (!q) return '';
+      const today = todayStr();
+      const hits = getAllUnifiedEvents(null, true)
+        .filter(passesCalendarFilters)
+        .filter(e => calNorm(e.title + ' ' + (e.memberIds || []).map(id => getMember(id).name).join(' ')).includes(q))
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const upcoming = hits.filter(e => e.date >= today).slice(0, 60);
+      const past = hits.filter(e => e.date < today).slice(-15).reverse();
+      if (!upcoming.length && !past.length) return '<div class="panel panel-pad"><div class="empty">🔭<br>Rien trouvé pour « ' + esc(calendarSearch.trim()) + ' ».</div></div>';
+      return `
+        <div class="panel panel-pad">
+          <div class="cal-month-title"><span>À venir</span><span class="tiny">${upcoming.length} résultat(s)</span></div>
+          ${upcoming.length ? upcoming.map(calendarEventRowHtml).join('') : '<div class="empty">Rien à venir.</div>'}
+          ${past.length ? `<div class="cal-month-title" style="margin-top:14px"><span>Passés récents</span></div>${past.map(calendarEventRowHtml).join('')}` : ''}
+        </div>`;
+    }
+
+    // La frappe ne redessine pas toute la page (sinon le clavier se fermerait) : on ne met à jour que les résultats
+    function onCalendarSearch(value) {
+      calendarSearch = value;
+      const on = value.trim().length > 0;
+      const res = $('#cal-results'), grid = $('#infinite-calendar-container'), more = $('#cal-more');
+      if (res) { res.style.display = on ? 'block' : 'none'; res.innerHTML = on ? calendarSearchResultsHtml() : ''; }
+      if (grid) grid.style.display = on ? 'none' : '';
+      if (more) more.style.display = on ? 'none' : '';
+    }
+
+    function openCalendarFilters() {
+      const chk = (k, label) => `<label class="chip-check"><input type="checkbox" ${calFilters[k] ? 'checked' : ''} onchange="setCalFilter('${k}', this.checked)" /> ${label}</label>`;
+      const radio = (k, v, label) => `<label class="chip-check"><input type="radio" name="calf-${k}" ${calFilters[k] === v ? 'checked' : ''} onchange="setCalFilter('${k}', '${v}')" /> ${label}</label>`;
+      openModal('⚙️ Filtres du calendrier', `
+        <div class="form-grid">
+          <div class="field full"><label>Afficher</label>
+            <div class="vis-share" style="display:flex">${chk('events', '🗓️ Événements')}${chk('birthdays', '🎂 Anniversaires')}${chk('holidays', '✨ Fêtes et jours fériés')}</div>
+          </div>
+          <div class="field full"><label>Répétition</label>
+            <div class="vis-share" style="display:flex">${radio('rec', 'all', 'Tous')}${radio('rec', 'once', 'Ponctuels')}${radio('rec', 'recurring', 'Récurrents')}</div>
+          </div>
+          ${canChooseVisibility() ? `<div class="field full"><label>Visibilité</label>
+            <div class="vis-share" style="display:flex">${radio('vis', 'all', 'Tous')}${radio('vis', 'private', '🔒 Privés')}${radio('vis', 'shared', '👥 Partagés avec certains')}</div>
+          </div>` : ''}
+          <div class="field full" style="display:flex;justify-content:space-between;gap:8px">
+            <button type="button" class="btn" onclick="resetCalFilters()">Réinitialiser</button>
+            <button type="button" class="btn primary" onclick="closeModal(true)">Terminé</button>
+          </div>
+        </div>`);
+    }
+    function setCalFilter(key, value) {
+      calFilters[key] = value;
+      render(false);
+      if (calendarSearch.trim()) onCalendarSearch(calendarSearch);
+    }
+    function resetCalFilters() {
+      Object.assign(calFilters, { events: true, birthdays: true, holidays: true, rec: 'all', vis: 'all' });
+      render(false);
+      if (calendarSearch.trim()) onCalendarSearch(calendarSearch);
+      openCalendarFilters();
+    }
+
     function calendarView() {
       const today = todayStr();
       // Jours fériés et anniversaires d'amis restent visibles quel que soit le membre choisi
-      const allEvents = getAllUnifiedEvents(null, true).filter(e =>
-        selectedCalendarMember === 'all' || e.isHolidayOrFeast || e.isExternalBirthday || e.memberIds.includes(selectedCalendarMember)
-      );
+      const allEvents = getAllUnifiedEvents(null, true).filter(passesCalendarFilters);
+      const searching = calendarSearch.trim().length > 0;
+      const filterCount = calendarFilterCount();
       const eventsByDate = new Map();
       allEvents.forEach(e => {
         if (!eventsByDate.has(e.date)) eventsByDate.set(e.date, []);
@@ -2878,22 +2955,7 @@
 
             ${monthEvents.length ? `
               <div style="margin-top:12px">
-                ${monthEvents.map(ev => {
-                  const namesLabel = ev.memberIds.map(id => getMember(id).name).join(' & ');
-                  const recLabel = ev.recurrence && ev.recurrence !== 'none' ? ` · 🔁 ${recurrenceLabel(ev.recurrence)}` : '';
-                  const isEditable = !ev.isBirthday && !ev.isHolidayOrFeast;
-                  const clickAction = ev.isBirthday ? `go('birthdays')` : (isEditable ? `openEditEventModal('${ev.sourceId}')` : '');
-                  return `
-                    <div class="event-row colored-event-row" style="--ev-color:${ev.color}; ${clickAction ? 'cursor:pointer' : ''}" ${clickAction ? `onclick="${clickAction}"` : ''}>
-                      <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
-                      <div class="row-main">
-                        <strong>${ev.isBirthday ? '🎂 ' : (ev.isHolidayOrFeast ? '✨ ' : '')}${esc(ev.title)}</strong>
-                        <small>${ev.isHolidayOrFeast ? 'Calendrier France' : `${esc(ev.time || '')}${namesLabel ? ' · ' + esc(namesLabel) : ''}${esc(recLabel)}`}</small>
-                      </div>
-                      <span class="tiny">${ev.isBirthday ? 'Anniv.' : (ev.isHolidayOrFeast ? 'Repère' : '✏️')}</span>
-                    </div>
-                  `;
-                }).join('')}
+                ${monthEvents.map(calendarEventRowHtml).join('')}
               </div>
             ` : ''}
           </div>
@@ -2917,12 +2979,65 @@
           </div>
         </div>
 
-        <div id="infinite-calendar-container">${monthsHtml}</div>
+        <div class="cal-tools">
+          <div class="cal-search">
+            <span aria-hidden="true">🔍</span>
+            <input id="cal-search" class="search" type="search" placeholder="Rechercher…" value="${esc(calendarSearch)}" oninput="onCalendarSearch(this.value)" autocomplete="off" />
+          </div>
+          <button type="button" class="btn small ${filterCount ? 'primary' : ''}" onclick="openCalendarFilters()">⚙️ Filtres${filterCount ? ' (' + filterCount + ')' : ''}</button>
+        </div>
 
-        <div style="text-align:center;padding:10px">
+        <div id="cal-results" style="display:${searching ? 'block' : 'none'}">${searching ? calendarSearchResultsHtml() : ''}</div>
+
+        <div id="infinite-calendar-container" style="${searching ? 'display:none' : ''}">${monthsHtml}</div>
+
+        <div id="cal-more" style="text-align:center;padding:10px;${searching ? 'display:none' : ''}">
           <button type="button" class="btn" onclick="loadMoreCalendarMonths()">Charger les mois suivants ↓</button>
         </div>
       `;
+    }
+
+    // ---- Visibilité des événements (effective seulement quand les événements ont leur tableau Supabase) ----
+    const canChooseVisibility = () => !!window.__eventsTableMode;
+    const isEventOwner = (ev) => !ev || !ev.createdBy || ev.createdBy === window.__myUid;
+    function canEditEvent(ev) {
+      if (!ev) return false;
+      if (!canChooseVisibility()) return true;
+      return (ev.visibility || 'all') === 'all' || isEventOwner(ev);
+    }
+    const visBadge = (ev) => ev && ev.visibility === 'private' ? '🔒 ' : (ev && ev.visibility === 'members' ? '👥 ' : '');
+
+    function visibilityFieldsHtml(prefix, ev) {
+      if (!canChooseVisibility()) return '';
+      const vis = (ev && ev.visibility) || 'all';
+      const shared = (ev && ev.sharedWith) || [];
+      const me = myMemberId() || activeUserId;
+      const others = sharedData.members.filter(m => m.id !== me);
+      return `
+        <div class="field full">
+          <label>Qui peut voir cet événement ?</label>
+          <select id="${prefix}-vis" onchange="onVisibilityChange('${prefix}')">
+            <option value="all" ${vis === 'all' ? 'selected' : ''}>👨‍👩‍👧 Toute la famille</option>
+            <option value="members" ${vis === 'members' ? 'selected' : ''}>👥 Certaines personnes</option>
+            <option value="private" ${vis === 'private' ? 'selected' : ''}>🔒 Juste moi</option>
+          </select>
+          <div id="${prefix}-share" class="vis-share" style="display:${vis === 'members' ? 'flex' : 'none'}">
+            ${others.map(m => `<label class="chip-check"><input type="checkbox" value="${m.id}" ${shared.includes(m.id) ? 'checked' : ''} /> ${esc(m.avatar)} ${esc(m.name)}</label>`).join('')}
+          </div>
+        </div>`;
+    }
+    function onVisibilityChange(prefix) {
+      const sel = $('#' + prefix + '-vis'), box = $('#' + prefix + '-share');
+      if (sel && box) box.style.display = sel.value === 'members' ? 'flex' : 'none';
+    }
+    function readVisibility(prefix) {
+      const sel = $('#' + prefix + '-vis');
+      if (!sel) return null;                       // champ absent : on ne touche à rien
+      let visibility = sel.value;
+      let sharedWith = visibility === 'members'
+        ? [...document.querySelectorAll('#' + prefix + '-share input:checked')].map(i => i.value) : [];
+      if (visibility === 'members' && !sharedWith.length) { visibility = 'private'; toast('Personne de choisi : événement privé'); }
+      return { visibility, sharedWith };
     }
 
     function recurrenceLabel(rec) {
@@ -2963,6 +3078,7 @@
               ${COLOR_PRESETS.map(c => `<button type="button" onclick="$('#modal-ev-color').value='${c}'" style="width:24px;height:24px;border-radius:50%;border:2px solid #0d1821;background:${c}"></button>`).join('')}
             </div>
           </div>
+          ${visibilityFieldsHtml('modal-ev', null)}
           <div class="field full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
             <button type="button" class="btn" onclick="closeModal(true)">Annuler</button>
             <button type="submit" class="btn primary">Ajouter</button>
@@ -2986,7 +3102,8 @@
         time,
         memberIds: [activeUserId],
         color,
-        recurrence
+        recurrence,
+        ...(readVisibility('modal-ev') || {})
       });
       closeModal(true);
       render(false);
@@ -3016,6 +3133,16 @@
     // =========================================================================
     function questsView() {
       const todos = sharedData.todos || [];
+      const open = todos.filter(t => !t.done);
+      const done = todos.filter(t => t.done);
+      const row = (t) => `
+            <div class="list-row">
+              <input type="checkbox" ${t.done ? 'checked' : ''} aria-label="${t.done ? 'Rouvrir la quête' : 'Terminer la quête'}" onchange="toggleTodoItem('${t.id}')" />
+              <div class="row-main">
+                <strong style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.text)}</strong>
+              </div>
+              <button type="button" class="btn small danger" onclick="deleteTodoItem('${t.id}')">×</button>
+            </div>`;
       return `
         <div class="page-head">
           <div>
@@ -3026,21 +3153,19 @@
         </div>
 
         <section class="panel panel-pad">
+          <div class="panel-title"><h3>🧭 Quêtes en cours</h3></div>
           <form onsubmit="addTodoItem(event)" style="display:flex;gap:9px;margin-bottom:16px">
             <input id="todo-input" class="search" required placeholder="Ajouter une quête..." autocomplete="off" />
             <button type="submit" class="btn primary">+ Ajouter</button>
           </form>
-
-          ${todos.length ? todos.map(t => `
-            <div class="list-row">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}')" />
-              <div class="row-main">
-                <strong style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.text)}</strong>
-              </div>
-              <button type="button" class="btn small danger" onclick="deleteTodoItem('${t.id}')">×</button>
-            </div>
-          `).join('') : '<div class="empty">🧭<br>Aucune quête en cours.</div>'}
+          ${open.length ? open.map(row).join('') : '<div class="empty">🧭<br>Aucune quête en cours.</div>'}
         </section>
+
+        ${done.length ? `
+        <section class="panel panel-pad" style="margin-top:14px;opacity:.85">
+          <div class="panel-title"><h3>✅ Quêtes terminées <span class="tiny">(${done.length})</span></h3></div>
+          ${done.map(row).join('')}
+        </section>` : ''}
       `;
     }
 
@@ -3057,6 +3182,29 @@
         nextInput.focus();
       }
       await pushToSupabase();
+    }
+
+    // Sur le camp : seule la coche valide. La quête se barre, puis disparaît après un court instant
+    // (on peut décocher dans l'intervalle pour annuler).
+    const questTimers = {};
+    function completeQuestFromCamp(id, box) {
+      const rowEl = box.closest('.list-row');
+      if (box.checked) {
+        if (rowEl) rowEl.classList.add('quest-leaving');
+        clearTimeout(questTimers[id]);
+        questTimers[id] = setTimeout(async () => {
+          delete questTimers[id];
+          const it = sharedData.todos.find(t => t.id === id);
+          if (!it || it.done) return;
+          it.done = true;
+          render(false);
+          await pushToSupabase();
+        }, 1300);
+      } else {
+        clearTimeout(questTimers[id]);
+        delete questTimers[id];
+        if (rowEl) rowEl.classList.remove('quest-leaving');
+      }
     }
 
     async function toggleTodoItem(id) {
@@ -3230,6 +3378,14 @@
       if (keepInput && $('#radio-input')) {
         $('#radio-input').value = prevText;
       }
+      scrollRadioToBottom();
+    }
+
+    // Les messages récents sont en bas : la vue doit s'y placer (et pas rester sur les plus anciens)
+    function scrollRadioToBottom() {
+      const down = () => { const st = document.querySelector('.radio-stream'); if (st) st.scrollTop = st.scrollHeight; };
+      down();
+      requestAnimationFrame(() => { down(); setTimeout(down, 60); });
     }
 
     async function deleteRadioMsg(id) {
@@ -3285,6 +3441,7 @@
                 <label>Couleur</label>
                 <input id="new-ev-color" type="color" value="${defaultColor}" style="width:100%;height:38px;padding:2px" />
               </div>
+              ${visibilityFieldsHtml('new-ev', null)}
               <div class="field full">
                 <button type="submit" class="btn primary" style="width:100%">Ajouter l'événement</button>
               </div>
@@ -3300,7 +3457,7 @@
                 <div class="event-row colored-event-row" style="--ev-color:${col}; cursor:pointer" onclick="openEditEventModal('${ev.id}')">
                   <div class="date-chip"><b>${ev.date.slice(8, 10)}</b>${formatShortDate(ev.date)}</div>
                   <div class="row-main">
-                    <strong>${esc(ev.title)}</strong>
+                    <strong>${visBadge(ev)}${esc(ev.title)}</strong>
                     <small>${formatFullDate(ev.date)} · ${esc(ev.time || '')} · ${esc(names)}</small>
                   </div>
                   <span class="tiny">✏️</span>
@@ -3328,7 +3485,8 @@
         time,
         memberIds: [activeUserId],
         color,
-        recurrence
+        recurrence,
+        ...(readVisibility('new-ev') || {})
       });
       render(false);
       toast('Événement ajouté');
@@ -3432,9 +3590,9 @@
                   <strong style="color:${m.color}">${esc(m.name)}</strong>
                   <small>${m.birthday ? '🎂 ' + formatFullDate(m.birthday) : 'Anniversaire non renseigné'}</small>
                 </div>
-                <button type="button" class="btn small ${m.id === activeUserId ? 'primary' : ''}" onclick="switchActiveUser('${m.id}')">
+                ${allowedProfileIds().includes(m.id) ? `<button type="button" class="btn small ${m.id === activeUserId ? 'primary' : ''}" onclick="switchActiveUser('${m.id}')">
                   ${m.id === activeUserId ? 'Actif' : 'Choisir'}
-                </button>
+                </button>` : '<span class="tiny">🔒 autre compte</span>'}
                 ${sharedData.members.length > 1
                   ? `<button type="button" class="btn small danger" onclick="confirmDeleteMemberStep1('${m.id}')" title="Supprimer le profil">×</button>`
                   : ''}
@@ -4007,7 +4165,7 @@
     function openProfilePicker() {
       openModal('🧑‍🚀 Qui prend la parole ?', `
         <div style="display:grid;gap:8px">
-          ${sharedData.members.map(m => `
+          ${sharedData.members.filter(m => allowedProfileIds().includes(m.id)).map(m => `
             <button type="button" class="profile-pill" onclick="switchActiveUser('${m.id}'); closeModal(true);">
               <span class="avatar" style="border-color:${m.color}">${m.avatar}</span>
               <span><b style="color:${m.color}">${esc(m.name)}</b></span>
@@ -4024,6 +4182,7 @@
     function openEditEventModal(eventId) {
       const ev = sharedData.events.find(e => e.id === eventId);
       if (!ev) return;
+      if (!canEditEvent(ev)) { toast('Seule la personne qui l’a créé peut modifier cet événement'); return; }
       const curColor = getEventColor(ev);
       const curRec = ev.recurrence || 'none';
 
@@ -4045,6 +4204,7 @@
             <label>Couleur</label>
             <input id="ed-ev-color" type="color" value="${curColor}" style="width:100%;height:38px;padding:2px" />
           </div>
+          ${isEventOwner(ev) ? visibilityFieldsHtml('ed-ev', ev) : ''}
           <div class="field full" style="display:flex;justify-content:space-between;margin-top:8px">
             <button type="button" class="btn danger" onclick="deleteEvent('${ev.id}')">Supprimer</button>
             <button type="submit" class="btn primary">Enregistrer</button>
@@ -4054,6 +4214,7 @@
     }
 
     function switchActiveUser(memberId) {
+      if (!allowedProfileIds().includes(memberId)) { toast('Ce profil est lié à un autre compte'); return; }
       activeUserId = memberId;
       localStorage.setItem(DEVICE_PROFILE_KEY, memberId);
       render(false);
@@ -4080,7 +4241,8 @@
         date: $('#ed-ev-date').value,
         time: $('#ed-ev-time').value || '12:00',
         recurrence: $('#ed-ev-rec').value || 'none',
-        color: $('#ed-ev-color').value || getEventColor(sharedData.events[idx])
+        color: $('#ed-ev-color').value || getEventColor(sharedData.events[idx]),
+        ...(readVisibility('ed-ev') || {})
       };
       closeModal(true);
       render(false);
@@ -4090,12 +4252,19 @@
 
     async function deleteEvent(id) {
       const ev = sharedData.events.find(x => x.id === id);
-      const series = ev && ev.recurrence && ev.recurrence !== 'none';
-      if (!confirm(series ? 'Supprimer cet événement et toutes ses répétitions ?' : 'Supprimer cet événement ?')) return;
+      if (!ev) return;
       closeModal(true);
       sharedData.events = sharedData.events.filter(x => x.id !== id);
       render(false);
-      toast('Événement supprimé');
+      // Pas de fenêtre de confirmation : on supprime, et un bouton « Annuler » reste disponible quelques secondes
+      toast('Événement supprimé', {
+        undo: async () => {
+          if (!sharedData.events.some(x => x.id === ev.id)) sharedData.events.push(ev);
+          render(false);
+          toast('Événement rétabli');
+          await pushToSupabase();
+        }
+      });
       await pushToSupabase();
     }
 
@@ -4316,12 +4485,21 @@
     }
 
     async function deleteTrip(tripId) {
-      const t = sharedData.trips.find(x => x.id === tripId);
-      if (!confirm(`Supprimer l'expédition « ${t ? t.name : ''} » et toutes ses dépenses ?`)) return;
+      const idx = sharedData.trips.findIndex(x => x.id === tripId);
+      if (idx === -1) return;
+      const trip = sharedData.trips[idx];
       sharedData.trips = sharedData.trips.filter(t => t.id !== tripId);
       activeTripId = sharedData.trips[0]?.id || '';
       render(false);
-      toast('Expédition supprimée');
+      toast('Expédition supprimée', {
+        undo: async () => {
+          if (!sharedData.trips.some(x => x.id === trip.id)) sharedData.trips.splice(Math.min(idx, sharedData.trips.length), 0, trip);
+          activeTripId = trip.id;
+          render(false);
+          toast('Expédition rétablie');
+          await pushToSupabase();
+        }
+      });
       await pushToSupabase();
     }
 
@@ -4465,9 +4643,12 @@
       `Dernière erreur : ${lastSyncError || 'aucune'}`
     ];
 
+    const VIS_OK = ['all', 'members', 'private'];
     const evToRow = (ev) => ({
       id: String(ev.id),
       room_id: ROOM_ID,
+      visibility: VIS_OK.includes(ev.visibility) ? ev.visibility : 'all',
+      shared_with: Array.isArray(ev.sharedWith) ? ev.sharedWith : [],
       title: String(ev.title || '').slice(0, 200),
       ev_date: ev.date,
       ev_time: ev.time || '12:00',
@@ -4478,7 +4659,10 @@
     const rowToEv = (r) => ({
       id: r.id, title: r.title, date: r.ev_date, time: r.ev_time,
       memberIds: Array.isArray(r.member_ids) ? r.member_ids : [], color: r.color || undefined,
-      recurrence: r.recurrence || 'none'
+      recurrence: r.recurrence || 'none',
+      visibility: VIS_OK.includes(r.visibility) ? r.visibility : 'all',
+      sharedWith: Array.isArray(r.shared_with) ? r.shared_with : [],
+      createdBy: r.created_by || null
     });
     const canonRow = (r) => evToRow(rowToEv(r));
     const rowsHash = (rows) => stable(rows.map(canonRow).sort((a, b) => a.id < b.id ? -1 : 1));
@@ -4518,6 +4702,18 @@
           .map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
       }
       return JSON.stringify(v);
+    }
+
+    // Quel profil correspond à ce compte ? (ex. mon compte = Ben, avec le droit d'agir au nom d'Izia)
+    async function loadAccountProfile(uid) {
+      let ap = null;
+      try {
+        const { data, error } = await supabase.from('account_profiles').select('member_id, can_act_for').eq('user_id', uid).maybeSingle();
+        if (!error && data) ap = { memberId: data.member_id, canActFor: Array.isArray(data.can_act_for) ? data.can_act_for : [] };
+      } catch {}
+      window.__myUid = uid;
+      window.__accountProfile = ap;
+      if (window.onAccountProfile) window.onAccountProfile();
     }
 
     async function pullEvents() {
@@ -4752,6 +4948,7 @@
       if (session && session.user) {
         currentUserEmail = session.user.email || '';
         authScreen.style.display = 'none';
+        await loadAccountProfile(session.user.id);
         render(false);
         await pullFromSupabase(false);
         startRealtime();
@@ -4759,6 +4956,7 @@
         currentUserEmail = '';
         serverSnapshot = null;
         eventsSnapshot = null; eventsHash = ''; setEventsMode(false);
+        window.__accountProfile = null; window.__myUid = null;
         authScreen.style.display = 'flex';
         // Déconnexion volontaire : on n'oublie pas de vider la copie locale des données de la famille
         if (_event === 'SIGNED_OUT') { try { localStorage.removeItem('campfire_data_cache_v1'); } catch {} }
